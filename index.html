@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1A16" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مطبخي">
+<title>مطبخي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F3EA;--surface:#FFFDF8;--sand:#EAD9C2;--sand-text:#2B2A24;--primary:#5B6B3A;--on-primary:#F7F3EA;
+  --paprika:#A85A1C;--on-paprika:#F7F3EA;--paprika-text:#8A4614;--text:#2B2A24;--muted:#6B675C;
+  --line:rgba(43,42,36,.13);--soft:rgba(43,42,36,.07);--nav:#2B2A24;--on-nav:#F7F3EA;--danger:#A3322A;
+  --ph1:#C9772F;--ph2:#D9CBB0;--ph3:#5B6B3A;--ph4:#EAD9C2;
+  --shadow:0 6px 18px rgba(43,42,36,.14);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1B1A16;--surface:#26251F;--sand:#3A3529;--sand-text:#F2EEE3;--primary:#9AAE6E;--on-primary:#1B1A16;
+    --paprika:#D9894A;--on-paprika:#1B1A16;--paprika-text:#E3A06A;--text:#F2EEE3;--muted:#B3AD9E;
+    --line:rgba(242,238,227,.13);--soft:rgba(242,238,227,.07);--nav:#12110E;--on-nav:#F2EEE3;--danger:#E07A70;
+    --ph1:#8A4F22;--ph2:#4A4535;--ph3:#3E4A27;--ph4:#3A3529;--shadow:0 6px 18px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;overscroll-behavior-y:none}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--paprika-text)}
+.ic{width:20px;height:20px;flex-shrink:0}
+.hidden{display:none!important}
+#app{min-height:100dvh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:calc(16px + var(--safe-t)) 18px calc(110px + var(--safe-b))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.brand{margin:0;font-size:32px;font-weight:800;color:var(--primary);letter-spacing:-.5px}
+.h1{margin:0;font-size:26px;font-weight:800}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--text);flex-shrink:0;text-decoration:none}
+.iconbtn.solid{background:var(--surface);border-color:transparent;box-shadow:var(--shadow)}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-top:14px}
+.search input{border:0;background:transparent;outline:none;font-size:16px;flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:14px;background:var(--sand);color:var(--sand-text);font-size:13px;font-weight:500}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:14px;background:var(--sand);color:var(--sand-text);margin-top:12px;border:0;width:100%;font-size:14px;text-align:start}
+.banner b{color:var(--paprika-text)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.sec-title{margin:18px 0 10px;font-size:17px;font-weight:800}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--soft)}
+.seg button{height:34px;min-width:44px;padding:0 12px;border:0;border-radius:9px;background:transparent;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.seg button.on{background:var(--text);color:var(--bg);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;text-align:start;padding:0}
+.card .ph{aspect-ratio:4/3;position:relative;background:var(--ph2);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:8px;inset-inline-start:8px;padding:3px 8px;border-radius:8px;background:rgba(43,42,36,.72);color:#F7F3EA;font-size:11px;font-weight:500}
+.favdot{position:absolute;top:8px;inset-inline-end:8px;color:#F7F3EA;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.card .meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.card .t{font-size:15px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .s{font-size:12px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px}
+.lrow{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:start;width:100%;color:var(--text)}
+.lrow .th{width:66px;height:66px;border-radius:10px;background:var(--ph2);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.lrow .th img{width:100%;height:100%;object-fit:cover}
+.lrow .t{font-size:15px;font-weight:700}
+.lrow .s{font-size:12px;color:var(--muted)}
+.lrow .src{font-size:11px;color:var(--paprika-text);font-weight:500}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty .big{width:64px;height:64px;border-radius:32px;background:var(--sand);color:var(--primary);display:flex;align-items:center;justify-content:center}
+.fab{text-decoration:none;position:fixed;inset-inline-end:max(18px,calc((100vw - 1100px)/2 + 18px));bottom:calc(88px + var(--safe-b));height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--paprika);color:var(--on-paprika);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;box-shadow:var(--shadow);z-index:20}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--nav);display:flex;justify-content:center;padding-bottom:var(--safe-b);z-index:19}
+.tabbar .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:520px;height:68px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--on-nav);opacity:.6;text-decoration:none;font-size:12px}
+.tabbar a.on{opacity:1;font-weight:700}
+.btn{height:50px;padding:0 20px;border-radius:15px;border:0;background:var(--primary);color:var(--on-primary);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.sec{background:var(--soft);color:var(--text)}
+.btn.dark{background:var(--text);color:var(--bg)}
+.btn.pap{background:var(--paprika);color:var(--on-paprika)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.sm{height:40px;font-size:14px;padding:0 14px;border-radius:12px}
+.btn[disabled]{opacity:.55}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.field label,.lbl{font-size:14px;font-weight:700}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.inp{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:16px;outline:none}
+.inp:focus{border-color:var(--primary)}
+textarea.inp{min-height:140px;line-height:1.7;resize:vertical}
+select.inp{appearance:none;-webkit-appearance:none}
+.panel{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin-top:12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{height:70px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;color:var(--text)}
+.opt .ic{color:var(--primary);width:24px;height:24px}
+.proc{padding:16px;border-radius:16px;background:var(--text);color:var(--bg);margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.proc .stp{display:flex;align-items:center;gap:8px;font-size:14px}
+.proc .stp.wait{opacity:.5}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-inline-start-color:transparent;animation:sp .8s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.diag{font-size:11px;opacity:.75;direction:ltr;text-align:left;word-break:break-all}
+/* recipe */
+.hero{position:relative;height:min(42vh,340px);background:var(--ph1);display:flex;align-items:center;justify-content:center;color:var(--on-paprika)}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .tb{position:absolute;top:calc(12px + var(--safe-t));left:14px;right:14px;display:flex;justify-content:space-between}
+.hero .tb .g{display:flex;gap:8px}
+.rwrap{width:100%;max-width:760px;margin:0 auto;padding:16px 18px calc(120px + var(--safe-b))}
+.rmeta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;color:var(--muted);margin-top:6px}
+.rmeta a{font-weight:700;color:var(--paprika-text);text-decoration:none;display:inline-flex;gap:4px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.langs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border-radius:12px;background:var(--soft);margin-top:14px}
+.langs button{height:38px;border:0;border-radius:9px;background:transparent;font-size:14px}
+.langs button.on{background:var(--text);color:var(--bg);font-weight:700}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:6px;padding-inline-start:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-top:12px}
+.stepper .ctl{display:flex;align-items:center;gap:12px}
+.stepper button{width:42px;height:42px;border-radius:12px;border:0;background:var(--soft);font-size:22px;display:flex;align-items:center;justify-content:center}
+.stepper button.p{background:var(--primary);color:var(--on-primary)}
+.stepper .n{font-size:19px;font-weight:800;min-width:28px;text-align:center}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:16px}
+.tabs button{padding:10px 0;border:0;border-bottom:3px solid transparent;background:transparent;font-size:16px;color:var(--muted)}
+.tabs button.on{border-bottom-color:var(--primary);color:var(--text);font-weight:800}
+.ings{list-style:none;margin:0;padding:0}
+.ings li{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--soft);font-size:16px;line-height:1.55;cursor:pointer}
+.ings li .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.ings li.done .bx{background:var(--primary);border-color:var(--primary)}
+.ings li.done .tx{text-decoration:line-through;color:var(--muted)}
+.ings .grp{font-size:13px;font-weight:800;color:var(--paprika-text);padding:14px 0 4px;border:0;cursor:default}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:16px;line-height:1.7}
+.steps li .num{width:28px;height:28px;border-radius:14px;background:var(--sand);color:var(--sand-text);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin-top:2px}
+.steps li .tm{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--paprika-text);font-weight:700}
+.notes{white-space:pre-wrap;font-size:16px;line-height:1.8;padding:12px 0}
+.actbar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(14px + var(--safe-b));z-index:15}
+.actbar .in{display:flex;gap:8px;width:100%;max-width:760px}
+.actbar .grow{flex:1}
+.actbar .sq{width:52px;height:52px;border-radius:15px;border:0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.review{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--sand);color:var(--sand-text);margin-top:12px;font-size:14px}
+/* cook */
+.cook{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#22211C;color:#F7F3EA;--line:rgba(247,243,234,.2)}
+.cook .in{flex:1;overflow-y:auto;width:100%;max-width:760px;margin:0 auto;padding:calc(18px + var(--safe-t)) 20px 16px;display:flex;flex-direction:column;gap:18px}
+.cook .bar{height:6px;border-radius:3px;background:rgba(247,243,234,.15);overflow:hidden}
+.cook .bar i{display:block;height:100%;background:#EAD9C2;border-radius:3px}
+.cook .txt{font-size:clamp(22px,5.4vw,34px);line-height:1.65;font-weight:500;margin:0}
+.cook .ci{display:flex;flex-wrap:wrap;gap:8px}
+.cook .ci span{padding:8px 14px;border-radius:12px;background:rgba(247,243,234,.1);font-size:16px}
+.cook .timer{padding:16px 18px;border-radius:20px;background:#A85A1C;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cook .timer.done{animation:fl 1s ease-in-out infinite}
+@keyframes fl{50%{background:#C9772F}}
+.cook .timer .v{font-size:40px;font-weight:800;direction:ltr}
+.cook .timer button{height:48px;padding:0 18px;border-radius:24px;border:0;background:#F7F3EA;color:#8A4614;font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.cook .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px 16px calc(16px + var(--safe-b))}
+.cook .nav button{height:60px;border-radius:18px;font-size:18px;font-weight:700}
+.cook .wl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#EAD9C2}
+.cook .iconbtn{color:#F7F3EA}
+/* sheet & dialog */
+.scrim{position:fixed;inset:0;background:rgba(20,19,15,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{margin:0 0 6px;font-size:19px;font-weight:800}
+.sheet .acts{display:flex;gap:8px;margin-top:18px}
+.sheet .acts .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + var(--safe-b));background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;z-index:80;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--soft);font-size:14px}
+.srow:last-child{border-bottom:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:10px;background:var(--soft)}
+.pill.ok{color:var(--primary);font-weight:700}
+.editlist{display:flex;flex-direction:column;gap:8px}
+/* share view */
+.sv{width:100%;max-width:640px;margin:0 auto;padding:calc(18px + var(--safe-t)) 18px calc(30px + var(--safe-b))}
+.sv .img{height:200px;border-radius:16px;overflow:hidden;background:var(--ph1);margin-top:14px}
+.sv .img img{width:100%;height:100%;object-fit:cover}
+@media (min-width:700px){.wrap{padding-inline:28px}.brand{font-size:36px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></g></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+<symbol id="i-heartf" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M20 15l-5-5-9 9"/></g></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></g></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></g></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></g></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></g></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 14a5 5 0 0 1 3 5"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></g></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 5.3"/><path d="M20 5v6h-6"/></g></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></g></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></g></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4L10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></g></symbol>
+<symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></g></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></g></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></g></symbol>
+</defs>
+</svg>
+
+<div id="app"><div id="view"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="filePic" accept="image/*" multiple class="hidden">
+<input type="file" id="fileImg" accept="image/*" class="hidden">
+<input type="file" id="fileBackup" accept="application/json,.json" class="hidden">
+
+<script>
+'use strict';
+/* ===== إعدادات التطبيق: تُعبّأ بعد إنشاء Firebase و Cloudflare ===== */
+const CONFIG = {
+  DB_URL: '',      // مثال: https://matbakhi-xxxxx-default-rtdb.firebaseio.com
+  WORKER_URL: ''   // مثال: https://matbakhi.<اسمك>.workers.dev
+};
+const APP_VERSION = '1.0.0';
+const MEALS = ['فطور','غداء','عشاء','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
+const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
+const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
+const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
+const DEFAULT_MODELS = ['gemini-2.5-flash-lite','gemini-2.5-flash'];
+const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', lastPull:'mk_last_pull', models:'mk_models'};
+
+/* ===== أدوات عامة ===== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function icon(n, s=20){ return `<svg class="ic" width="${s}" height="${s}" style="width:${s}px;height:${s}px" aria-hidden="true"><use href="#i-${n}"/></svg>`; }
+function uid(n=12){ const a = new Uint8Array(n); crypto.getRandomValues(a); const ch='abcdefghijkmnopqrstuvwxyz23456789'; let s='r'; for(const b of a) s += ch[b % ch.length]; return s; }
+function lsGet(k, d=''){ try { const v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+function lsJSON(k, d){ try { const v = localStorage.getItem(k); if(!v) return d; const o = JSON.parse(v); return o == null ? d : o; } catch(e){ return d; } }
+function now(){ return Date.now(); }
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function normAr(s){
+  return String(s||'').toLowerCase()
+    .replace(/[ً-ْٰـ]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+function dbUrl(){ return (CONFIG.DB_URL || '').replace(/\/+$/,''); }
+function workerUrl(){ return (lsGet(LS.worker) || CONFIG.WORKER_URL || '').replace(/\/+$/,''); }
+function isRtl(lang){ return lang === 'ar' || lang === 'fa' || lang === 'ur'; }
+let toastTimer;
+function toast(msg, ms=2600){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms); }
+
+function sheet(html, onMount){
+  const sc = document.createElement('div');
+  sc.className = 'scrim';
+  sc.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  const close = () => { sc.remove(); };
+  sc.addEventListener('click', e => { if (e.target === sc) close(); });
+  document.body.appendChild(sc);
+  if (onMount) onMount(sc.firstElementChild, close);
+  return close;
+}
+function confirmBox(title, body, okText='تأكيد', danger=false){
+  return new Promise(res => {
+    sheet(`<h3>${esc(title)}</h3><p class="hint" style="font-size:15px">${esc(body)}</p>
+      <div class="acts"><button class="btn sec" data-x="no">إلغاء</button><button class="btn ${danger?'pap':''}" data-x="ok">${esc(okText)}</button></div>`,
+      (el, close) => { el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if(!b) return; close(); res(b.dataset.x === 'ok'); }); });
+  });
+}
+
+/* ===== التخزين المحلي (IndexedDB) ===== */
+let _db;
+function idb(){
+  if (_db) return Promise.resolve(_db);
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('matbakhi', 1);
+    r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('recipes')) d.createObjectStore('recipes', {keyPath:'id'}); };
+    r.onsuccess = () => { _db = r.result; res(_db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbAll(){ const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('recipes').objectStore('recipes').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); }); }
+async function idbPut(o){ const d = await idb(); return new Promise((res, rej) => { const tx = d.transaction('recipes','readwrite'); tx.objectStore('recipes').put(o); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+async function idbDel(id){ const d = await idb(); return new Promise((res, rej) => { const tx = d.transaction('recipes','readwrite'); tx.objectStore('recipes').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+
+/* ===== نموذج الوصفة ===== */
+const S = { all: {}, filter:{meal:'all', fav:false, review:false, cuisine:'', main:'', tag:'', q:''}, view: lsGet(LS.view,'grid'), ui:{} };
+function normalizeRecipe(r){
+  if (!r || typeof r !== 'object') return null;
+  r.title = String(r.title || 'بدون عنوان');
+  r.ingredients = Array.isArray(r.ingredients) ? r.ingredients.filter(Boolean).map(i => ({q: num(i.q), q2: num(i.q2), u: String(i.u||''), n: String(i.n||''), note: String(i.note||''), g: String(i.g||'')})) : [];
+  r.steps = Array.isArray(r.steps) ? r.steps.filter(Boolean).map(s => typeof s === 'string' ? {t:s, ing:[], min:null} : {t:String(s.t||''), ing: Array.isArray(s.ing) ? s.ing.map(Number).filter(n => Number.isInteger(n) && n >= 0) : [], min: num(s.min)}) : [];
+  r.tags = Array.isArray(r.tags) ? r.tags.map(String).filter(Boolean) : [];
+  r.tr = (r.tr && typeof r.tr === 'object') ? r.tr : {};
+  for (const k of Object.keys(r.tr)) { const t = r.tr[k]; if (!t || typeof t !== 'object') { delete r.tr[k]; continue; } t.ingredients = Array.isArray(t.ingredients) ? t.ingredients : []; t.steps = Array.isArray(t.steps) ? t.steps.map(String) : []; }
+  r.servings = num(r.servings); r.totalTime = num(r.totalTime);
+  r.notes = String(r.notes || ''); r.image = String(r.image || '');
+  r.meal = String(r.meal||''); r.cuisine = String(r.cuisine||''); r.main = String(r.main||'');
+  r.lang = String(r.lang || 'ar'); r.sourceUrl = String(r.sourceUrl||''); r.sourcePlatform = String(r.sourcePlatform||'manual');
+  r.updatedAt = Number(r.updatedAt) || now(); r.createdAt = Number(r.createdAt) || r.updatedAt;
+  r.fav = !!r.fav; r.needsReview = !!r.needsReview; r.deleted = !!r.deleted;
+  return r;
+}
+function num(v){ if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) && n > 0 ? n : null; }
+function recipes(){ return Object.values(S.all).filter(r => !r.deleted); }
+async function saveRecipe(r, {touch=true, sync=true} = {}){
+  if (touch) r.updatedAt = now();
+  SEARCH_IDX.delete(r);
+  normalizeRecipe(r);
+  S.all[r.id] = r;
+  await idbPut(r);
+  if (sync) Sync.schedule();
+}
+async function deleteRecipe(id){
+  const r = S.all[id]; if (!r) return;
+  const t = {id, deleted:true, updatedAt: now(), title: r.title};
+  S.all[id] = normalizeRecipe(t);
+  await idbPut(S.all[id]);
+  Sync.schedule();
+}
+
+/* ===== الكميات ===== */
+const FRAC = [[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾']];
+function fmtNum(v){
+  if (v == null) return '';
+  const w = Math.floor(v), f = v - w;
+  if (v < 20) {
+    for (const [fv, ch] of FRAC) if (Math.abs(f - fv) < 0.04) return (w ? w + ' ' : '') + ch;
+    if (f < 0.04) return String(w);
+    if (f > 0.96) return String(w + 1);
+    return String(Math.round(v * 10) / 10);
+  }
+  return String(Math.round(v));
+}
+function fmtQty(i, k){ if (i.q == null) return ''; const a = fmtNum(i.q * k); return i.q2 ? a + '–' + fmtNum(i.q2 * k) : a; }
+const UNITS = ['كوب','أكواب','اكواب','كاس','ملعقة كبيرة','ملعقه كبيره','ملاعق كبيرة','م.ك','م ك','ملعقة صغيرة','ملعقه صغيره','ملاعق صغيرة','م.ص','م ص','ملعقة','ملاعق','غرام','جرام','غ','جم','كيلو','كغ','كجم','مل','ملل','لتر','حبة','حبات','حبه','فص','فصوص','رشة','قطعة','قطع','علبة','علب','باكيت','حزمة','ربطة','شريحة','شرائح','cup','cups','c','tbsp','tablespoon','tablespoons','tbs','tsp','teaspoon','teaspoons','g','gram','grams','kg','ml','l','liter','litre','oz','ounce','ounces','lb','lbs','pound','pounds','pinch','clove','cloves','can','cans','slice','slices','piece','pieces','stick','sticks','bunch','handful','package','pkg','tasa','kutsara','kutsarita','gramo','piraso','butil'];
+function parseNumToken(s){
+  s = s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(',', '.');
+  const uni = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+  let m = s.match(/^(\d+)\s*([½¼¾⅓⅔⅛])$/); if (m) return +m[1] + uni[m[2]];
+  if (uni[s] != null) return uni[s];
+  m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + (+m[2] / +m[3]);
+  m = s.match(/^(\d+)\/(\d+)$/); if (m) return +m[1] / +m[2];
+  m = s.match(/^\d+(\.\d+)?$/); if (m) return +s;
+  return null;
+}
+function parseIngLine(line){
+  let s = line.replace(/^[\s•\-–*·▪●]+/, '').trim();
+  if (!s) return null;
+  let g = '';
+  const gm = s.match(/^#\s*(.+)$/) || s.match(/^(.+):$/);
+  if (gm) return {group: gm[1].trim()};
+  let q = null, q2 = null;
+  const numRe = /^((?:[\d٠-٩]+\s+)?[\d٠-٩]+(?:[.,٫][\d٠-٩]+)?(?:\/[\d٠-٩]+)?\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])(?:\s*[-–]\s*([\d٠-٩]+(?:[.,٫][\d٠-٩]+)?(?:\/[\d٠-٩]+)?))?\s*/;
+  const m = s.match(numRe);
+  if (m) { q = parseNumToken(m[1].trim()); if (m[2]) q2 = parseNumToken(m[2].trim()); s = s.slice(m[0].length); }
+  let u = '';
+  const low = s.toLowerCase();
+  const sorted = UNITS.slice().sort((a,b) => b.length - a.length);
+  for (const un of sorted) {
+    if (low.startsWith(un.toLowerCase()) && (low.length === un.length || /[\s.,،]/.test(low[un.length]))) { u = s.slice(0, un.length); s = s.slice(un.length).replace(/^[\s.]+/, ''); break; }
+  }
+  let note = '';
+  const nm = s.match(/^(.*?)\s*[(（](.+)[)）]\s*$/);
+  if (nm) { s = nm[1]; note = nm[2]; }
+  else { const cm = s.split(/[،,]\s*/); if (cm.length > 1) { s = cm.shift(); note = cm.join('، '); } }
+  return {q: q, q2: q2, u: u.trim(), n: s.trim() || u.trim(), note: note.trim(), g};
+}
+function parseIngText(text){
+  const out = []; let g = '';
+  for (const line of String(text||'').split(/\n+/)) {
+    const p = parseIngLine(line); if (!p) continue;
+    if (p.group) { g = p.group; continue; }
+    p.g = g; out.push(p);
+  }
+  return out;
+}
+function ingToLine(i){ return [i.q != null ? fmtQty(i, 1) : '', i.u, i.n].filter(Boolean).join(' ') + (i.note ? ' (' + i.note + ')' : ''); }
+function ingText(list){ let g = '', out = []; for (const i of list) { if (i.g && i.g !== g) { g = i.g; out.push('# ' + g); } out.push(ingToLine(i)); } return out.join('\n'); }
+function guessStepIngs(r){
+  r.steps.forEach(st => {
+    if (st.ing && st.ing.length) return;
+    const t = normAr(st.t);
+    st.ing = [];
+    r.ingredients.forEach((i, idx) => {
+      const words = normAr(i.n).split(/\s+/).filter(w => w.length >= 3);
+      if (words.length && words.some(w => t.includes(w))) st.ing.push(idx);
+    });
+  });
+}
+function guessMinutes(t){
+  const s = normAr(t);
+  let m = s.match(/(\d+)\s*(?:-|الى|إلى|to)?\s*(\d+)?\s*(دقيقه|دقائق|دقايق|د\b|min|minutes|minuto)/);
+  if (m) return +(m[2] || m[1]);
+  m = s.match(/(\d+)\s*(ساعه|ساعات|hour|hours|oras)/);
+  if (m) return +m[1] * 60;
+  if (/نص ساعه|نصف ساعه|half an hour/.test(s)) return 30;
+  if (/ساعه|an hour/.test(s)) return 60;
+  return null;
+}
+
+/* ===== التشفير والبصمة ===== */
+async function sha256hex(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join(''); }
+function b64(buf){ let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+function unb64(s){ const bin = atob(s); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+async function aesKey(code){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt: new TextEncoder().encode('matbakhi-gemini-v1'), iterations:150000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function encryptText(code, text){ const k = await aesKey(code); const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, k, new TextEncoder().encode(text)); return {iv: b64(iv), ct: b64(ct)}; }
+async function decryptText(code, o){ const k = await aesKey(code); const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv: unb64(o.iv)}, k, unb64(o.ct)); return new TextDecoder().decode(pt); }
+
+/* ===== المزامنة (Firebase Realtime Database) ===== */
+const Sync = {
+  hash: '', timer: null, pulling: false, pushing: false, ready: false, lastError: '', inboxBusy: false,
+  code(){ return lsGet(LS.code); },
+  enabled(){ return !!(dbUrl() && this.code()); },
+  async path(){ const c = this.code(); if (!c) return ''; if (!this.hash || this._for !== c) { this.hash = 'h_' + await sha256hex('matbakhi:' + c); this._for = c; } return this.hash; },
+  async req(method, sub, body){
+    const p = await this.path();
+    const url = `${dbUrl()}/u/${p}/${sub}.json`;
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const res = await fetch(url, {method, headers: body ? {'Content-Type':'application/json'} : undefined, body: body !== undefined ? JSON.stringify(body) : undefined, signal: ctl.signal});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(t); }
+  },
+  schedule(){ if (!this.enabled()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 1500); },
+  async pull(){
+    if (!this.enabled() || this.pulling || !navigator.onLine) return;
+    this.pulling = true;
+    let changed = false;
+    try {
+      const idx = await this.req('GET', 'idx') || {};
+      for (const [id, meta] of Object.entries(idx)) {
+        if (!meta) continue;
+        const loc = S.all[id];
+        const ru = Number(meta.u) || 0;
+        if (loc && loc.updatedAt >= ru) continue;
+        if (meta.d) { S.all[id] = normalizeRecipe({id, deleted:true, updatedAt: ru}); await idbPut(S.all[id]); changed = true; continue; }
+        const r = await this.req('GET', 'r/' + id);
+        if (r) { r.id = id; const n = normalizeRecipe(r); n.updatedAt = ru || n.updatedAt; S.all[id] = n; await idbPut(n); changed = true; }
+      }
+      this.remoteIdx = idx;
+      await this.pullSecret();
+      await this.pullShares();
+      this.ready = true; this.lastError = '';
+      lsSet(LS.lastPull, now());
+      await this.push(true);
+      this.processInbox();
+    } catch (e) { this.lastError = String(e.message || e); }
+    finally { this.pulling = false; }
+    if (changed) rerender();
+  },
+  async push(fromPull=false){
+    if (!this.enabled() || !navigator.onLine || this.pushing) return;
+    if (!this.ready && !fromPull) { this.pull(); return; }
+    this.pushing = true;
+    try {
+      const idx = this.remoteIdx || {};
+      const patch = {};
+      for (const r of Object.values(S.all)) {
+        const ru = idx[r.id] ? Number(idx[r.id].u) || 0 : 0;
+        if (r.updatedAt <= ru) continue;
+        if (r.deleted) { await this.req('DELETE', 'r/' + r.id); patch[r.id] = {u: r.updatedAt, d: 1}; }
+        else { const copy = Object.assign({}, r); delete copy.id; await this.req('PUT', 'r/' + r.id, copy); patch[r.id] = {u: r.updatedAt}; }
+      }
+      if (Object.keys(patch).length) { await this.req('PATCH', 'idx', patch); this.remoteIdx = Object.assign({}, idx, patch); }
+      this.lastError = '';
+    } catch (e) { this.lastError = String(e.message || e); }
+    finally { this.pushing = false; }
+  },
+  async pullSecret(){
+    const s = await this.req('GET', 'secret/gk');
+    const localAt = Number(lsGet(LS.keyAt, '0')) || 0;
+    if (s && s.cleared && (Number(s.at) || 0) > localAt) { lsSet(LS.key, ''); lsSet(LS.keyAt, s.at); }
+    else if (s && s.ct && (Number(s.at) || 0) > localAt) {
+      try { const k = await decryptText(this.code(), s); lsSet(LS.key, k); lsSet(LS.keyAt, s.at); } catch(e){}
+    } else if (lsGet(LS.key) && (!s || (Number(s.at) || 0) < localAt)) {
+      await this.pushSecret();
+    }
+  },
+  async pushSecret(){
+    if (!this.enabled()) return;
+    const k = lsGet(LS.key); const at = Number(lsGet(LS.keyAt, '0')) || now();
+    if (!k) { await this.req('PUT', 'secret/gk', {at, cleared: 1}); return; }
+    const enc = await encryptText(this.code(), k);
+    await this.req('PUT', 'secret/gk', Object.assign(enc, {at}));
+  },
+  async pullShares(){
+    const remote = await this.req('GET', 'shares') || {};
+    const local = lsJSON(LS.shares, {});
+    let dirty = false;
+    for (const [id, v] of Object.entries(remote)) if (v && !local[id]) { local[id] = v; dirty = true; }
+    for (const [id, v] of Object.entries(local)) if (!remote[id]) { await this.req('PUT', 'shares/' + id, v); }
+    if (dirty) lsSet(LS.shares, JSON.stringify(local));
+  },
+  async processInbox(){
+    if (this.inboxBusy || !this.enabled()) return;
+    let inbox;
+    try { inbox = await this.req('GET', 'inbox'); } catch(e){ return; }
+    if (!inbox) { S.inboxFail = 0; return; }
+    const items = Object.entries(inbox).filter(([, v]) => v && v.url);
+    if (!items.length) return;
+    if (!lsGet(LS.key) || !workerUrl()) { S.inboxPending = items.length; rerender(); return; }
+    this.inboxBusy = true; S.inboxPending = items.length; rerender();
+    for (const [k, v] of items) {
+      if (v.fail >= 2) continue;
+      try {
+        const r = await Importer.fromUrl(String(v.url), {quiet: true});
+        r.needsReview = true;
+        await saveRecipe(r);
+        await this.req('DELETE', 'inbox/' + k);
+      } catch (e) {
+        try { await this.req('PATCH', 'inbox/' + k, {fail: (v.fail || 0) + 1, err: String(e.message || e).slice(0, 120)}); } catch(_){}
+      }
+      S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); rerender();
+    }
+    this.inboxBusy = false;
+    try { const left = await this.req('GET', 'inbox'); S.inboxFailed = left ? Object.values(left).filter(v => v && v.fail >= 2) : []; } catch(e){}
+    S.inboxPending = 0; rerender();
+  }
+};
+
+/* ===== Gemini ===== */
+const SYS_EXTRACT = `You extract cooking recipes from social media captions, web pages, video transcripts or photos.
+Return ONLY JSON matching the schema.
+- found=false if there is no real recipe in the input.
+- Keep title, ingredients, steps and notes in the ORIGINAL language of the recipe. Set "lang" to its ISO 639-1 code (use "fil" for Filipino/Tagalog).
+- Ingredients: q = numeric quantity (convert fractions, 1/2 -> 0.5; Arabic-Indic digits -> normal digits), q2 = upper bound for ranges like 2-3, u = unit as written (short), n = ingredient name only, note = preparation (chopped, softened...), g = group heading if the recipe groups ingredients (e.g. "For the sauce"), else "".
+- Steps: short clear actions in order. ing = zero-based indexes of ingredients used in that step. min = minutes if the step has cooking/waiting time, else null.
+- servings and totalTime (minutes) when stated or obvious, else null.
+- Classification fields MUST be in Arabic: meal = one of [${MEALS.join('، ')}]; cuisine = short Arabic name (خليجي، إيطالي، هندي، لبناني، آسيوي، مكسيكي، عالمي...); main = main ingredient in Arabic (دجاج، لحم، سمك، أرز، باستا، خضار، بيض، شوكولاتة...); tags = 2-6 short useful Arabic tags.
+- confident = true only if the classification is clear.
+- Ignore hashtags, promotions, emojis and unrelated chatter.`;
+const EXTRACT_SCHEMA = {
+  type:'OBJECT',
+  properties:{
+    found:{type:'BOOLEAN'}, title:{type:'STRING'}, lang:{type:'STRING'},
+    servings:{type:'NUMBER', nullable:true}, totalTime:{type:'NUMBER', nullable:true},
+    ingredients:{type:'ARRAY', items:{type:'OBJECT', properties:{q:{type:'NUMBER', nullable:true}, q2:{type:'NUMBER', nullable:true}, u:{type:'STRING'}, n:{type:'STRING'}, note:{type:'STRING'}, g:{type:'STRING'}}, required:['n']}},
+    steps:{type:'ARRAY', items:{type:'OBJECT', properties:{t:{type:'STRING'}, ing:{type:'ARRAY', items:{type:'INTEGER'}}, min:{type:'NUMBER', nullable:true}}, required:['t']}},
+    notes:{type:'STRING'}, meal:{type:'STRING'}, cuisine:{type:'STRING'}, main:{type:'STRING'},
+    tags:{type:'ARRAY', items:{type:'STRING'}}, confident:{type:'BOOLEAN'}
+  },
+  required:['found','title','ingredients','steps']
+};
+const TR_SCHEMA = {
+  type:'OBJECT',
+  properties:{
+    title:{type:'STRING'},
+    ingredients:{type:'ARRAY', items:{type:'OBJECT', properties:{u:{type:'STRING'}, n:{type:'STRING'}, note:{type:'STRING'}, g:{type:'STRING'}}, required:['n']}},
+    steps:{type:'ARRAY', items:{type:'STRING'}},
+    notes:{type:'STRING'}
+  },
+  required:['title','ingredients','steps']
+};
+class GeminiError extends Error { constructor(msg, diag){ super(msg); this.diag = diag; } }
+const Gemini = {
+  key(){ return lsGet(LS.key); },
+  order(){
+    const ok = lsJSON(LS.modelOk, {});
+    const pref = lsGet(LS.model);
+    const list = [];
+    if (pref) list.push(pref);
+    if (ok.last) list.push(ok.last);
+    DEFAULT_MODELS.forEach(m => list.push(m));
+    return Array.from(new Set(list));
+  },
+  async call(parts, {schema, system, timeout=20000, signal, onTry} = {}){
+    const key = this.key();
+    if (!key) throw new GeminiError('ما فيه مفتاح Gemini. أضفه من الإعدادات.');
+    const ok = lsJSON(LS.modelOk, {});
+    ok.think = ok.think || {};
+    const size = JSON.stringify(parts).length;
+    let lastDiag = '';
+    for (const model of this.order()) {
+      let tStart = ok.think[model] != null ? ok.think[model] : 0;
+      let useSchema = !!schema;
+      for (let ti = tStart; ti < THINK_VARIANTS.length; ti++) {
+        if (signal && signal.aborted) throw new GeminiError('تم الإيقاف');
+        const think = THINK_VARIANTS[ti];
+        const gen = {temperature: 0.2, responseMimeType: 'application/json'};
+        if (useSchema) gen.responseSchema = schema;
+        if (think) gen.thinkingConfig = think;
+        const body = {contents:[{role:'user', parts}], generationConfig: gen};
+        if (system) body.systemInstruction = {parts:[{text: system}]};
+        const ctl = new AbortController();
+        const onAbort = () => ctl.abort();
+        if (signal) signal.addEventListener('abort', onAbort);
+        const t0 = performance.now();
+        const timer = setTimeout(() => ctl.abort(), timeout);
+        if (onTry) onTry(model);
+        let status = 0, msg = '';
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key': key}, body: JSON.stringify(body), signal: ctl.signal});
+          status = res.status;
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            const txt = (((data.candidates || [])[0] || {}).content || {}).parts;
+            const text = (txt || []).map(p => p.text || '').join('');
+            const json = parseJsonLoose(text);
+            if (!json) { msg = 'رد غير مفهوم'; throw new Error('parse'); }
+            ok.last = model; ok.think[model] = ti; lsSet(LS.modelOk, JSON.stringify(ok));
+            return json;
+          }
+          msg = (data.error && data.error.message) || '';
+          if (status === 401 || status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) throw new GeminiError('مفتاح Gemini غير صحيح أو ما عنده صلاحية.', diag());
+          if (status === 400 && /thinking/i.test(msg)) { continue; }
+          if (status === 400 && useSchema && /schema|response_schema|responseSchema/i.test(msg)) { useSchema = false; ti--; continue; }
+          lastDiag = diag(); break;
+        } catch (e) {
+          if (e instanceof GeminiError) throw e;
+          if (signal && signal.aborted) throw new GeminiError('تم الإيقاف');
+          if (e.name === 'AbortError') msg = 'انتهت المهلة';
+          lastDiag = diag();
+          if (msg === 'رد غير مفهوم') continue;
+          break;
+        } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', onAbort); }
+        function diag(){ return `Gemini · ${model} · ${think ? JSON.stringify(think) : 'no-think'} · ${Math.round(size/1024)}KB · ${((performance.now()-t0)/1000).toFixed(1)}s · HTTP ${status||'-'} ${msg ? '· ' + msg.slice(0,90) : ''}`; }
+      }
+    }
+    throw new GeminiError('ما قدرت أوصل لـ Gemini. جرّب بعد شوي.', lastDiag);
+  },
+  async listModels(){
+    const key = this.key(); if (!key) return [];
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key': key}});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    return (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && /flash/i.test(m.name) && !/image|tts|audio|live|embedding/i.test(m.name)).map(m => m.name.replace('models/',''));
+  }
+};
+function parseJsonLoose(t){
+  if (!t) return null;
+  t = String(t).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/,'');
+  try { return JSON.parse(t); } catch(e){}
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b+1)); } catch(e){} }
+  return null;
+}
+
+/* ===== الصور ===== */
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('img')); i.src = src; }); }
+async function compressImage(blobOrUrl, maxSide=720, q=0.72){
+  let url = blobOrUrl, revoke = false;
+  if (blobOrUrl instanceof Blob) { url = URL.createObjectURL(blobOrUrl); revoke = true; }
+  try {
+    const img = await loadImg(url);
+    const sc = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,w,h); x.drawImage(img, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', q);
+  } finally { if (revoke) URL.revokeObjectURL(url); }
+}
+
+/* ===== الاستيراد ===== */
+function detectPlatform(u){
+  const s = String(u).toLowerCase();
+  if (/instagram\.com|instagr\.am/.test(s)) return 'instagram';
+  if (/tiktok\.com/.test(s)) return 'tiktok';
+  if (/youtube\.com|youtu\.be/.test(s)) return 'youtube';
+  if (/facebook\.com|fb\.watch|fb\.com/.test(s)) return 'facebook';
+  if (/pinterest\.|pin\.it/.test(s)) return 'pinterest';
+  return 'web';
+}
+function extractUrl(text){ const m = String(text||'').match(/https?:\/\/[^\s<>"']+/i); return m ? m[0].replace(/[).,،]+$/,'') : ''; }
+function newRecipe(o){ return normalizeRecipe(Object.assign({id: uid(), createdAt: now(), updatedAt: now()}, o)); }
+function fromAI(j, base){
+  const r = newRecipe(Object.assign({}, base, {
+    title: j.title, lang: (j.lang || 'ar').toLowerCase().slice(0,3), servings: j.servings, totalTime: j.totalTime,
+    ingredients: j.ingredients || [], steps: j.steps || [], notes: j.notes || '',
+    meal: MEALS.includes(j.meal) ? j.meal : '', cuisine: j.cuisine || '', main: j.main || '', tags: (j.tags || []).slice(0, 8),
+    needsReview: !j.confident
+  }));
+  if (r.lang === 'tl') r.lang = 'fil';
+  r.steps.forEach(st => { st.ing = st.ing.filter(i => i < r.ingredients.length); if (st.min == null) st.min = guessMinutes(st.t); });
+  guessStepIngs(r);
+  return r;
+}
+function jsonLdRecipe(list){
+  const flat = [];
+  const walk = o => { if (!o) return; if (Array.isArray(o)) return o.forEach(walk); if (typeof o === 'object') { const t = o['@type']; if (t === 'Recipe' || (Array.isArray(t) && t.includes('Recipe'))) flat.push(o); if (o['@graph']) walk(o['@graph']); } };
+  (list || []).forEach(walk);
+  return flat[0] || null;
+}
+function recipeFromJsonLd(ld, base){
+  const instr = [];
+  const walk = x => { if (!x) return; if (typeof x === 'string') { x.split(/\n+/).forEach(s => s.trim() && instr.push(s.trim())); return; } if (Array.isArray(x)) return x.forEach(walk); if (x.itemListElement) return walk(x.itemListElement); if (x.text) instr.push(String(x.text).trim()); };
+  walk(ld.recipeInstructions);
+  const yieldN = parseInt(Array.isArray(ld.recipeYield) ? ld.recipeYield[0] : ld.recipeYield, 10);
+  const iso = s => { const m = String(s||'').match(/P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?/); return m ? (+(m[1]||0))*60 + (+(m[2]||0)) : null; };
+  const r = newRecipe(Object.assign({}, base, {
+    title: ld.name || base.title || '', lang: /[؀-ۿ]/.test(ld.name || '') ? 'ar' : 'en',
+    servings: isFinite(yieldN) ? yieldN : null, totalTime: iso(ld.totalTime) || null,
+    ingredients: parseIngText((ld.recipeIngredient || []).join('\n')),
+    steps: instr.map(t => ({t, ing:[], min: guessMinutes(t)})), needsReview: true
+  }));
+  guessStepIngs(r);
+  return r;
+}
+const Importer = {
+  async fetchMeta(url, signal){
+    const w = workerUrl(); if (!w) throw new Error('NOWORKER');
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+    if (signal) signal.addEventListener('abort', () => ctl.abort());
+    try {
+      const res = await fetch(`${w}/fetch?url=${encodeURIComponent(url)}`, {signal: ctl.signal});
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.ok) throw new Error(d.error || ('HTTP ' + res.status));
+      return d;
+    } finally { clearTimeout(t); }
+  },
+  async image(url){
+    if (!url) return '';
+    try {
+      const w = workerUrl(); if (!w) return '';
+      const res = await fetch(`${w}/img?url=${encodeURIComponent(url)}`);
+      if (!res.ok) return '';
+      return await compressImage(await res.blob());
+    } catch (e) { return ''; }
+  },
+  async fromUrl(url, {signal, step=()=>{}, quiet=false} = {}){
+    const platform = detectPlatform(url);
+    const base = {sourceUrl: url, sourcePlatform: platform};
+    let meta = null;
+    step('fetch');
+    try { meta = await this.fetchMeta(url, signal); }
+    catch (e) {
+      if (signal && signal.aborted) throw new GeminiError('تم الإيقاف');
+      if (e.message === 'NOWORKER' && platform !== 'youtube') throw new GeminiError('عنوان الوسيط غير مضبوط. أضفه من الإعدادات، أو الصق نص الوصفة.');
+      if (platform !== 'youtube') throw new GeminiError('ما قدرت أفتح الرابط. الصق نص الكابشن أو صوّر الوصفة.', 'Worker · ' + (e.message || e));
+    }
+    const ld = meta ? jsonLdRecipe(meta.jsonld) : null;
+    const imgP = this.image(meta && meta.image);
+    let recipe = null;
+    if (Gemini.key()) {
+      step('ai');
+      const text = meta ? [meta.title ? 'TITLE: ' + meta.title : '', ld ? 'STRUCTURED DATA: ' + JSON.stringify(ld).slice(0, 20000) : '', meta.text ? 'CONTENT:\n' + String(meta.text).slice(0, 30000) : ''].filter(Boolean).join('\n\n') : '';
+      if (text.trim().length > 30) {
+        const j = await Gemini.call([{text}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal});
+        if (j && j.found !== false && (j.ingredients || []).length) recipe = fromAI(j, base);
+      }
+      if (!recipe && platform === 'youtube') {
+        step('video');
+        const j = await Gemini.call([{file_data:{file_uri: url}}, {text: 'Extract the recipe shown and spoken in this video.'}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000});
+        if (j && j.found !== false && (j.ingredients || []).length) recipe = fromAI(j, base);
+      }
+    } else if (ld) {
+      recipe = recipeFromJsonLd(ld, base);
+    } else {
+      throw new GeminiError('هذا الرابط يحتاج Gemini عشان أطلع منه الوصفة. أضف المفتاح من الإعدادات.');
+    }
+    if (!recipe) throw new GeminiError('ما لقيت وصفة واضحة في هذا الرابط. جرّب تلصق نص الوصفة أو تصوّرها.');
+    step('img');
+    recipe.image = await imgP;
+    return recipe;
+  },
+  async fromImages(files, {signal, step=()=>{}} = {}){
+    step('img');
+    const parts = [];
+    let thumb = '';
+    for (const f of files) {
+      const big = await compressImage(f, 1280, 0.8);
+      if (!thumb) thumb = await compressImage(f, 720, 0.72);
+      parts.push({inline_data:{mime_type:'image/jpeg', data: big.split(',')[1]}});
+    }
+    parts.push({text: files.length > 1 ? 'These photos are pages of ONE recipe. Merge them.' : 'Extract the recipe in this photo.'});
+    step('ai');
+    const j = await Gemini.call(parts, {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 40000});
+    if (!j || j.found === false) throw new GeminiError('ما لقيت وصفة في الصورة.');
+    const r = fromAI(j, {sourcePlatform:'photo'});
+    r.image = thumb;
+    return r;
+  },
+  async fromText(text, {signal, step=()=>{}} = {}){
+    const url = extractUrl(text);
+    step('ai');
+    const j = await Gemini.call([{text: String(text).slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal});
+    if (!j || j.found === false) throw new GeminiError('ما لقيت وصفة في النص.');
+    return fromAI(j, {sourcePlatform: url ? detectPlatform(url) : 'text', sourceUrl: url});
+  }
+};
+async function translateRecipe(r, lang, signal){
+  const src = {title: r.title, ingredients: r.ingredients.map(i => ({u:i.u, n:i.n, note:i.note, g:i.g})), steps: r.steps.map(s => s.t), notes: r.notes};
+  const sys = `Translate this recipe JSON into ${LANG_FULL[lang]}. Keep the exact same structure, array lengths and order. Translate units into natural kitchen words of the target language. Do not add quantities or numbers that are not in the text. For regional ingredients with no common translation, keep a short transliteration and add a few explaining words. Return only JSON.`;
+  const j = await Gemini.call([{text: JSON.stringify(src)}], {schema: TR_SCHEMA, system: sys, signal, timeout: 30000});
+  if (!j || !Array.isArray(j.ingredients) || !Array.isArray(j.steps)) throw new GeminiError('الترجمة ما اكتملت.');
+  const ings = r.ingredients.map((_, i) => { const t = j.ingredients[i] || {}; return {u: String(t.u||''), n: String(t.n || r.ingredients[i].n), note: String(t.note||''), g: String(t.g||'')}; });
+  const steps = r.steps.map((s, i) => String(j.steps[i] || s.t));
+  return {title: String(j.title || r.title), ingredients: ings, steps, notes: String(j.notes || ''), src: r.updatedAt};
+}
+
+/* ===== عرض محتوى الوصفة حسب اللغة ===== */
+function viewOf(r, lang){
+  if (lang === 'orig' || lang === r.lang || !r.tr[lang]) return {lang: r.lang, title: r.title, ings: r.ingredients, steps: r.steps.map(s => s.t), notes: r.notes};
+  const t = r.tr[lang];
+  return {lang, title: t.title || r.title, ings: r.ingredients.map((i, k) => Object.assign({}, i, t.ingredients[k] || {})), steps: r.steps.map((s, k) => t.steps[k] || s.t), notes: t.notes || ''};
+}
+function ingDisplay(i, k, lang){ const q = fmtQty(i, k); const sep = lang && !isRtl(lang) ? ', ' : '، '; return {q, rest: [i.u, i.n].filter(Boolean).join(' ') + (i.note ? sep + i.note : '')}; }
+
+/* ===== الواجهة: التوجيه ===== */
+function go(h){ if (location.hash === h) route(); else location.hash = h; }
+function rerender(){ if (!S.cookOpen) route(true); }
+let lastRoute = '';
+function route(soft=false){
+  const h = location.hash.replace(/^#/, '') || '/';
+  const v = $('#view');
+  const keepScroll = soft && h === lastRoute ? window.scrollY : 0;
+  lastRoute = h;
+  let m;
+  if (h === '/' ) renderLibrary(v);
+  else if ((m = h.match(/^\/r\/([\w-]+)$/))) renderRecipe(v, m[1]);
+  else if ((m = h.match(/^\/edit\/([\w-]+)$/))) renderEdit(v, m[1]);
+  else if (h === '/add') renderAdd(v);
+  else if (h === '/settings') renderSettings(v);
+  else renderLibrary(v);
+  if (soft) window.scrollTo(0, keepScroll); else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => route());
+function tabbar(active){
+  return `<nav class="tabbar" aria-label="التنقل"><div class="in">
+    <a href="#/" class="${active==='lib'?'on':''}">${icon('book',22)}المكتبة</a>
+    <a href="#/settings" class="${active==='set'?'on':''}">${icon('gear',22)}الإعدادات</a>
+  </div></nav>`;
+}
+
+/* ===== المكتبة ===== */
+function srcLabel(r){ return PLATFORM_NAMES[r.sourcePlatform] || 'موقع'; }
+function metaLine(r){ const a = []; if (r.totalTime) a.push(r.totalTime + ' د'); if (r.servings) a.push(r.servings + ' أشخاص'); return a.join(' · '); }
+function thumb(r, cls){ return r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : icon('bowl', cls === 'big' ? 34 : 26); }
+const SEARCH_IDX = new WeakMap();
+function filtered(){
+  const f = S.filter; const q = normAr(f.q).trim();
+  let list = recipes();
+  if (f.fav) list = list.filter(r => r.fav);
+  if (f.review) list = list.filter(r => r.needsReview);
+  if (f.meal !== 'all') list = list.filter(r => r.meal === f.meal);
+  if (f.cuisine) list = list.filter(r => r.cuisine === f.cuisine);
+  if (f.main) list = list.filter(r => r.main === f.main);
+  if (f.tag) list = list.filter(r => r.tags.includes(f.tag));
+  if (q) {
+    const words = q.split(/\s+/).filter(Boolean);
+    list = list.filter(r => {
+      let ix = SEARCH_IDX.get(r);
+      if (!ix) {
+        const parts = [r.title, r.meal, r.cuisine, r.main, r.tags.join(' '), r.ingredients.map(i => i.n).join(' ')];
+        for (const t of Object.values(r.tr)) parts.push(t.title || '', (t.ingredients || []).map(i => i.n).join(' '));
+        ix = normAr(parts.join(' ')); SEARCH_IDX.set(r, ix);
+      }
+      return words.every(w => ix.includes(w));
+    });
+  }
+  return list.sort((a, b) => b.createdAt - a.createdAt);
+}
+function libResults(){
+  const all = recipes(); const f = S.filter; const list = filtered();
+  let body;
+  if (!list.length) body = `<div class="empty"><div class="big">${icon('search',28)}</div><div>ما فيه وصفات تطابق البحث.</div><button class="btn sec sm" data-act="clearf">مسح البحث والفلاتر</button></div>`;
+  else if (S.view === 'grid') body = `<div class="grid">${list.map(r => `<a class="card" href="#/r/${r.id}"><div class="ph">${thumb(r)}<span class="badge">${esc(srcLabel(r))}</span>${r.fav ? `<span class="favdot">${icon('heartf',18)}</span>` : ''}</div><div class="meta"><span class="t">${esc(r.title)}</span><span class="s">${esc(metaLine(r) || r.meal || '')}</span></div></a>`).join('')}</div>`;
+  else body = `<div class="list">${list.map(r => `<a class="lrow" href="#/r/${r.id}" style="text-decoration:none"><div class="th">${thumb(r)}</div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(r.title)}</span><span class="s">${esc([r.meal, r.cuisine, r.totalTime ? r.totalTime + ' د' : ''].filter(Boolean).join(' · '))}</span><span class="src">${esc(srcLabel(r))}${r.fav ? ' · مفضلة' : ''}</span></div></a>`).join('')}</div>`;
+  return `<div class="row between" style="margin:16px 0 10px"><h2 class="sec-title" style="margin:0">${list.length === all.length && !f.q ? 'أحدث الإضافات' : list.length + ' نتيجة'}</h2>
+      <div class="seg" role="group" aria-label="طريقة العرض"><button class="${S.view==='grid'?'on':''}" data-act="view" data-v="grid" aria-label="شبكة">${icon('grid',17)}</button><button class="${S.view==='list'?'on':''}" data-act="view" data-v="list" aria-label="قائمة">${icon('list',17)}</button></div></div>${body}`;
+}
+function renderLibrary(v){
+  const all = recipes();
+  const f = S.filter;
+  const meals = MEALS.filter(m => all.some(r => r.meal === m));
+  const review = all.filter(r => r.needsReview).length;
+  const extraOn = f.cuisine || f.main || f.tag;
+  const inbox = S.inboxPending ? `<div class="banner">${icon('inbox')}<span style="flex:1">${Sync.inboxBusy ? `جاري استيراد ${S.inboxPending} من الشورتكت…` : `فيه ${S.inboxPending} روابط من الشورتكت تنتظر. ${!Gemini.key() ? 'أضف مفتاح Gemini' : 'أضف عنوان الوسيط'} من الإعدادات.`}</span>${Sync.inboxBusy ? '<span class="spin"></span>' : ''}</div>` : '';
+  const failed = (S.inboxFailed || []).length ? `<button class="banner" data-act="inboxfail">${icon('inbox')}<span style="flex:1">${S.inboxFailed.length} روابط من الشورتكت ما اكتملت</span><b>عرض</b></button>` : '';
+  v.innerHTML = `<div class="wrap">
+    <div class="topbar"><h1 class="brand">مطبخي</h1>
+      <div class="row">${all.length ? `<button class="iconbtn" data-act="filters" aria-label="فلاتر" style="${extraOn ? 'background:var(--primary);color:var(--on-primary);border-color:var(--primary)' : ''}">${icon('filter')}</button>` : ''}</div></div>
+    ${all.length ? `<label class="search">${icon('search',18)}<input id="q" type="search" placeholder="ابحث بالاسم أو المكوّن أو الوسم" value="${esc(f.q)}" aria-label="بحث" enterkeyhint="search" autocomplete="off"></label>
+    <div class="chips">
+      <button class="chip ${f.meal==='all' && !f.fav && !f.review ? 'on' : ''}" data-act="meal" data-v="all">الكل <span style="opacity:.7">${all.length}</span></button>
+      <button class="chip ${f.fav ? 'on' : ''}" data-act="fav">${icon('heart',16)}المفضلة</button>
+      ${meals.map(m => `<button class="chip ${f.meal===m ? 'on' : ''}" data-act="meal" data-v="${esc(m)}">${esc(m)}</button>`).join('')}
+    </div>` : ''}
+    ${inbox}${failed}
+    ${review && !f.review ? `<button class="banner" data-act="review"><span>${review === 1 ? 'وصفة وحدة' : review + ' وصفات'} بانتظار الترتيب</span><b>رتّبها</b></button>` : ''}
+    ${f.review ? `<button class="banner" data-act="review"><span>تعرض الوصفات اللي بانتظار الترتيب</span><b>رجوع للكل</b></button>` : ''}
+    ${all.length ? `<div id="libres">${libResults()}</div>` : `<div class="empty"><div class="big">${icon('bowl',32)}</div><div style="font-size:18px;font-weight:800;color:var(--text)">ابدأ مكتبة وصفاتك</div><div>الصق رابط من انستقرام أو تيك توك أو أي موقع، أو صوّر وصفة من كتاب.</div><a class="btn pap" href="#/add">${icon('plus')}إضافة أول وصفة</a></div>`}
+  </div>
+  ${all.length ? `<a class="fab" href="#/add">${icon('plus',18)}إضافة وصفة</a>` : ''}
+  ${tabbar('lib')}`;
+  const q = $('#q');
+  if (q) q.addEventListener('input', () => { S.filter.q = q.value; const box = $('#libres'); if (box) box.innerHTML = libResults(); });
+}
+function openFilters(){
+  const all = recipes();
+  const uniq = k => Array.from(new Set(all.map(r => r[k]).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'ar'));
+  const tags = Array.from(new Set(all.flatMap(r => r.tags))).sort((a,b) => a.localeCompare(b, 'ar'));
+  const grp = (title, key, vals) => vals.length ? `<div class="lbl" style="margin-top:14px">${title}</div><div class="tags">${vals.map(x => `<button class="chip ${S.filter[key]===x?'on':''}" data-k="${key}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  sheet(`<h3>فلترة الوصفات</h3>${grp('المطبخ','cuisine',uniq('cuisine'))}${grp('المكوّن الرئيسي','main',uniq('main'))}${grp('الوسوم','tag',tags)}
+    <div class="acts"><button class="btn sec" data-x="clear">مسح</button><button class="btn" data-x="done">تم</button></div>`, (el, close) => {
+    el.addEventListener('click', e => {
+      const c = e.target.closest('[data-k]');
+      if (c) { const k = c.dataset.k; S.filter[k] = S.filter[k] === c.dataset.v ? '' : c.dataset.v; $$(`[data-k="${k}"]`, el).forEach(b => b.classList.toggle('on', S.filter[k] === b.dataset.v)); return; }
+      const x = e.target.closest('[data-x]'); if (!x) return;
+      if (x.dataset.x === 'clear') { S.filter.cuisine = S.filter.main = S.filter.tag = ''; }
+      close(); rerender();
+    });
+  });
+}
+
+/* ===== صفحة الوصفة ===== */
+function curLang(r){ const l = (S.ui.lang || {})[r.id]; return l && (l === 'orig' || r.tr[l]) ? l : 'orig'; }
+function renderRecipe(v, id){
+  const r = S.all[id];
+  if (!r || r.deleted) { v.innerHTML = `<div class="wrap"><div class="empty"><div>الوصفة غير موجودة.</div><a class="btn sec sm" href="#/">رجوع للمكتبة</a></div></div>`; return; }
+  S.ui.lang = S.ui.lang || {}; S.ui.serv = S.ui.serv || {}; S.ui.tab = S.ui.tab || {}; S.ui.done = S.ui.done || {};
+  const lang = curLang(r);
+  const vw = viewOf(r, lang);
+  const base = r.servings || 1;
+  const serv = S.ui.serv[id] || base;
+  const k = serv / base;
+  const tab = S.ui.tab[id] || 'ing';
+  const done = S.ui.done[id] = S.ui.done[id] || {};
+  const dir = isRtl(vw.lang) ? 'rtl' : 'ltr';
+  const langOpts = [{k:'orig', l:'الأصل'}].concat(['ar','en','fil'].filter(x => x !== r.lang).map(x => ({k:x, l: LANG_NAMES[x]})));
+  let content = '';
+  if (tab === 'ing') {
+    let g = '';
+    content = `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}" data-act="ingtog" data-i="${n}"><span class="bx">${done[n] ? icon('check',14) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">ما فيه مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
+  } else if (tab === 'steps') {
+    content = `<ol class="steps" dir="${dir}">${vw.steps.map((t, n) => `<li><span class="num">${n+1}</span><div>${esc(t)}${r.steps[n] && r.steps[n].min ? ` <span class="tm">${icon('clock',14)}${r.steps[n].min} د</span>` : ''}</div></li>`).join('') || '<li>ما فيه خطوات.</li>'}</ol>`;
+  } else {
+    content = `<div class="notes" dir="${dir}">${esc(vw.notes || 'ما فيه ملاحظات.')}</div>${r.sourceUrl ? `<div class="hint" style="direction:ltr;text-align:left;word-break:break-all">${esc(r.sourceUrl)}</div>` : ''}`;
+  }
+  v.innerHTML = `<div class="hero">${r.image ? `<img src="${esc(r.image)}" alt="">` : icon('bowl',48)}
+    <div class="tb"><a class="iconbtn solid" href="#/" aria-label="رجوع">${icon('back')}</a>
+    <div class="g"><button class="iconbtn solid" data-act="edit" aria-label="تعديل">${icon('edit',18)}</button><button class="iconbtn solid" data-act="favr" aria-label="مفضلة" style="color:var(--paprika)">${icon(r.fav ? 'heartf' : 'heart',18)}</button></div></div></div>
+  <div class="rwrap">
+    <h1 class="h1" dir="${dir}" style="text-align:start">${esc(vw.title)}</h1>
+    <div class="rmeta">${r.totalTime ? `<span class="row" style="gap:4px">${icon('clock',16)}${r.totalTime} دقيقة</span>` : ''}<span>المصدر: ${esc(srcLabel(r))}</span>${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">فتح الأصل${icon('ext',14)}</a>` : ''}</div>
+    ${r.needsReview ? `<div class="review"><span>راجع التصنيف وتأكد منه</span><button class="btn sm" data-act="reviewed">${icon('check',16)}تمام</button></div>` : ''}
+    <div class="tags">${[r.meal, r.cuisine, r.main].filter(Boolean).concat(r.tags).filter((x, i, a) => a.indexOf(x) === i).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button class="chip" style="height:28px;font-size:12px;border-style:dashed" data-act="edit">${icon('edit',13)}تعديل التصنيف</button></div>
+    <div class="langs" role="group" aria-label="لغة الوصفة">${langOpts.map(o => `<button class="${lang === o.k ? 'on' : ''}" data-act="lang" data-v="${o.k}">${o.l}</button>`).join('')}</div>
+    ${lang !== 'orig' ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="chip" style="height:30px;font-size:12px" data-act="edittr">${icon('edit',13)}تعديل الترجمة</button><button class="chip" style="height:30px;font-size:12px" data-act="retr">${icon('refresh',13)}ترجمة من جديد</button></div>` : ''}
+    <div class="stepper"><span style="font-size:15px;font-weight:700">${r.servings ? 'عدد الأشخاص' : 'مضاعفة الكمية'}</span>
+      <div class="ctl"><button data-act="serv" data-v="-1" aria-label="أقل">−</button><span class="n">${r.servings ? serv : '×' + fmtNum(serv)}</span><button class="p" data-act="serv" data-v="1" aria-label="أكثر">+</button></div></div>
+    <div class="tabs" role="tablist"><button class="${tab==='ing'?'on':''}" data-act="tab" data-v="ing">المكونات</button><button class="${tab==='steps'?'on':''}" data-act="tab" data-v="steps">الطريقة</button><button class="${tab==='notes'?'on':''}" data-act="tab" data-v="notes">ملاحظات</button></div>
+    ${content}
+    <div style="margin-top:28px"><button class="btn danger sm" data-act="del">${icon('trash',16)}حذف الوصفة</button></div>
+  </div>
+  <div class="actbar"><div class="in">
+    <button class="btn grow" data-act="cook" ${r.steps.length ? '' : 'disabled'}>${icon('play',18)}ابدأ الطبخ</button>
+    <button class="sq btn dark" data-act="share" aria-label="مشاركة مع الطباخة">${icon('share')}</button>
+  </div></div>`;
+}
+async function setLang(r, l, force=false){
+  S.ui.lang = S.ui.lang || {};
+  if (l !== 'orig' && (force || !r.tr[l])) {
+    if (!Gemini.key()) { toast('الترجمة تحتاج مفتاح Gemini من الإعدادات'); return; }
+    toast('جاري الترجمة…', 20000);
+    try { r.tr[l] = await translateRecipe(r, l); await saveRecipe(r, {touch: true}); toast('تمت الترجمة'); }
+    catch (e) { toast(e.message || 'تعذرت الترجمة', 4000); return; }
+  }
+  S.ui.lang[r.id] = l; rerender();
+}
+
+/* ===== وضع الطبخ ===== */
+const Wake = {
+  lock: null, want: false,
+  async on(){ this.want = true; try { if ('wakeLock' in navigator && !this.lock) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => { this.lock = null; }); } } catch(e){ this.lock = null; } this.paint(); },
+  off(){ this.want = false; try { this.lock && this.lock.release(); } catch(e){} this.lock = null; },
+  paint(){ const el = $('#wl'); if (el) el.classList.toggle('hidden', !this.lock); }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Wake.want) Wake.on(); });
+document.addEventListener('pointerdown', () => { if (Wake.want && !Wake.lock) Wake.on(); }, {passive:true});
+let cookTick;
+function openCook(r){
+  S.cookOpen = true;
+  const lang = curLang(r); const vw = viewOf(r, lang);
+  const base = r.servings || 1; const k = (S.ui.serv && S.ui.serv[r.id] || base) / base;
+  const dir = isRtl(vw.lang) ? 'rtl' : 'ltr';
+  const st = {i: 0, timers: {}};
+  const el = document.createElement('div'); el.className = 'cook'; document.body.appendChild(el);
+  Wake.on();
+  const close = () => { clearInterval(cookTick); Wake.off(); el.remove(); S.cookOpen = false; rerender(); };
+  function remain(n){ const t = st.timers[n]; if (!t) return (r.steps[n].min || 0) * 60000; return t.end ? Math.max(0, t.end - now()) : t.left; }
+  function fmt(ms){ const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0'); }
+  function paint(){
+    const n = st.i, total = vw.steps.length, step = r.steps[n];
+    const ings = (step.ing || []).map(x => vw.ings[x]).filter(Boolean);
+    const t = st.timers[n];
+    const left = remain(n);
+    el.innerHTML = `<div class="in">
+      <div class="row between"><button class="iconbtn" data-c="close" aria-label="إنهاء الطبخ">${icon('close',18)}</button><span style="font-size:15px;font-weight:700">الخطوة ${n+1} من ${total}</span><span class="wl" id="wl">${icon('sun',14)}الشاشة شغالة</span></div>
+      <div class="bar"><i style="width:${((n+1)/total*100).toFixed(1)}%"></i></div>
+      <span style="font-size:14px;color:#EAD9C2;font-weight:700" dir="${dir}">${esc(vw.title)}</span>
+      <p class="txt" dir="${dir}">${esc(vw.steps[n])}</p>
+      ${ings.length ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;opacity:.75">مكونات هذي الخطوة</span><div class="ci" dir="${dir}">${ings.map(i => { const d = ingDisplay(i, k, vw.lang); return `<span>${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span>`; }).join('')}</div></div>` : ''}
+      ${step.min ? `<div class="timer ${t && t.end && left <= 0 ? 'done' : ''}"><div style="display:flex;flex-direction:column"><span style="font-size:13px;opacity:.85">${t && t.end && left <= 0 ? 'خلص الوقت' : 'مؤقت'}</span><span class="v" id="tv">${fmt(left)}</span></div>
+        <div class="row">${t ? `<button data-c="treset" aria-label="إعادة" style="width:48px;padding:0;justify-content:center">${icon('refresh',18)}</button>` : ''}<button data-c="ttog">${icon(t && t.end ? 'pause' : 'play',16)}${t && t.end ? 'إيقاف' : (t ? 'كمّل' : 'ابدأ')}</button></div></div>` : ''}
+      <button class="btn sec sm" data-c="all" style="align-self:flex-start;background:rgba(247,243,234,.1);color:#F7F3EA">${icon('list',16)}كل المكونات</button>
+    </div>
+    <div class="nav"><button data-c="prev" style="border:1px solid rgba(247,243,234,.3);background:transparent;color:#F7F3EA" ${n === 0 ? 'disabled' : ''}>السابق</button>
+      <button data-c="next" style="border:0;background:#EAD9C2;color:#2B2A24">${n === total - 1 ? 'تم' : 'التالي'}</button></div>`;
+    Wake.paint();
+  }
+  function beep(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .3); o.start(a.currentTime + d); o.stop(a.currentTime + d + .3); }); } catch(e){} try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){} }
+  cookTick = setInterval(() => {
+    for (const [n, t] of Object.entries(st.timers)) {
+      if (t.end && !t.rung && t.end - now() <= 0) { t.rung = true; beep(); if (+n !== st.i) toast(`خلص مؤقت الخطوة ${+n + 1}`, 5000); paint(); }
+    }
+    const tv = $('#tv', el); if (tv) tv.textContent = fmt(remain(st.i));
+  }, 500);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    const c = b.dataset.c, n = st.i;
+    if (c === 'close') close();
+    else if (c === 'prev' && n > 0) { st.i--; paint(); }
+    else if (c === 'next') { if (n === vw.steps.length - 1) { close(); toast('بالعافية'); } else { st.i++; paint(); } }
+    else if (c === 'ttog') { const t = st.timers[n]; if (!t) st.timers[n] = {end: now() + r.steps[n].min * 60000}; else if (t.end) { t.left = Math.max(0, t.end - now()); t.end = 0; } else { t.end = now() + t.left; t.rung = false; } paint(); }
+    else if (c === 'treset') { delete st.timers[n]; paint(); }
+    else if (c === 'all') sheet(`<h3>كل المكونات</h3><ul class="ings" dir="${dir}">${vw.ings.map(i => { const d = ingDisplay(i, k, vw.lang); return `<li style="cursor:default"><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul><div class="acts"><button class="btn" data-x>إغلاق</button></div>`, (s, cl) => s.addEventListener('click', ev => { if (ev.target.closest('[data-x]')) cl(); }));
+  });
+  paint();
+}
+
+/* ===== المشاركة ===== */
+async function copyOrShow(url){
+  try { await navigator.clipboard.writeText(url); toast('نسخت الرابط'); return; } catch(e){}
+  sheet(`<h3>الرابط</h3><input class="inp" dir="ltr" readonly value="${esc(url)}" onfocus="this.select()"><div class="acts"><button class="btn" data-x>تم</button></div>`, (el, cl) => el.addEventListener('click', ev => { if (ev.target.closest('[data-x]')) cl(); }));
+}
+function shareText(r, lang){
+  const vw = viewOf(r, lang);
+  const L = {ar:{i:'المكونات', s:'الطريقة', p:'لـ', pp:'أشخاص'}, en:{i:'Ingredients', s:'Method', p:'Serves', pp:''}, fil:{i:'Mga Sangkap', s:'Paraan ng Pagluto', p:'Para sa', pp:'na tao'}}[vw.lang] || {i:'Ingredients', s:'Method', p:'Serves', pp:''};
+  const lines = [vw.title, ''];
+  if (r.servings) lines.push(`${L.p} ${r.servings} ${L.pp}`.trim(), '');
+  lines.push(L.i + ':');
+  vw.ings.forEach(i => { const d = ingDisplay(i, 1, vw.lang); lines.push('- ' + (d.q ? d.q + ' ' : '') + d.rest); });
+  lines.push('', L.s + ':');
+  vw.steps.forEach((t, n) => lines.push(`${n+1}. ${t}`));
+  if (vw.notes) lines.push('', vw.notes);
+  return lines.join('\n');
+}
+async function ensureTranslations(r, langs, onMsg){
+  for (const l of langs) {
+    if (l === r.lang || r.tr[l]) continue;
+    onMsg && onMsg(`جاري الترجمة إلى ${LANG_NAMES[l]}…`);
+    r.tr[l] = await translateRecipe(r, l);
+  }
+  await saveRecipe(r);
+}
+async function createShareLink(r, onMsg, existingId){
+  if (!dbUrl()) throw new Error('روابط المشاركة تحتاج إعداد Firebase أولاً.');
+  if (Gemini.key()) { try { await ensureTranslations(r, ['fil','en','ar'], onMsg); } catch(e) { /* نكمل بالمتوفر */ } }
+  onMsg && onMsg('جاري إنشاء الرابط…');
+  const old = existingId ? lsJSON(LS.shares, {})[existingId] : null;
+  const id = old ? existingId : uid(18), w = old ? old.w : uid(24);
+  const small = r.image ? await compressImage(r.image, 560, 0.7) : '';
+  const c = {title: r.title, lang: r.lang, servings: r.servings || null, totalTime: r.totalTime || null, image: small,
+    ingredients: r.ingredients, steps: r.steps.map(s => s.t), notes: r.notes, tr: r.tr, at: now()};
+  const res = await fetch(`${dbUrl()}/s/${id}.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({w, c})});
+  if (!res.ok) throw new Error('ما قدرت أنشئ الرابط (HTTP ' + res.status + ')');
+  const shares = lsJSON(LS.shares, {});
+  shares[id] = {w, t: r.title, rid: r.id, at: now()};
+  lsSet(LS.shares, JSON.stringify(shares));
+  if (Sync.enabled()) Sync.req('PUT', 'shares/' + id, shares[id]).catch(() => {});
+  return id;
+}
+function shareUrl(id, lang){ const u = new URL(location.href); u.hash = ''; u.search = '?s=' + id + (lang ? '&l=' + lang : ''); return u.toString(); }
+async function revokeShare(id){
+  const shares = lsJSON(LS.shares, {}); const s = shares[id]; if (!s) return;
+  const res = await fetch(`${dbUrl()}/s/${id}.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({w: s.w, c: null, off: 1})});
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  delete shares[id]; lsSet(LS.shares, JSON.stringify(shares));
+  if (Sync.enabled()) Sync.req('DELETE', 'shares/' + id).catch(() => {});
+}
+function openShare(r){
+  const existing = Object.entries(lsJSON(LS.shares, {})).find(([, s]) => s.rid === r.id);
+  sheet(`<h3>مشاركة مع الطباخة</h3><p class="hint" style="font-size:14px">اختر اللغة، بعدها طريقة الإرسال.</p>
+    <div class="langs" id="shl">${['fil','en','ar'].map((l, i) => `<button class="${i === 0 ? 'on' : ''}" data-l="${l}">${LANG_NAMES[l]}</button>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+      <button class="btn" data-x="link">${icon('link')}${existing ? 'إرسال الرابط' : 'إنشاء رابط وإرساله'}</button>
+      <button class="btn sec" data-x="text">${icon('msg')}إرسال كنص (واتساب)</button>
+      ${existing ? `<button class="btn danger sm" data-x="stop">إيقاف الرابط الحالي</button>` : ''}
+    </div>
+    <div class="hint" id="shmsg" style="margin-top:10px;min-height:18px"></div>
+    <div class="acts"><button class="btn sec" data-x="close">إغلاق</button></div>`, (el, close) => {
+    let lang = 'fil';
+    const msg = t => { $('#shmsg', el).textContent = t || ''; };
+    el.addEventListener('click', async e => {
+      const lb = e.target.closest('[data-l]');
+      if (lb) { lang = lb.dataset.l; $$('[data-l]', el).forEach(b => b.classList.toggle('on', b === lb)); return; }
+      const x = e.target.closest('[data-x]'); if (!x) return;
+      if (x.dataset.x === 'close') return close();
+      $$('[data-x]', el).forEach(b => b.disabled = true);
+      try {
+        if (x.dataset.x === 'text') {
+          if (lang !== r.lang && !r.tr[lang]) { if (!Gemini.key()) throw new Error('الترجمة تحتاج مفتاح Gemini'); msg(`جاري الترجمة إلى ${LANG_NAMES[lang]}…`); r.tr[lang] = await translateRecipe(r, lang); await saveRecipe(r); }
+          const text = shareText(r, lang);
+          if (navigator.share) { try { await navigator.share({text}); close(); return; } catch(err) { if (err.name === 'AbortError') { msg(''); return; } } }
+          window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+          close();
+        } else if (x.dataset.x === 'link') {
+          const id = await createShareLink(r, msg, existing ? existing[0] : null);
+          const url = shareUrl(id, lang);
+          msg('');
+          if (navigator.share) { try { await navigator.share({title: r.title, url}); close(); return; } catch(err) { if (err.name === 'AbortError') return; } }
+          close(); copyOrShow(url);
+        } else if (x.dataset.x === 'stop') {
+          if (await confirmBox('إيقاف الرابط', 'الطباخة ما راح تقدر تفتح الوصفة من الرابط القديم.', 'إيقاف', true)) { await revokeShare(existing[0]); toast('تم إيقاف الرابط'); close(); }
+        }
+      } catch (err) { msg(err.message || 'صار خطأ'); }
+      finally { $$('[data-x]', el).forEach(b => b.disabled = false); }
+    });
+  });
+}
+
+/* ===== التعديل ===== */
+function renderEdit(v, id){
+  let r = S.all[id] || S.draft;
+  if (!r || r.id !== id) { if (S.draft && S.draft.id === id) r = S.draft; else { go('#/'); return; } }
+  const isNew = !S.all[id];
+  const trLang = S.ui.editTr && S.ui.editTr.id === id ? S.ui.editTr.lang : '';
+  if (trLang) return renderEditTr(v, r, trLang);
+  v.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="topbar"><button class="iconbtn" data-act="editcancel" aria-label="إلغاء">${icon('close',18)}</button><h1 class="h1" style="font-size:22px">${isNew ? 'مراجعة الوصفة' : 'تعديل الوصفة'}</h1><span style="width:44px"></span></div>
+    ${isNew && r.needsReview ? `<div class="review">${icon('check',16)}<span style="flex:1">راجع الوصفة والتصنيف المقترح قبل الحفظ</span></div>` : ''}
+    <div class="panel" style="display:flex;gap:12px;align-items:center">
+      <div style="width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--ph2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted)" id="eimg">${r.image ? `<img src="${esc(r.image)}" alt="" style="width:100%;height:100%;object-fit:cover">` : icon('image',28)}</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><button class="btn sec sm" data-act="eimgset">${icon('image',16)}${r.image ? 'تغيير الصورة' : 'إضافة صورة'}</button>${r.image ? `<button class="btn danger sm" data-act="eimgdel">إزالة الصورة</button>` : ''}</div>
+    </div>
+    <div class="field"><label for="e_title">اسم الوصفة</label><input class="inp" id="e_title" value="${esc(r.title)}"></div>
+    <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="e_serv">عدد الأشخاص</label><input class="inp" id="e_serv" inputmode="numeric" value="${r.servings || ''}"></div><div class="field" style="flex:1"><label for="e_time">الوقت (دقيقة)</label><input class="inp" id="e_time" inputmode="numeric" value="${r.totalTime || ''}"></div></div>
+    <div class="panel"><div class="lbl">التصنيف</div>
+      <div class="field" style="margin-top:8px"><label for="e_meal">نوع الوجبة</label><select class="inp" id="e_meal"><option value="">—</option>${MEALS.map(m => `<option ${r.meal === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+      <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="e_cui">المطبخ</label><input class="inp" id="e_cui" value="${esc(r.cuisine)}" placeholder="خليجي"></div><div class="field" style="flex:1"><label for="e_main">المكوّن الرئيسي</label><input class="inp" id="e_main" value="${esc(r.main)}" placeholder="دجاج"></div></div>
+      <div class="field"><label for="e_tags">الوسوم</label><input class="inp" id="e_tags" value="${esc(r.tags.join('، '))}" placeholder="سريع، عزايم، صحي"><span class="hint">افصل بينها بفاصلة</span></div>
+    </div>
+    <div class="field"><label for="e_ing">المكونات</label><textarea class="inp" id="e_ing" rows="8" dir="auto">${esc(ingText(r.ingredients))}</textarea><span class="hint">كل مكوّن في سطر: الكمية ثم الوحدة ثم الاسم، مثل «2 كوب أرز بسمتي». لعنوان مجموعة اكتب # في أول السطر.</span></div>
+    <div class="field"><label for="e_steps">الخطوات</label><textarea class="inp" id="e_steps" rows="8" dir="auto">${esc(r.steps.map(s => s.t).join('\n\n'))}</textarea><span class="hint">افصل بين الخطوات بسطر فاضي.</span></div>
+    <div class="field"><label for="e_notes">ملاحظات</label><textarea class="inp" id="e_notes" rows="3" dir="auto" style="min-height:90px">${esc(r.notes)}</textarea></div>
+    <div class="field"><label for="e_src">رابط المصدر</label><input class="inp" id="e_src" dir="ltr" value="${esc(r.sourceUrl)}" placeholder="https://"></div>
+    <div class="row" style="gap:10px;margin-top:22px"><button class="btn" style="flex:1" data-act="editsave">${icon('check',18)}حفظ الوصفة</button><button class="btn sec" data-act="editcancel">إلغاء</button></div>
+  </div>`;
+}
+function renderEditTr(v, r, lang){
+  const t = r.tr[lang];
+  v.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="topbar"><button class="iconbtn" data-act="trcancel" aria-label="إلغاء">${icon('close',18)}</button><h1 class="h1" style="font-size:22px">تعديل ترجمة ${LANG_NAMES[lang]}</h1><span style="width:44px"></span></div>
+    <p class="hint">الكميات تبقى من الوصفة الأصلية. عدّل الكلام بس.</p>
+    <div class="field"><label for="t_title">الاسم</label><input class="inp" id="t_title" dir="auto" value="${esc(t.title)}"></div>
+    <div class="lbl" style="margin-top:16px">المكونات</div>
+    <div class="editlist">${r.ingredients.map((i, n) => { const ti = t.ingredients[n] || {}; return `<div class="row" style="gap:8px"><span class="pill" style="min-width:58px;justify-content:center">${esc(fmtQty(i,1) || '—')}</span><input class="inp" data-ti="${n}" dir="auto" value="${esc([ti.u, ti.n].filter(Boolean).join(' ') + (ti.note ? '، ' + ti.note : ''))}" aria-label="مكوّن ${n+1}" style="min-height:46px"></div>`; }).join('')}</div>
+    <div class="lbl" style="margin-top:16px">الخطوات</div>
+    <div class="editlist">${r.steps.map((s, n) => `<textarea class="inp" data-ts="${n}" dir="auto" style="min-height:80px" aria-label="خطوة ${n+1}">${esc(t.steps[n] || '')}</textarea>`).join('')}</div>
+    <div class="field"><label for="t_notes">ملاحظات</label><textarea class="inp" id="t_notes" dir="auto" style="min-height:80px">${esc(t.notes || '')}</textarea></div>
+    <div class="row" style="gap:10px;margin-top:22px"><button class="btn" style="flex:1" data-act="trsave">${icon('check',18)}حفظ الترجمة</button><button class="btn sec" data-act="trcancel">إلغاء</button></div>
+  </div>`;
+}
+async function saveEdit(id){
+  const r = S.all[id] || S.draft;
+  const oldIng = ingText(r.ingredients), oldSteps = r.steps.map(s => s.t).join('\n\n');
+  const ingT = $('#e_ing').value, stepT = $('#e_steps').value;
+  r.title = $('#e_title').value.trim() || 'بدون عنوان';
+  r.servings = num($('#e_serv').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  r.totalTime = num($('#e_time').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  r.meal = $('#e_meal').value; r.cuisine = $('#e_cui').value.trim(); r.main = $('#e_main').value.trim();
+  r.tags = $('#e_tags').value.split(/[،,]+/).map(s => s.trim()).filter(Boolean);
+  r.notes = $('#e_notes').value.trim(); r.sourceUrl = $('#e_src').value.trim();
+  let contentChanged = false;
+  if (ingT.trim() !== oldIng.trim()) { r.ingredients = parseIngText(ingT); contentChanged = true; r.steps.forEach(s => s.ing = []); }
+  if (stepT.trim() !== oldSteps.trim()) {
+    const parts = stepT.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+    const list = parts.length > 1 ? parts : stepT.split(/\n+/).map(s => s.replace(/^\s*\d+[.)\-]\s*/, '').trim()).filter(Boolean);
+    r.steps = list.map((t, n) => { const old = r.steps.find(s => s.t === t); return old ? old : {t, ing: [], min: guessMinutes(t)}; });
+    contentChanged = true;
+  }
+  if (contentChanged) { guessStepIngs(r); r.tr = {}; }
+  r.needsReview = false;
+  await saveRecipe(r);
+  S.draft = null;
+  toast('تم الحفظ');
+  go('#/r/' + r.id);
+}
+
+/* ===== الإضافة ===== */
+let addCtl = null;
+function renderAdd(v){
+  const keyOk = !!Gemini.key();
+  v.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="topbar"><h1 class="brand" style="font-size:28px">إضافة وصفة</h1><a class="iconbtn" href="#/" aria-label="إغلاق">${icon('close',18)}</a></div>
+    ${!keyOk ? `<div class="review" style="margin-top:12px"><span>بدون مفتاح Gemini تقدر تضيف يدوياً، أو من مواقع الوصفات المنظمة.</span><a class="btn sm" href="#/settings">الإعدادات</a></div>` : ''}
+    <div class="field"><label for="a_url">رابط الوصفة</label>
+      <div class="row" style="gap:8px"><input class="inp" id="a_url" dir="ltr" inputmode="url" placeholder="https://www.instagram.com/reel/…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="paste">لصق</button></div>
+      <span class="hint">انستقرام، تيك توك، يوتيوب، فيسبوك، أو أي موقع وصفات</span>
+      <button class="btn pap" data-act="addurl" style="margin-top:6px">${icon('download',18)}استخراج الوصفة</button>
+    </div>
+    <div class="opts">
+      <button class="opt" data-act="addcam">${icon('camera')}تصوير بالكاميرا</button>
+      <button class="opt" data-act="addpic">${icon('image')}صورة أو سكرين شوت</button>
+      <button class="opt" data-act="addtext">${icon('clip')}لصق نص</button>
+      <button class="opt" data-act="addmanual">${icon('edit')}كتابة يدوية</button>
+    </div>
+    <div id="proc"></div>
+    <div class="panel" style="margin-top:16px;background:var(--sand);border:0;color:var(--sand-text)"><b>من انستقرام مباشرة:</b> اضغط «مشاركة» ثم اختر شورتكت «احفظ في مطبخي»، والوصفة تنضاف بروحها.</div>
+  </div>`;
+  if (S.pendingAdd) { const u = S.pendingAdd; S.pendingAdd = null; $('#a_url').value = u; runImport('url', u); }
+}
+const STEP_LABELS = {fetch:'سحب الرابط', ai:'قراءة الوصفة وترتيبها', video:'تحليل الفيديو', img:'تجهيز الصورة'};
+async function runImport(kind, payload){
+  const box = $('#proc'); if (!box) return;
+  if (addCtl) addCtl.abort();
+  const ctl = addCtl = new AbortController();
+  const seen = [];
+  const t0 = now();
+  let model = '';
+  const paint = (err, diag) => {
+    if (!box.isConnected) return;
+    const secs = Math.floor((now() - t0) / 1000);
+    box.innerHTML = `<section class="proc" aria-live="polite">
+      <div class="row between"><b style="font-size:15px">${err ? 'ما اكتمل الاستخراج' : 'جاري استخراج الوصفة…'}</b><span style="font-size:13px;opacity:.8">${secs} ث</span></div>
+      ${seen.map((s, i) => `<div class="stp">${i < seen.length - 1 || err ? icon('check',16) : '<span class="spin"></span>'}${STEP_LABELS[s]}${s === 'ai' && model ? ` <span style="opacity:.6;font-size:12px">(${esc(model)})</span>` : ''}</div>`).join('')}
+      ${err ? `<div style="font-size:14px">${esc(err)}</div>${diag ? `<div class="diag">${esc(diag)}</div>` : ''}<div class="row" style="gap:8px"><button class="btn sm" style="background:var(--bg);color:var(--text)" data-act="addretry">إعادة المحاولة</button><button class="btn sm" style="background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)" data-act="addtext">لصق نص بدلها</button></div>` : (secs >= 3 ? `<button class="btn sm" style="align-self:flex-start;background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)" data-act="addstop">إيقاف</button>` : '')}
+    </section>`;
+  };
+  const tick = setInterval(() => paint(), 1000);
+  const step = s => { if (seen[seen.length - 1] !== s) seen.push(s); paint(); };
+  S.lastImport = {kind, payload};
+  try {
+    let r;
+    const opts = {signal: ctl.signal, step};
+    Gemini._onTry = m => { model = m; paint(); };
+    if (kind === 'url') r = await Importer.fromUrl(payload, opts);
+    else if (kind === 'images') r = await Importer.fromImages(payload, opts);
+    else if (kind === 'text') r = await Importer.fromText(payload, opts);
+    clearInterval(tick);
+    if (ctl.signal.aborted) return;
+    r.needsReview = true;
+    S.draft = r;
+    go('#/edit/' + r.id);
+  } catch (e) {
+    clearInterval(tick);
+    if (ctl.signal.aborted) { if (box.isConnected) box.innerHTML = ''; return; }
+    paint(e.message || 'صار خطأ', e.diag || '');
+  } finally { Gemini._onTry = null; }
+}
+function openPasteText(){
+  sheet(`<h3>لصق نص الوصفة</h3><p class="hint" style="font-size:14px">الصق الكابشن أو نص الوصفة من أي مكان.</p><textarea class="inp" id="ptext" dir="auto" style="min-height:220px"></textarea>
+    <div class="acts"><button class="btn sec" data-x="no">إلغاء</button><button class="btn" data-x="ok">استخراج</button></div>`, (el, close) => {
+    el.addEventListener('click', e => {
+      const x = e.target.closest('[data-x]'); if (!x) return;
+      const t = $('#ptext', el).value.trim();
+      if (x.dataset.x === 'ok') {
+        if (t.length < 15) { toast('النص قصير'); return; }
+        close();
+        if (!Gemini.key()) { manualFromText(t); return; }
+        runImport('text', t);
+      } else close();
+    });
+  });
+}
+function manualFromText(t){
+  const lines = t.split(/\n/).map(s => s.trim()).filter(Boolean);
+  const r = newRecipe({title: (lines[0] || 'وصفة جديدة').slice(0, 80), sourcePlatform: 'text', notes: t, sourceUrl: extractUrl(t), needsReview: true});
+  S.draft = r; go('#/edit/' + r.id);
+}
+
+/* ===== الإعدادات ===== */
+function renderSettings(v){
+  const code = Sync.code();
+  const key = Gemini.key();
+  const shares = Object.entries(lsJSON(LS.shares, {})).sort((a, b) => b[1].at - a[1].at);
+  const lp = Number(lsGet(LS.lastPull, '0'));
+  const models = lsJSON(LS.models, []);
+  const pref = lsGet(LS.model);
+  v.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="topbar"><h1 class="brand" style="font-size:28px">الإعدادات</h1></div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('cloud')}<b style="font-size:16px">المزامنة بين الأجهزة</b></div>
+      ${!dbUrl() ? `<p class="hint">المزامنة تحتاج ربط Firebase أولاً (راجع دليل الإعداد).</p>` : `
+      <p class="hint">اكتب نفس الرمز السري في كل أجهزتك. 8 خانات على الأقل، فيها حرف ورقم ورمز.</p>
+      <div class="row" style="gap:8px"><input class="inp" id="s_code" type="password" autocomplete="off" dir="ltr" value="${esc(code)}" placeholder="Kh#2026@mt" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="codeshow" aria-label="إظهار">${icon('key',18)}</button></div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="codesave">${code ? 'تحديث الرمز' : 'ربط'}</button>${code ? `<button class="btn sec sm" data-act="syncnow">${icon('refresh',16)}مزامنة الآن</button><button class="btn danger sm" data-act="codeoff">إيقاف</button>` : ''}</div>
+      <div class="hint" style="margin-top:8px">${code ? `الحالة: ${Sync.lastError ? 'فيه مشكلة: ' + esc(Sync.lastError) : 'متصل'}${lp ? ' · آخر مزامنة ' + new Date(lp).toLocaleTimeString('ar-KW', {hour:'2-digit', minute:'2-digit'}) : ''}` : 'الحالة: الوصفات محفوظة على هذا الجهاز فقط'}</div>`}
+    </div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('key')}<b style="font-size:16px">مفتاح Gemini</b></div>
+      <p class="hint">للاستخراج التلقائي والتصنيف والترجمة. تطلعه مجاناً من Google AI Studio. ${code ? 'ينحفظ مشفّر بالرمز السري ويتزامن مع أجهزتك.' : 'ينحفظ على هذا الجهاز.'}</p>
+      <div class="row" style="gap:8px"><input class="inp" id="s_key" type="password" autocomplete="off" dir="ltr" value="${esc(key)}" placeholder="AIza…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="keyshow" aria-label="إظهار">${icon('key',18)}</button></div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="keysave">حفظ</button>${key ? `<button class="btn sec sm" data-act="speed">اختبار السرعة</button><button class="btn danger sm" data-act="keydel">حذف</button>` : ''}</div>
+      ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (Flash-Lite ثم Flash)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div><div id="speedres" class="hint"></div>` : ''}
+    </div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('globe')}<b style="font-size:16px">الوسيط (Cloudflare)</b></div>
+      <p class="hint">يفتح روابط انستقرام وتيك توك والمواقع. ${CONFIG.WORKER_URL ? 'مضبوط في التطبيق، وتقدر تغيّره هني.' : ''}</p>
+      <input class="inp" id="s_worker" dir="ltr" value="${esc(lsGet(LS.worker) || CONFIG.WORKER_URL)}" placeholder="https://matbakhi.name.workers.dev">
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="workersave">حفظ</button><button class="btn sec sm" data-act="workertest">اختبار</button></div>
+    </div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('link')}<b style="font-size:16px">روابط المشاركة</b></div>
+      ${shares.length ? shares.map(([id, s]) => `<div class="srow"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.t || id)}</span><span class="row" style="gap:6px"><button class="btn sec sm" data-act="sharecopy" data-v="${id}">${icon('copy',16)}</button><button class="btn danger sm" data-act="sharestop" data-v="${id}">إيقاف</button></span></div>`).join('') : '<p class="hint">ما فيه روابط مشاركة شغالة.</p>'}
+    </div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('download')}<b style="font-size:16px">نسخة احتياطية</b></div>
+      <p class="hint">ملف فيه كل الوصفات والصور، بدون مفتاح Gemini ولا الرمز السري.</p>
+      <div class="row" style="gap:8px"><button class="btn sm" data-act="export">تصدير</button><button class="btn sec sm" data-act="import">استيراد</button></div>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:18px">مطبخي · الإصدار ${APP_VERSION} · ${recipes().length} وصفة</p>
+  </div>${tabbar('set')}`;
+}
+async function speedTest(){
+  const out = $('#speedres'); if (!out) return;
+  out.textContent = 'جاري جلب النماذج…';
+  let models = [];
+  try { models = await Gemini.listModels(); lsSet(LS.models, JSON.stringify(models)); } catch(e) { out.textContent = 'ما قدرت أجيب قائمة النماذج: ' + e.message; return; }
+  const cands = Array.from(new Set(DEFAULT_MODELS.filter(m => models.includes(m)).concat(models.filter(m => !/preview|exp/i.test(m))))).slice(0, 4);
+  const c = document.createElement('canvas'); c.width = 360; c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,360,120); x.fillStyle = '#000'; x.font = '28px sans-serif'; x.fillText('2 cups rice', 20, 50); x.fillText('1 onion', 20, 95);
+  const img = c.toDataURL('image/jpeg', .8).split(',')[1];
+  const res = [];
+  for (const m of cands) {
+    out.textContent = 'أجرّب ' + m + '…';
+    const t0 = performance.now();
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key': Gemini.key()}, body: JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg', data: img}}, {text:'List the ingredients as JSON array of strings.'}]}], generationConfig:{responseMimeType:'application/json'}})});
+      res.push({m, ok: r.ok, ms: performance.now() - t0, st: r.status});
+    } catch(e) { res.push({m, ok:false, ms: 0, st: 0}); }
+  }
+  const okr = res.filter(r => r.ok).sort((a, b) => a.ms - b.ms);
+  if (okr.length) { lsSet(LS.model, okr[0].m); }
+  renderSettings($('#view'));
+  const o2 = $('#speedres');
+  if (o2) o2.innerHTML = res.map(r => `${esc(r.m)}: ${r.ok ? (r.ms/1000).toFixed(1) + ' ث' : 'ما اشتغل (' + r.st + ')'}`).join('<br>') + (okr.length ? `<br><b>اخترت الأسرع: ${esc(okr[0].m)}</b>` : '');
+}
+function validCode(c){ return c.length >= 8 && /[a-zA-Z؀-ۿ]/.test(c) && /\d/.test(c) && /[^a-zA-Z0-9؀-ۿ\s]/.test(c); }
+async function exportBackup(){
+  const data = {app:'matbakhi', v:1, at: now(), recipes: recipes()};
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const name = `matbakhi-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const file = new File([blob], name, {type:'application/json'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file]}); return; } catch(e){ if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function importBackup(file){
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.app !== 'matbakhi' || !Array.isArray(d.recipes)) throw new Error('الملف مو نسخة من مطبخي');
+    let n = 0;
+    for (const raw of d.recipes) { const r = normalizeRecipe(raw); if (!r || !r.id) continue; const loc = S.all[r.id]; if (loc && loc.updatedAt >= r.updatedAt) continue; S.all[r.id] = r; await idbPut(r); n++; }
+    Sync.schedule(); toast(`استوردت ${n} وصفة`); rerender();
+  } catch (e) { toast(e.message || 'ملف غير صالح', 3500); }
+}
+
+/* ===== الأحداث ===== */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, val = b.dataset.v;
+  const h = location.hash; const rid = (h.match(/^#\/(?:r|edit)\/([\w-]+)/) || [])[1]; const r = rid && (S.all[rid] || S.draft);
+  switch (a) {
+    case 'meal': S.filter.meal = val; S.filter.fav = false; S.filter.review = false; rerender(); break;
+    case 'fav': S.filter.fav = !S.filter.fav; S.filter.meal = 'all'; rerender(); break;
+    case 'review': S.filter.review = !S.filter.review; rerender(); break;
+    case 'view': S.view = val; lsSet(LS.view, val); rerender(); break;
+    case 'filters': openFilters(); break;
+    case 'clearf': S.filter = {meal:'all', fav:false, review:false, cuisine:'', main:'', tag:'', q:''}; rerender(); break;
+    case 'inboxfail': sheet(`<h3>روابط ما اكتملت</h3>${(S.inboxFailed||[]).map(x => `<div class="srow"><span dir="ltr" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.url)}</span><button class="btn sm" data-u="${esc(x.url)}">جرّب</button></div>`).join('')}<div class="acts"><button class="btn sec" data-x>إغلاق</button></div>`, (el, cl) => el.addEventListener('click', ev => { const u = ev.target.closest('[data-u]'); if (u) { cl(); S.pendingAdd = u.dataset.u; go('#/add'); } else if (ev.target.closest('[data-x]')) cl(); })); break;
+    case 'favr': r.fav = !r.fav; await saveRecipe(r); rerender(); break;
+    case 'reviewed': r.needsReview = false; await saveRecipe(r); rerender(); break;
+    case 'edit': go('#/edit/' + r.id); break;
+    case 'lang': setLang(r, val); break;
+    case 'retr': if (await confirmBox('ترجمة من جديد', 'راح تنمسح أي تعديلات سويتها على هذي الترجمة.', 'ترجم')) setLang(r, curLang(r), true); break;
+    case 'edittr': S.ui.editTr = {id: r.id, lang: curLang(r)}; go('#/edit/' + r.id); break;
+    case 'trcancel': { const id = S.ui.editTr.id; S.ui.editTr = null; go('#/r/' + id); break; }
+    case 'trsave': { const t = r.tr[S.ui.editTr.lang]; t.title = $('#t_title').value.trim(); $$('[data-ti]').forEach(inp => { const n = +inp.dataset.ti; t.ingredients[n] = Object.assign({}, t.ingredients[n] || {}, {u:'', n: inp.value.trim(), note:''}); }); $$('[data-ts]').forEach(ta => { t.steps[+ta.dataset.ts] = ta.value.trim(); }); t.notes = $('#t_notes').value.trim(); await saveRecipe(r); S.ui.editTr = null; toast('تم حفظ الترجمة'); go('#/r/' + r.id); break; }
+    case 'serv': { const base = r.servings || 1; const cur = S.ui.serv[r.id] || base; const step = r.servings ? 1 : 0.5; S.ui.serv[r.id] = Math.max(step, Math.min(99, cur + step * Number(val))); rerender(); break; }
+    case 'tab': S.ui.tab[r.id] = val; rerender(); break;
+    case 'ingtog': { const d = S.ui.done[r.id]; const n = b.dataset.i; d[n] = !d[n]; b.classList.toggle('done', !!d[n]); b.querySelector('.bx').innerHTML = d[n] ? icon('check',14) : ''; break; }
+    case 'cook': openCook(r); break;
+    case 'share': openShare(r); break;
+    case 'del': if (await confirmBox('حذف الوصفة', 'راح تنحذف من كل أجهزتك.', 'حذف', true)) { await deleteRecipe(r.id); toast('انحذفت الوصفة'); go('#/'); } break;
+    case 'editsave': await saveEdit(rid); break;
+    case 'editcancel': { const isNew = !S.all[rid]; S.draft = isNew ? null : S.draft; go(isNew ? '#/add' : '#/r/' + rid); break; }
+    case 'eimgset': $('#fileImg').click(); break;
+    case 'eimgdel': r.image = ''; $('#eimg').innerHTML = icon('image',28); b.remove(); break;
+    case 'paste': try { const t = await navigator.clipboard.readText(); $('#a_url').value = extractUrl(t) || t.trim(); } catch(err) { toast('اضغط مطولاً على الخانة واختر لصق'); $('#a_url').focus(); } break;
+    case 'addurl': { const u = extractUrl($('#a_url').value) ; if (!u) { toast('الصق رابط صحيح'); return; } runImport('url', u); break; }
+    case 'addretry': if (S.lastImport) runImport(S.lastImport.kind, S.lastImport.payload); break;
+    case 'addstop': if (addCtl) addCtl.abort(); $('#proc').innerHTML = ''; break;
+    case 'addcam': if (!Gemini.key()) { toast('قراءة الصور تحتاج مفتاح Gemini'); return; } $('#fileCam').click(); break;
+    case 'addpic': if (!Gemini.key()) { toast('قراءة الصور تحتاج مفتاح Gemini'); return; } $('#filePic').click(); break;
+    case 'addtext': openPasteText(); break;
+    case 'addmanual': { const nr = newRecipe({title:'', sourcePlatform:'manual'}); nr.title = ''; S.draft = nr; go('#/edit/' + nr.id); break; }
+    case 'codeshow': { const i = $('#s_code'); i.type = i.type === 'password' ? 'text' : 'password'; break; }
+    case 'keyshow': { const i = $('#s_key'); i.type = i.type === 'password' ? 'text' : 'password'; break; }
+    case 'codesave': {
+      const c = $('#s_code').value.trim();
+      if (!validCode(c)) { toast('الرمز لازم 8 خانات على الأقل، فيه حرف ورقم ورمز (مثل Kh#2026@mt)', 4500); return; }
+      lsSet(LS.code, c); Sync.ready = false; Sync.remoteIdx = null; toast('جاري الربط…');
+      await Sync.pull(); if (Gemini.key() && !Sync.lastError) await Sync.pushSecret().catch(() => {});
+      toast(Sync.lastError ? 'ما قدرت أتصل: ' + Sync.lastError : 'تم الربط والمزامنة', 3500); rerender(); break;
+    }
+    case 'codeoff': if (await confirmBox('إيقاف المزامنة', 'الوصفات تبقى على هذا الجهاز، بس ما راح تتزامن مع أجهزتك الثانية.', 'إيقاف')) { lsSet(LS.code, ''); Sync.ready = false; rerender(); } break;
+    case 'syncnow': toast('جاري المزامنة…'); await Sync.pull(); toast(Sync.lastError ? 'فيه مشكلة: ' + Sync.lastError : 'تمت المزامنة'); rerender(); break;
+    case 'keysave': { const k = $('#s_key').value.trim(); if (k && !/^[\w-]{20,}$/.test(k)) { toast('شكل المفتاح غير صحيح'); return; } lsSet(LS.key, k); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); toast(k ? 'انحفظ المفتاح' : 'انحذف المفتاح'); rerender(); if (k) Sync.processInbox(); break; }
+    case 'keydel': if (await confirmBox('حذف المفتاح', Sync.enabled() ? 'راح ينحذف من كل أجهزتك.' : 'راح ينحذف من هذا الجهاز.', 'حذف', true)) { lsSet(LS.key, ''); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); rerender(); } break;
+    case 'speed': speedTest(); break;
+    case 'workersave': { const w = $('#s_worker').value.trim(); if (w && !/^https:\/\//.test(w)) { toast('العنوان لازم يبدأ بـ https://'); return; } lsSet(LS.worker, w === CONFIG.WORKER_URL ? '' : w); toast('انحفظ'); break; }
+    case 'workertest': { const w = $('#s_worker').value.trim().replace(/\/+$/,''); if (!w) { toast('اكتب العنوان أول'); return; } try { const r2 = await fetch(w + '/ping'); const d = await r2.json(); toast(d.ok ? 'الوسيط شغال' : 'الوسيط رد بخطأ'); } catch(err) { toast('ما قدرت أوصل للوسيط'); } break; }
+    case 'sharecopy': copyOrShow(shareUrl(val, 'fil')); break;
+    case 'sharestop': if (await confirmBox('إيقاف الرابط', 'الطباخة ما راح تقدر تفتح الوصفة من هذا الرابط.', 'إيقاف', true)) { try { await revokeShare(val); toast('تم الإيقاف'); } catch(err) { toast('ما قدرت أوقفه: ' + err.message); } rerender(); } break;
+    case 'export': exportBackup(); break;
+    case 'import': $('#fileBackup').click(); break;
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 's_model') { lsSet(LS.model, t.value); toast('انحفظ'); }
+  if (t.id === 'fileCam' || t.id === 'filePic') { const files = Array.from(t.files || []); t.value = ''; if (files.length) runImport('images', files.slice(0, 6)); }
+  if (t.id === 'fileImg') { const f = t.files && t.files[0]; t.value = ''; if (!f) return; const rid = (location.hash.match(/^#\/edit\/([\w-]+)/) || [])[1]; const r = S.all[rid] || S.draft; if (!r) return; r.image = await compressImage(f); $('#eimg').innerHTML = `<img src="${esc(r.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`; }
+  if (t.id === 'fileBackup') { const f = t.files && t.files[0]; t.value = ''; if (f) importBackup(f); }
+});
+
+/* ===== صفحة رابط الطباخة ===== */
+async function renderShareView(id, lang){
+  document.title = 'Recipe';
+  const v = $('#view');
+  const T = {
+    fil:{load:'Kinukuha ang recipe…', off:'Hindi na available ang recipe na ito.', err:'Hindi mabuksan ang recipe. Subukan ulit.', ing:'Mga Sangkap', st:'Paraan ng Pagluto', notes:'Mga Tala', serv:'Para sa', ppl:'na tao', min:'minuto', wake:'Naka-on ang screen'},
+    en:{load:'Loading recipe…', off:'This recipe link has been turned off.', err:"Couldn't open the recipe. Try again.", ing:'Ingredients', st:'Method', notes:'Notes', serv:'Serves', ppl:'', min:'min', wake:'Screen stays on'},
+    ar:{load:'جاري فتح الوصفة…', off:'تم إيقاف رابط هذي الوصفة.', err:'ما قدرت أفتح الوصفة. جرّب مرة ثانية.', ing:'المكونات', st:'الطريقة', notes:'ملاحظات', serv:'لـ', ppl:'أشخاص', min:'دقيقة', wake:'الشاشة شغالة'}
+  };
+  lang = T[lang] ? lang : 'fil';
+  const setDir = l => { document.documentElement.lang = l; document.documentElement.dir = isRtl(l) ? 'rtl' : 'ltr'; };
+  setDir(lang);
+  v.innerHTML = `<div class="sv"><div class="empty"><span class="spin"></span>${T[lang].load}</div></div>`;
+  let c;
+  try { const res = await fetch(`${dbUrl()}/s/${encodeURIComponent(id)}/c.json`); if (!res.ok) throw new Error(); c = await res.json(); }
+  catch (e) { v.innerHTML = `<div class="sv"><div class="empty">${T[lang].err}</div></div>`; return; }
+  if (!c) { v.innerHTML = `<div class="sv"><div class="empty">${T[lang].off}</div></div>`; return; }
+  const r = normalizeRecipe(Object.assign({id:'share'}, c, {steps: (c.steps || []).map(t => ({t}))}));
+  const avail = ['fil','en','ar'].filter(l => l === r.lang || r.tr[l]);
+  if (!avail.includes(lang)) lang = avail[0] || r.lang;
+  let serv = r.servings || 1; const done = {}; const sdone = {};
+  const paint = () => {
+    const L = T[lang] || T.en; setDir(T[lang] ? lang : 'en');
+    const vw = viewOf(r, lang === r.lang ? 'orig' : lang);
+    const k = serv / (r.servings || 1);
+    v.innerHTML = `<div class="sv">
+      <div class="row between"><span style="font-size:20px;font-weight:800;color:var(--primary)">مطبخي</span><span class="wl hint" id="wl2">${Wake.lock ? icon('sun',14) + ' ' + L.wake : ''}</span></div>
+      ${avail.length > 1 ? `<div class="langs" style="margin-top:12px">${avail.map(l => `<button class="${l === lang ? 'on' : ''}" data-sl="${l}">${l === 'ar' ? 'العربية' : LANG_NAMES[l]}</button>`).join('')}</div>` : ''}
+      ${r.image ? `<div class="img"><img src="${esc(r.image)}" alt=""></div>` : ''}
+      <h1 class="h1" style="margin-top:14px">${esc(vw.title)}</h1>
+      <div class="hint" style="font-size:14px">${r.totalTime ? r.totalTime + ' ' + L.min : ''}</div>
+      ${r.servings ? `<div class="stepper"><span style="font-size:15px;font-weight:700">${L.serv} ${serv} ${L.ppl}</span><div class="ctl"><button data-sv="-1" aria-label="-">−</button><button class="p" data-sv="1" aria-label="+">+</button></div></div>` : ''}
+      <h2 class="sec-title" style="color:var(--paprika-text)">${L.ing}</h2>
+      <ul class="ings">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); return `<li class="${done[n] ? 'done' : ''}" data-si="${n}"><span class="bx">${done[n] ? icon('check',14) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul>
+      <h2 class="sec-title" style="color:var(--paprika-text)">${L.st}</h2>
+      <ol class="steps">${vw.steps.map((t, n) => `<li data-ss="${n}" style="cursor:pointer;${sdone[n] ? 'opacity:.45' : ''}"><span class="num">${sdone[n] ? icon('check',14) : n + 1}</span><div>${esc(t)}</div></li>`).join('')}</ol>
+      ${vw.notes ? `<h2 class="sec-title" style="color:var(--paprika-text)">${L.notes}</h2><div class="notes">${esc(vw.notes)}</div>` : ''}
+    </div>`;
+  };
+  v.addEventListener('click', e => {
+    Wake.on().then(() => { const w = $('#wl2'); if (w && Wake.lock) w.innerHTML = icon('sun',14) + ' ' + (T[lang] || T.en).wake; });
+    const a = e.target.closest('[data-sl]'); if (a) { lang = a.dataset.sl; paint(); return; }
+    const s = e.target.closest('[data-sv]'); if (s) { serv = Math.max(1, Math.min(99, serv + Number(s.dataset.sv))); paint(); return; }
+    const i = e.target.closest('[data-si]'); if (i) { const n = i.dataset.si; done[n] = !done[n]; paint(); return; }
+    const st = e.target.closest('[data-ss]'); if (st) { const n = st.dataset.ss; sdone[n] = !sdone[n]; paint(); }
+  });
+  paint();
+}
+
+/* ===== التشغيل ===== */
+async function boot(){
+  const params = new URLSearchParams(location.search);
+  if (params.get('s')) { renderShareView(params.get('s'), params.get('l') || 'fil'); return; }
+  try { for (const r of await idbAll()) { const n = normalizeRecipe(r); if (n && n.id) S.all[n.id] = n; } } catch (e) { toast('تعذر فتح التخزين المحلي'); }
+  const add = params.get('add') || extractUrl(params.get('addtext') || '') || extractUrl(params.get('addtitle') || '');
+  if (add || params.has('addtext')) { history.replaceState(null, '', location.pathname + '#/add'); if (add) S.pendingAdd = add; }
+  route();
+  if (Sync.enabled()) Sync.pull();
+  setInterval(() => { if (document.visibilityState === 'visible' && Sync.enabled() && !S.cookOpen) Sync.pull(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.enabled()) Sync.pull(); });
+  window.addEventListener('online', () => { if (Sync.enabled()) Sync.pull(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+const _gcall = Gemini.call.bind(Gemini);
+Gemini.call = (parts, opts = {}) => _gcall(parts, Object.assign({}, opts, {onTry: m => { if (Gemini._onTry) Gemini._onTry(m); }}));
+boot();
+</script>
+</body>
+</html>
