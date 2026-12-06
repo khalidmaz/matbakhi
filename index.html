@@ -145,6 +145,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 .actbar .in{display:flex;gap:8px;width:100%;max-width:760px}
 .actbar .grow{flex:1}
 .actbar .sq{width:52px;height:52px;border-radius:15px;border:0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.review.warn{background:rgba(201,119,47,.16);color:var(--text)}
 .review{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--sand);color:var(--sand-text);margin-top:12px;font-size:14px}
 /* cook */
 .cook{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#22211C;color:#F7F3EA;--line:rgba(247,243,234,.2)}
@@ -217,6 +218,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></g></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></g></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></g></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4L10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></g></symbol>
 <symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></g></symbol>
@@ -239,7 +241,7 @@ const CONFIG = {
   DB_URL: 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app',
   WORKER_URL: 'https://matbakhi.maz-khalid.workers.dev'
 };
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const MEALS = ['فطور','غداء','عشاء','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -320,6 +322,8 @@ function normalizeRecipe(r){
   r.lang = String(r.lang || 'ar'); r.sourceUrl = String(r.sourceUrl||''); r.sourcePlatform = String(r.sourcePlatform||'manual');
   r.updatedAt = Number(r.updatedAt) || now(); r.createdAt = Number(r.createdAt) || r.updatedAt;
   r.fav = !!r.fav; r.needsReview = !!r.needsReview; r.deleted = !!r.deleted;
+  r.qtyWarn = Math.max(0, parseInt(r.qtyWarn, 10) || 0); r.qtyNoDesc = !!r.qtyNoDesc;
+  if (!r.qtyWarn) { delete r.qtyWarn; delete r.qtyNoDesc; }
   return r;
 }
 function num(v){ if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) && n > 0 ? n : null; }
@@ -521,9 +525,17 @@ const Sync = {
     if (this.inboxBusy || !this.enabled()) return;
     let inbox;
     try { inbox = await this.req('GET', 'inbox'); } catch(e){ return; }
-    if (!inbox) { S.inboxFail = 0; return; }
-    const items = Object.entries(inbox).filter(([, v]) => v && v.url);
-    if (!items.length) return;
+    if (!inbox || typeof inbox !== 'object') { S.inboxFail = 0; return; }
+    const items = [], empty = [];
+    for (const [k, v] of Object.entries(inbox)) {
+      const raw = v && typeof v === 'object' ? [v.url, v.text, v.title].filter(x => typeof x === 'string').join(' \n') : String(v || '');
+      const direct = v && typeof v.url === 'string' ? v.url.trim() : '';
+      const u = /^https?:\/\/\S+$/i.test(direct) ? direct : extractUrl(raw);
+      if (u) items.push([k, Object.assign({}, typeof v === 'object' ? v : {}, {url: u})]);
+      else empty.push(k);
+    }
+    for (const k of empty) { try { await this.req('DELETE', 'inbox/' + k); } catch(_){} }
+    if (!items.length) { S.inboxFailed = []; return; }
     if (!lsGet(LS.key) || !workerUrl()) { S.inboxPending = items.length; rerender(); return; }
     this.inboxBusy = true; S.inboxPending = items.length; rerender();
     for (const [k, v] of items) {
@@ -707,6 +719,11 @@ function detectPlatform(u){
   return 'web';
 }
 function extractUrl(text){ const m = String(text||'').match(/https?:\/\/[^\s<>"']+/i); return m ? m[0].replace(/[).,،]+$/,'') : ''; }
+function ytIdOf(url){
+  try { const u = new URL(url); if (/youtu\.be$/i.test(u.hostname)) return u.pathname.slice(1).split('/')[0]; if (u.searchParams.get('v')) return u.searchParams.get('v'); const m = u.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/); return m ? m[2] : ''; } catch (e) { return ''; }
+}
+const TO_TASTE = /taste|optional|garnish|serving|حسب\s*(?:الرغبة|الرغبه|الذوق|الحاجة|الحاجه)|للتزيين|للتقديم|اختياري|رشة|panlasa|opsyonal/i;
+function missingQty(r){ return r.ingredients.filter(i => i.q == null && !i.u && !TO_TASTE.test(i.n + ' ' + i.note)).length; }
 function newRecipe(o){ return normalizeRecipe(Object.assign({id: uid(), createdAt: now(), updatedAt: now()}, o)); }
 function fromAI(j, base){
   const r = newRecipe(Object.assign({}, base, {
@@ -764,6 +781,7 @@ const Importer = {
   },
   async fromUrl(url, {signal, step=()=>{}, quiet=false} = {}){
     const platform = detectPlatform(url);
+    if (platform === 'youtube') return await this.fromYouTube(url, {signal, step});
     const base = {sourceUrl: url, sourcePlatform: platform};
     let meta = null;
     step('fetch');
@@ -794,6 +812,42 @@ const Importer = {
       throw new GeminiError('هذا الرابط يحتاج Gemini عشان أطلع منه الوصفة. أضف المفتاح من الإعدادات.');
     }
     if (!recipe) throw new GeminiError('ما لقيت وصفة واضحة في هذا الرابط. جرّب تلصق نص الوصفة أو تصوّرها.');
+    step('img');
+    recipe.image = await imgP;
+    return recipe;
+  },
+  async fromYouTube(url, {signal, step=()=>{}} = {}){
+    const id = ytIdOf(url);
+    const watch = id ? 'https://www.youtube.com/watch?v=' + id : url;
+    const base = {sourceUrl: url, sourcePlatform: 'youtube'};
+    let meta = null;
+    step('fetch');
+    try { meta = await this.fetchMeta(watch, signal); } catch (e) { if (signal && signal.aborted) throw new GeminiError('تم الإيقاف'); }
+    if (!Gemini.key()) throw new GeminiError('روابط يوتيوب تحتاج Gemini. أضف المفتاح من الإعدادات.');
+    const imgP = this.image((meta && meta.image) || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''));
+    const desc = meta ? String(meta.description != null ? meta.description : (meta.text || '')).trim() : '';
+    const hasDesc = desc.length > 40;
+    const head = meta && meta.title ? 'VIDEO TITLE: ' + meta.title + '\n\n' : '';
+    let j = null, lastErr = null;
+    if (hasDesc) {
+      step('vdesc');
+      const prompt = head + 'Extract the recipe from this cooking video. Below is the creator\'s own video description; it usually lists the exact ingredient amounts. Take every quantity and unit you can from the description (match items even if named differently), and use the video (what is shown and spoken) for the steps and for any amount the description does not give. Never invent an amount: leave q null if it is stated nowhere.\n\nVIDEO DESCRIPTION:\n' + desc.slice(0, 20000);
+      try { j = await Gemini.call([{file_data:{file_uri: watch}}, {text: prompt}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000}); }
+      catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
+      if (!(j && j.found !== false && (j.ingredients || []).length)) {
+        step('ai');
+        try { j = await Gemini.call([{text: head + 'VIDEO DESCRIPTION:\n' + desc.slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal}); }
+        catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
+      }
+    } else {
+      step('video');
+      try { j = await Gemini.call([{file_data:{file_uri: watch}}, {text: head + 'Extract the recipe shown and spoken in this video. Write down every amount that is said or shown on screen.'}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000}); }
+      catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
+    }
+    if (!(j && j.found !== false && (j.ingredients || []).length)) { if (lastErr) throw lastErr; throw new GeminiError('ما لقيت وصفة واضحة في هذا الفيديو. جرّب تلصق نص الوصف أو تصوّر الوصفة.', meta && meta.debug ? 'Worker · ' + meta.debug : ''); }
+    const recipe = fromAI(j, base);
+    const miss = missingQty(recipe);
+    if (miss) { recipe.qtyWarn = miss; recipe.qtyNoDesc = !hasDesc; recipe.needsReview = true; }
     step('img');
     recipe.image = await imgP;
     return recipe;
@@ -833,11 +887,31 @@ async function translateRecipe(r, lang, signal){
   return {title: String(j.title || r.title), ingredients: ings, steps, notes: String(j.notes || ''), src: r.updatedAt};
 }
 
+/* ===== الحرارة: إضافة المئوي جنب الفهرنهايت ===== */
+const TEMP_RE = /([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?)(?:\s*(?:-|–|to|إلى|الى)\s*([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?))?(\s*(?:°|º|˚)\s*(?:F\b|ف(?![؀-ۿ])|فهرنهايت)|\s*(?:degrees?|deg\.?)\s*(?:F\b|Fahrenheit)|\s*(?:درجة|درجه|درجات)\s*(?:فهرنهايت|ف(?![؀-ۿ]))|\s*فهرنهايت|\s?F\b(?![-'’]))/gi;
+function f2c(f){ return Math.round((f - 32) * 5 / 9); }
+function withC(text){
+  if (!text) return text || '';
+  const toN = x => parseFloat(String(x).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٫]/, '.'));
+  return String(text).replace(TEMP_RE, (m, a, b, unit, off, all) => {
+    const fa = toN(a), fb = b ? toN(b) : null;
+    if (/^\s?F$/i.test(unit) && !(fa >= 150 && fa <= 600)) return m;
+    if (fa > 1000 || (fb != null && fb > 1000)) return m;
+    const after = all.slice(off + m.length, off + m.length + 16);
+    if (/^\s*[(/|,،]?\s*[0-9٠-٩]+\s*(?:°|º|˚)?\s*(?:C\b|Celsius|مئوي|س(?![؀-ۿ])|درجة مئوية)/i.test(after)) return m;
+    const c = f2c(fa) + (fb != null ? '–' + f2c(fb) : '');
+    return m + ' (' + c + '°C)';
+  });
+}
+
 /* ===== عرض محتوى الوصفة حسب اللغة ===== */
 function viewOf(r, lang){
-  if (lang === 'orig' || lang === r.lang || !r.tr[lang]) return {lang: r.lang, title: r.title, ings: r.ingredients, steps: r.steps.map(s => s.t), notes: r.notes};
-  const t = r.tr[lang];
-  return {lang, title: t.title || r.title, ings: r.ingredients.map((i, k) => Object.assign({}, i, t.ingredients[k] || {})), steps: r.steps.map((s, k) => t.steps[k] || s.t), notes: t.notes || ''};
+  let v;
+  if (lang === 'orig' || lang === r.lang || !r.tr[lang]) v = {lang: r.lang, title: r.title, ings: r.ingredients, steps: r.steps.map(s => s.t), notes: r.notes};
+  else { const t = r.tr[lang]; v = {lang, title: t.title || r.title, ings: r.ingredients.map((i, k) => Object.assign({}, i, t.ingredients[k] || {})), steps: r.steps.map((s, k) => t.steps[k] || s.t), notes: t.notes || ''}; }
+  v.steps = v.steps.map(withC); v.notes = withC(v.notes);
+  v.ings = v.ings.map(i => { if (!i.note) return i; const n = withC(i.note); return n === i.note ? i : Object.assign({}, i, {note: n}); });
+  return v;
 }
 function ingDisplay(i, k, lang){ const q = fmtQty(i, k); const sep = lang && !isRtl(lang) ? ', ' : '، '; return {q, rest: [i.u, i.n].filter(Boolean).join(' ') + (i.note ? sep + i.note : '')}; }
 
@@ -950,6 +1024,7 @@ function openFilters(){
 
 /* ===== صفحة الوصفة ===== */
 function curLang(r){ const l = (S.ui.lang || {})[r.id]; return l && (l === 'orig' || r.tr[l]) ? l : 'orig'; }
+function qtyWarnHtml(r, act){ if (!r.qtyWarn) return ''; return `<div class="review warn">${icon('info',16)}<span style="flex:1">${r.qtyWarn === 1 ? 'مكوّن واحد' : r.qtyWarn === 2 ? 'مكوّنين' : r.qtyWarn + ' مكونات'} بدون كمية. ${r.qtyNoDesc ? 'ما قدرت أقرا وصف الفيديو، والفيديو ما ذكر الكمية.' : 'الكمية ما انذكرت في الوصف ولا في الفيديو.'} راجع الأصل وكمّلها.</span>${act ? `<button class="btn sm sec" data-act="qtyok">تمام</button>` : ''}</div>`; }
 function renderRecipe(v, id){
   const r = S.all[id];
   if (!r || r.deleted) { v.innerHTML = `<div class="wrap"><div class="empty"><div>الوصفة غير موجودة.</div><a class="btn sec sm" href="#/">رجوع للمكتبة</a></div></div>`; return; }
@@ -978,6 +1053,7 @@ function renderRecipe(v, id){
   <div class="rwrap">
     <h1 class="h1" dir="${dir}" style="text-align:start">${esc(vw.title)}</h1>
     <div class="rmeta">${r.totalTime ? `<span class="row" style="gap:4px">${icon('clock',16)}${r.totalTime} دقيقة</span>` : ''}<span>المصدر: ${esc(srcLabel(r))}</span>${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">فتح الأصل${icon('ext',14)}</a>` : ''}</div>
+    ${qtyWarnHtml(r, true)}
     ${r.needsReview ? `<div class="review"><span>راجع التصنيف وتأكد منه</span><button class="btn sm" data-act="reviewed">${icon('check',16)}تمام</button></div>` : ''}
     <div class="tags">${[r.meal, r.cuisine, r.main].filter(Boolean).concat(r.tags).filter((x, i, a) => a.indexOf(x) === i).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button class="chip" style="height:28px;font-size:12px;border-style:dashed" data-act="edit">${icon('edit',13)}تعديل التصنيف</button></div>
     <div class="langs" role="group" aria-label="لغة الوصفة">${langOpts.map(o => `<button class="${lang === o.k ? 'on' : ''}" data-act="lang" data-v="${o.k}">${o.l}</button>`).join('')}</div>
@@ -1165,6 +1241,7 @@ function renderEdit(v, id){
   v.innerHTML = `<div class="wrap" style="max-width:760px">
     <div class="topbar"><button class="iconbtn" data-act="editcancel" aria-label="إلغاء">${icon('close',18)}</button><h1 class="h1" style="font-size:22px">${isNew ? 'مراجعة الوصفة' : 'تعديل الوصفة'}</h1><span style="width:44px"></span></div>
     ${isNew && r.needsReview ? `<div class="review">${icon('check',16)}<span style="flex:1">راجع الوصفة والتصنيف المقترح قبل الحفظ</span></div>` : ''}
+    ${isNew ? qtyWarnHtml(r, false) : ''}
     <div class="panel" style="display:flex;gap:12px;align-items:center">
       <div style="width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--ph2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted)" id="eimg">${r.image ? `<img src="${esc(r.image)}" alt="" style="width:100%;height:100%;object-fit:cover">` : icon('image',28)}</div>
       <div style="display:flex;flex-direction:column;gap:8px"><button class="btn sec sm" data-act="eimgset">${icon('image',16)}${r.image ? 'تغيير الصورة' : 'إضافة صورة'}</button>${r.image ? `<button class="btn danger sm" data-act="eimgdel">إزالة الصورة</button>` : ''}</div>
@@ -1246,7 +1323,7 @@ function renderAdd(v){
   </div>`;
   if (S.pendingAdd) { const u = S.pendingAdd; S.pendingAdd = null; $('#a_url').value = u; runImport('url', u); }
 }
-const STEP_LABELS = {fetch:'سحب الرابط', ai:'قراءة الوصفة وترتيبها', video:'تحليل الفيديو', img:'تجهيز الصورة'};
+const STEP_LABELS = {fetch:'سحب الرابط', ai:'قراءة الوصفة وترتيبها', video:'تحليل الفيديو', vdesc:'تحليل الفيديو مع الوصف', img:'تجهيز الصورة'};
 async function runImport(kind, payload){
   const box = $('#proc'); if (!box) return;
   if (addCtl) addCtl.abort();
@@ -1405,6 +1482,7 @@ document.addEventListener('click', async e => {
     case 'inboxfail': sheet(`<h3>روابط ما اكتملت</h3>${(S.inboxFailed||[]).map(x => `<div class="srow"><span dir="ltr" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.url)}</span><button class="btn sm" data-u="${esc(x.url)}">جرّب</button></div>`).join('')}<div class="acts"><button class="btn sec" data-x>إغلاق</button></div>`, (el, cl) => el.addEventListener('click', ev => { const u = ev.target.closest('[data-u]'); if (u) { cl(); S.pendingAdd = u.dataset.u; go('#/add'); } else if (ev.target.closest('[data-x]')) cl(); })); break;
     case 'favr': r.fav = !r.fav; await saveRecipe(r); rerender(); break;
     case 'reviewed': r.needsReview = false; await saveRecipe(r); rerender(); break;
+    case 'qtyok': r.qtyWarn = 0; await saveRecipe(r); rerender(); break;
     case 'edit': go('#/edit/' + r.id); break;
     case 'lang': setLang(r, val); break;
     case 'retr': if (await confirmBox('ترجمة من جديد', 'راح تنمسح أي تعديلات سويتها على هذي الترجمة.', 'ترجم')) setLang(r, curLang(r), true); break;
