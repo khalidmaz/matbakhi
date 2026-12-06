@@ -236,15 +236,15 @@ select.inp{appearance:none;-webkit-appearance:none}
 'use strict';
 /* ===== إعدادات التطبيق: تُعبّأ بعد إنشاء Firebase و Cloudflare ===== */
 const CONFIG = {
-  DB_URL: '',      // مثال: https://matbakhi-xxxxx-default-rtdb.firebaseio.com
-  WORKER_URL: ''   // مثال: https://matbakhi.<اسمك>.workers.dev
+  DB_URL: 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app',
+  WORKER_URL: 'https://matbakhi.maz-khalid.workers.dev'
 };
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const MEALS = ['فطور','غداء','عشاء','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
-const DEFAULT_MODELS = ['gemini-2.5-flash-lite','gemini-2.5-flash'];
+const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', lastPull:'mk_last_pull', models:'mk_models'};
 
@@ -587,16 +587,26 @@ const Gemini = {
     if (pref) list.push(pref);
     if (ok.last) list.push(ok.last);
     DEFAULT_MODELS.forEach(m => list.push(m));
+    rankModels(lsJSON(LS.models, [])).forEach(m => list.push(m));
     return Array.from(new Set(list));
   },
-  async call(parts, {schema, system, timeout=20000, signal, onTry} = {}){
+  async call(parts, opts = {}){
+    try { return await this._call(parts, opts); }
+    catch (e) {
+      if (!(e instanceof GeminiError) || !e.allMissing || opts._retried) throw e;
+      try { const found = await this.listModels(); if (found.length) { lsSet(LS.models, JSON.stringify(found)); const ok = lsJSON(LS.modelOk, {}); delete ok.last; lsSet(LS.modelOk, JSON.stringify(ok)); if (DEFAULT_MODELS.includes(lsGet(LS.model)) || !found.includes(lsGet(LS.model))) lsSet(LS.model, ''); } } catch(_) { throw e; }
+      return await this._call(parts, Object.assign({}, opts, {_retried: true, _only: rankModels(lsJSON(LS.models, []))}));
+    }
+  },
+  async _call(parts, {schema, system, timeout=20000, signal, onTry, _only} = {}){
     const key = this.key();
     if (!key) throw new GeminiError('ما فيه مفتاح Gemini. أضفه من الإعدادات.');
     const ok = lsJSON(LS.modelOk, {});
     ok.think = ok.think || {};
     const size = JSON.stringify(parts).length;
-    let lastDiag = '';
-    for (const model of this.order()) {
+    let lastDiag = '', tried = 0, missing = 0;
+    for (const model of (_only && _only.length ? _only : this.order())) {
+      tried++;
       let tStart = ok.think[model] != null ? ok.think[model] : 0;
       let useSchema = !!schema;
       for (let ti = tStart; ti < THINK_VARIANTS.length; ti++) {
@@ -630,6 +640,7 @@ const Gemini = {
           if (status === 401 || status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) throw new GeminiError('مفتاح Gemini غير صحيح أو ما عنده صلاحية.', diag());
           if (status === 400 && /thinking/i.test(msg)) { continue; }
           if (status === 400 && useSchema && /schema|response_schema|responseSchema/i.test(msg)) { useSchema = false; ti--; continue; }
+          if (status === 404 || /not found|is not supported for generateContent|no longer available|deprecated/i.test(msg)) missing++;
           lastDiag = diag(); break;
         } catch (e) {
           if (e instanceof GeminiError) throw e;
@@ -642,7 +653,9 @@ const Gemini = {
         function diag(){ return `Gemini · ${model} · ${think ? JSON.stringify(think) : 'no-think'} · ${Math.round(size/1024)}KB · ${((performance.now()-t0)/1000).toFixed(1)}s · HTTP ${status||'-'} ${msg ? '· ' + msg.slice(0,90) : ''}`; }
       }
     }
-    throw new GeminiError('ما قدرت أوصل لـ Gemini. جرّب بعد شوي.', lastDiag);
+    const err = new GeminiError(missing && missing === tried ? 'النماذج الافتراضية ما عادت متاحة، أدوّر على البديل…' : 'ما قدرت أوصل لـ Gemini. جرّب بعد شوي.', lastDiag);
+    err.allMissing = missing > 0 && missing === tried;
+    throw err;
   },
   async listModels(){
     const key = this.key(); if (!key) return [];
@@ -652,6 +665,13 @@ const Gemini = {
     return (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && /flash/i.test(m.name) && !/image|tts|audio|live|embedding/i.test(m.name)).map(m => m.name.replace('models/',''));
   }
 };
+function rankModels(list){
+  const ver = m => { const x = m.match(/gemini-(\d+(?:\.\d+)?)/); return x ? parseFloat(x[1]) : 0; };
+  const stable = (list || []).filter(m => !/preview|exp|latest|image|tts|live|audio|embedding|transcribe|translate/i.test(m));
+  const lite = stable.filter(m => /flash-lite/i.test(m)).sort((a, b) => ver(b) - ver(a));
+  const flash = stable.filter(m => /flash/i.test(m) && !/lite/i.test(m)).sort((a, b) => ver(b) - ver(a));
+  return lite.slice(0, 2).concat(flash.slice(0, 1));
+}
 function parseJsonLoose(t){
   if (!t) return null;
   t = String(t).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/,'');
@@ -1306,9 +1326,9 @@ function renderSettings(v){
 
     <div class="panel"><div class="row" style="gap:8px">${icon('key')}<b style="font-size:16px">مفتاح Gemini</b></div>
       <p class="hint">للاستخراج التلقائي والتصنيف والترجمة. تطلعه مجاناً من Google AI Studio. ${code ? 'ينحفظ مشفّر بالرمز السري ويتزامن مع أجهزتك.' : 'ينحفظ على هذا الجهاز.'}</p>
-      <div class="row" style="gap:8px"><input class="inp" id="s_key" type="password" autocomplete="off" dir="ltr" value="${esc(key)}" placeholder="AIza…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="keyshow" aria-label="إظهار">${icon('key',18)}</button></div>
+      <div class="row" style="gap:8px"><input class="inp" id="s_key" type="password" autocomplete="off" dir="ltr" value="${esc(key)}" placeholder="AQ.… أو AIza…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="keyshow" aria-label="إظهار">${icon('key',18)}</button></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="keysave">حفظ</button>${key ? `<button class="btn sec sm" data-act="speed">اختبار السرعة</button><button class="btn danger sm" data-act="keydel">حذف</button>` : ''}</div>
-      ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (Flash-Lite ثم Flash)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div><div id="speedres" class="hint"></div>` : ''}
+      ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (الأسرع المتاح)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div><div id="speedres" class="hint"></div>` : ''}
     </div>
 
     <div class="panel"><div class="row" style="gap:8px">${icon('globe')}<b style="font-size:16px">الوسيط (Cloudflare)</b></div>
@@ -1420,7 +1440,7 @@ document.addEventListener('click', async e => {
     }
     case 'codeoff': if (await confirmBox('إيقاف المزامنة', 'الوصفات تبقى على هذا الجهاز، بس ما راح تتزامن مع أجهزتك الثانية.', 'إيقاف')) { lsSet(LS.code, ''); Sync.ready = false; rerender(); } break;
     case 'syncnow': toast('جاري المزامنة…'); await Sync.pull(); toast(Sync.lastError ? 'فيه مشكلة: ' + Sync.lastError : 'تمت المزامنة'); rerender(); break;
-    case 'keysave': { const k = $('#s_key').value.trim(); if (k && !/^[\w-]{20,}$/.test(k)) { toast('شكل المفتاح غير صحيح'); return; } lsSet(LS.key, k); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); toast(k ? 'انحفظ المفتاح' : 'انحذف المفتاح'); rerender(); if (k) Sync.processInbox(); break; }
+    case 'keysave': { const k = $('#s_key').value.trim(); if (k && !/^[\w.\-]{20,}$/.test(k)) { toast('شكل المفتاح غير صحيح'); return; } lsSet(LS.key, k); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); toast(k ? 'انحفظ المفتاح' : 'انحذف المفتاح'); rerender(); if (k) Sync.processInbox(); break; }
     case 'keydel': if (await confirmBox('حذف المفتاح', Sync.enabled() ? 'راح ينحذف من كل أجهزتك.' : 'راح ينحذف من هذا الجهاز.', 'حذف', true)) { lsSet(LS.key, ''); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); rerender(); } break;
     case 'speed': speedTest(); break;
     case 'workersave': { const w = $('#s_worker').value.trim(); if (w && !/^https:\/\//.test(w)) { toast('العنوان لازم يبدأ بـ https://'); return; } lsSet(LS.worker, w === CONFIG.WORKER_URL ? '' : w); toast('انحفظ'); break; }
