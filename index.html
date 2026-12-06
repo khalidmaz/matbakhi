@@ -53,9 +53,18 @@ a{color:var(--paprika-text)}
 .search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .sclear{width:44px;height:44px;margin-inline-end:-12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:22px}
 .sclear .ic{background:var(--line);border-radius:50%;padding:3px;box-sizing:content-box}
-.chipsep{width:1px;align-self:stretch;margin:6px 2px;background:var(--line);flex-shrink:0}
-.chips.sub{padding-top:8px}
-.chips.sub .chip{height:32px;font-size:13px;padding:0 12px}
+.drops{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 2px}
+.drops .chip{padding:0 12px;gap:4px}
+.chip.dd{padding:0 10px 0 8px;gap:4px}
+@media (max-width:380px){.drops{gap:5px}.drops .chip{padding:0 9px;font-size:13px}.chip.dd{padding:0 8px 0 6px}}
+.chip.dd .ic:last-child{opacity:.7}
+.dscrim{position:fixed;inset:0;z-index:70}
+.dmenu{position:fixed;min-width:200px;max-width:calc(100vw - 16px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.ditem{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;background:transparent;border-radius:10px;font-size:15px;color:var(--text);text-align:start}
+.ditem .ck{width:16px;display:inline-flex;color:var(--primary)}
+.ditem .l{flex:1}
+.ditem .n{font-size:13px;color:var(--muted)}
+.ditem.on{font-weight:700;background:var(--sand)}
 .favline{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:14px;border:0;background:transparent;color:var(--paprika-text);font-size:13px;font-weight:700}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -231,6 +240,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></g></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></g></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4L10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></g></symbol>
@@ -254,8 +264,8 @@ const CONFIG = {
   DB_URL: 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app',
   WORKER_URL: 'https://matbakhi.maz-khalid.workers.dev'
 };
-const APP_VERSION = '1.0.4';
-const MEALS = ['فطور','غداء','عشاء','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
+const APP_VERSION = '1.0.5';
+const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
@@ -325,9 +335,9 @@ const QUICK_MAINS = [
   {k:'لحم', re:/لحم|غنم|ضأن|ضان|بقر|عجل|ستيك|كفت|برغر|برجر|كبد|beef|lamb|mutton|steak/i},
   {k:'دجاج', re:/دجاج|فراخ|فرخ|ديك رومي|حبش|chicken|turkey/i},
   {k:'بحري', re:/بحري|سمك|أسماك|اسماك|روبيان|ربيان|جمبري|سلمون|تونة|تونه|هامور|زبيدي|سبيطي|كاليماري|حبار|محار|سلطعون|قبقب|لوبستر|fish|seafood|shrimp|prawn|salmon|tuna|squid/i},
-  {k:'باستا', re:/باستا|معكرون|مكرون|سباغيتي|سباجيتي|اسباغيتي|لازانيا|نودلز|بيني|فيتوتشيني|رافيولي|pasta|spaghetti|noodle|lasagn|penne|macaroni/i}
 ];
 function blankFilter(){ return {meals:[], quick:[], fav:false, favs:[], review:false, cuisines:[], mains:[], tags:[], q:''}; }
+function mealLabel(r){ return r.meals.join('، '); }
 function quickOf(r){ const t = r.main + ' ' + r.tags.join(' '); return QUICK_MAINS.filter(x => x.re.test(r.main) || (!r.main && x.re.test(t))).map(x => x.k); }
 function toggleIn(arr, v){ const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); return arr; }
 const S = { all: {}, filter: blankFilter(), view: lsGet(LS.view,'grid'), ui:{} };
@@ -341,7 +351,10 @@ function normalizeRecipe(r){
   for (const k of Object.keys(r.tr)) { const t = r.tr[k]; if (!t || typeof t !== 'object') { delete r.tr[k]; continue; } t.ingredients = Array.isArray(t.ingredients) ? t.ingredients : []; t.steps = Array.isArray(t.steps) ? t.steps.map(String) : []; }
   r.servings = num(r.servings); r.totalTime = num(r.totalTime);
   r.notes = String(r.notes || ''); r.image = String(r.image || '');
-  r.meal = String(r.meal||''); r.cuisine = String(r.cuisine||''); r.main = String(r.main||'');
+  r.meals = (Array.isArray(r.meals) ? r.meals.map(String) : (r.meal ? [String(r.meal)] : [])).concat(r.tags.filter(t => MEALS.includes(t))).filter(x => MEALS.includes(x)).filter((x, i, a) => a.indexOf(x) === i);
+  r.meals.sort((a, b) => MEALS.indexOf(a) - MEALS.indexOf(b));
+  r.tags = r.tags.filter(t => !MEALS.includes(t));
+  r.meal = r.meals[0] || ''; r.cuisine = String(r.cuisine||''); r.main = String(r.main||'');
   r.lang = String(r.lang || 'ar'); r.sourceUrl = String(r.sourceUrl||''); r.sourcePlatform = String(r.sourcePlatform||'manual');
   r.updatedAt = Number(r.updatedAt) || now(); r.createdAt = Number(r.createdAt) || r.updatedAt;
   r.favs = Array.isArray(r.favs) ? r.favs.map(String).filter(x => FAV_KEYS.includes(x)).filter((x, i, a) => a.indexOf(x) === i) : (r.fav ? ['عامة'] : []);
@@ -642,7 +655,7 @@ Return ONLY JSON matching the schema.
 - Metric: m = metric equivalent of the whole amount q, mu = "g" or "ml" or "cm". Weighable ingredients given in cups, spoons, sticks, ounces or pounds -> grams (standard US kitchen conversions: 1 tbsp butter = 14 g, 1 cup flour = 125 g, 1 cup sugar = 200 g). Liquids given in cups, spoons, fl oz, pints, quarts or gallons -> ml. Inches -> cm. m = null if the unit is already metric, there is no quantity, or it is a counted item (eggs, onions, cloves). Keep q and u exactly as written in the recipe.
 - Steps: short clear actions in order. ing = zero-based indexes of ingredients used in that step. min = minutes if the step has cooking/waiting time, else null.
 - servings and totalTime (minutes) when stated or obvious, else null.
-- Classification fields MUST be in Arabic: meal = one of [${MEALS.join('، ')}]; cuisine = short Arabic name (خليجي، إيطالي، هندي، لبناني، آسيوي، مكسيكي، عالمي...); main = main ingredient in Arabic (دجاج، لحم، بحري، أرز، باستا، خضار، بيض، شوكولاتة...; use بحري for any fish or seafood, باستا for any pasta or noodles, لحم for beef/lamb/mutton); tags = 2-6 short useful Arabic tags.
+- Classification fields MUST be in Arabic: meals = one or more of [${MEALS.join('، ')}] (e.g. a dish good for both lunch and dinner gets both; use سحور only for clear suhoor dishes); meal = the main one of them; cuisine = short Arabic name (خليجي، إيطالي، هندي، لبناني، آسيوي، مكسيكي، عالمي...); main = main ingredient in Arabic (دجاج، لحم، بحري، أرز، باستا، خضار، بيض، شوكولاتة...; use بحري for any fish or seafood, باستا for any pasta or noodles, لحم for beef/lamb/mutton); tags = 2-6 short useful Arabic tags.
 - confident = true only if the classification is clear.
 - Ignore hashtags, promotions, emojis and unrelated chatter.`;
 const EXTRACT_SCHEMA = {
@@ -652,7 +665,7 @@ const EXTRACT_SCHEMA = {
     servings:{type:'NUMBER', nullable:true}, totalTime:{type:'NUMBER', nullable:true},
     ingredients:{type:'ARRAY', items:{type:'OBJECT', properties:{q:{type:'NUMBER', nullable:true}, q2:{type:'NUMBER', nullable:true}, u:{type:'STRING'}, n:{type:'STRING'}, note:{type:'STRING'}, g:{type:'STRING'}, m:{type:'NUMBER', nullable:true}, mu:{type:'STRING'}}, required:['n']}},
     steps:{type:'ARRAY', items:{type:'OBJECT', properties:{t:{type:'STRING'}, ing:{type:'ARRAY', items:{type:'INTEGER'}}, min:{type:'NUMBER', nullable:true}}, required:['t']}},
-    notes:{type:'STRING'}, meal:{type:'STRING'}, cuisine:{type:'STRING'}, main:{type:'STRING'},
+    notes:{type:'STRING'}, meal:{type:'STRING'}, meals:{type:'ARRAY', items:{type:'STRING'}}, cuisine:{type:'STRING'}, main:{type:'STRING'},
     tags:{type:'ARRAY', items:{type:'STRING'}}, confident:{type:'BOOLEAN'}
   },
   required:['found','title','ingredients','steps']
@@ -817,7 +830,7 @@ function fromAI(j, base){
   const r = newRecipe(Object.assign({}, base, {
     title: j.title, lang: (j.lang || 'ar').toLowerCase().slice(0,3), servings: j.servings, totalTime: j.totalTime,
     ingredients: j.ingredients || [], steps: j.steps || [], notes: j.notes || '',
-    meal: MEALS.includes(j.meal) ? j.meal : '', cuisine: j.cuisine || '', main: j.main || '', tags: (j.tags || []).slice(0, 8),
+    meals: (Array.isArray(j.meals) ? j.meals : []).concat(j.meal || []).filter(x => MEALS.includes(x)), cuisine: j.cuisine || '', main: j.main || '', tags: (j.tags || []).slice(0, 8),
     needsReview: !j.confident, metricDone: true
   }));
   if (r.lang === 'tl') r.lang = 'fil';
@@ -1050,7 +1063,7 @@ function filtered(){
   let list = recipes();
   if (f.fav) list = list.filter(r => r.fav && (!f.favs.length || f.favs.some(x => r.favs.includes(x))));
   if (f.review) list = list.filter(r => r.needsReview);
-  if (f.meals.length) list = list.filter(r => f.meals.includes(r.meal));
+  if (f.meals.length) list = list.filter(r => f.meals.some(m => r.meals.includes(m)));
   if (f.quick.length) list = list.filter(r => { const qk = quickOf(r); return f.quick.some(x => qk.includes(x)); });
   if (f.cuisines.length) list = list.filter(r => f.cuisines.includes(r.cuisine));
   if (f.mains.length) list = list.filter(r => f.mains.includes(r.main));
@@ -1060,7 +1073,7 @@ function filtered(){
     list = list.filter(r => {
       let ix = SEARCH_IDX.get(r);
       if (!ix) {
-        const parts = [r.title, r.meal, r.cuisine, r.main, r.tags.join(' '), r.ingredients.map(i => i.n).join(' ')];
+        const parts = [r.title, r.meals.join(' '), r.cuisine, r.main, r.tags.join(' '), r.ingredients.map(i => i.n).join(' ')];
         for (const t of Object.values(r.tr)) parts.push(t.title || '', (t.ingredients || []).map(i => i.n).join(' '));
         ix = normAr(parts.join(' ')); SEARCH_IDX.set(r, ix);
       }
@@ -1069,13 +1082,62 @@ function filtered(){
   }
   return list.sort((a, b) => b.createdAt - a.createdAt);
 }
+const DROPS = [{k:'fav', t:'المفضلة'}, {k:'meal', t:'الوجبة'}, {k:'prot', t:'البروتين'}];
+function dropOptions(kind){
+  const all = recipes(), f = S.filter, o = [];
+  if (kind === 'fav') {
+    const favs = all.filter(r => r.fav);
+    if (!favs.length) return [];
+    o.push({v:'__off', l:'كل الوصفات', on: !f.fav});
+    o.push({v:'', l:'كل المفضلة', n: favs.length, on: f.fav && !f.favs.length});
+    FAV_KEYS.forEach(k => { const n = favs.filter(r => r.favs.includes(k)).length; if (n) o.push({v:k, l:k, n, on: f.fav && f.favs.length === 1 && f.favs[0] === k}); });
+  } else if (kind === 'meal') {
+    o.push({v:'', l:'كل الوجبات', on: !f.meals.length});
+    MEALS.forEach(m => { const n = all.filter(r => r.meals.includes(m)).length; if (n) o.push({v:m, l:m, n, on: f.meals.length === 1 && f.meals[0] === m}); });
+  } else {
+    o.push({v:'', l:'كل البروتين', on: !f.quick.length});
+    QUICK_MAINS.forEach(x => { const n = all.filter(r => quickOf(r).includes(x.k)).length; if (n) o.push({v:x.k, l:x.k, n, on: f.quick.length === 1 && f.quick[0] === x.k}); });
+  }
+  return o;
+}
+function dropLabel(kind){
+  const f = S.filter, t = DROPS.find(d => d.k === kind).t;
+  const arr = kind === 'fav' ? (f.fav ? f.favs : null) : kind === 'meal' ? f.meals : f.quick;
+  if (kind === 'fav' && !f.fav) return {t, on: false};
+  if (!arr.length) return {t, on: kind === 'fav'};
+  return {t: arr.length === 1 ? arr[0] : t + ' (' + arr.length + ')', on: true};
+}
+function applyDrop(kind, v){
+  const f = S.filter;
+  if (kind === 'fav') { if (v === '__off') { f.fav = false; f.favs = []; } else { f.fav = true; f.favs = v ? [v] : []; } }
+  else if (kind === 'meal') f.meals = v ? [v] : [];
+  else f.quick = v ? [v] : [];
+  rerender();
+}
+function openDrop(btn, kind){
+  $$('.dscrim').forEach(x => x.remove());
+  const opts = dropOptions(kind);
+  const wrap = document.createElement('div'); wrap.className = 'dscrim';
+  wrap.innerHTML = `<div class="dmenu" role="menu">${opts.map(o => `<button role="menuitemradio" aria-checked="${o.on}" class="ditem ${o.on ? 'on' : ''}" data-dv="${esc(o.v)}"><span class="ck">${o.on ? icon('check',16) : ''}</span><span class="l">${esc(o.l)}</span>${o.n != null ? `<span class="n">${o.n}</span>` : ''}</button>`).join('')}</div>`;
+  document.body.appendChild(wrap);
+  const m = wrap.firstElementChild, rc = btn.getBoundingClientRect();
+  const top = rc.bottom + 6;
+  m.style.top = top + 'px'; m.style.maxHeight = Math.max(160, innerHeight - top - 16) + 'px';
+  const w = m.offsetWidth;
+  let left = rc.right - w; if (left < 8) left = 8; if (left + w > innerWidth - 8) left = innerWidth - 8 - w;
+  m.style.left = left + 'px';
+  const close = () => { wrap.remove(); window.removeEventListener('resize', close); document.removeEventListener('keydown', esc1); };
+  const esc1 = e => { if (e.key === 'Escape') close(); };
+  window.addEventListener('resize', close); document.addEventListener('keydown', esc1);
+  wrap.addEventListener('click', e => { e.stopPropagation(); const it = e.target.closest('[data-dv]'); close(); if (it) applyDrop(kind, it.dataset.dv); });
+}
 function anyFilter(){ const f = S.filter; return !!(f.meals.length || f.quick.length || f.fav || f.review || f.cuisines.length || f.mains.length || f.tags.length); }
 function libResults(){
   const all = recipes(); const f = S.filter; const list = filtered();
   let body;
   if (!list.length) body = `<div class="empty"><div class="big">${icon('search',28)}</div><div>ما فيه وصفات تطابق البحث.</div><button class="btn sec sm" data-act="clearf">مسح البحث والفلاتر</button></div>`;
-  else if (S.view === 'grid') body = `<div class="grid">${list.map(r => `<a class="card" href="#/r/${r.id}"><div class="ph">${thumb(r)}<span class="badge">${esc(srcLabel(r))}</span>${r.fav ? `<span class="favdot">${icon('heartf',18)}</span>` : ''}</div><div class="meta"><span class="t">${esc(r.title)}</span><span class="s">${esc(metaLine(r) || r.meal || '')}</span></div></a>`).join('')}</div>`;
-  else body = `<div class="list">${list.map(r => `<a class="lrow" href="#/r/${r.id}" style="text-decoration:none"><div class="th">${thumb(r)}</div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(r.title)}</span><span class="s">${esc([r.meal, r.cuisine, r.totalTime ? r.totalTime + ' د' : ''].filter(Boolean).join(' · '))}</span><span class="src">${esc(srcLabel(r))}${r.fav ? ' · مفضلة' : ''}</span></div></a>`).join('')}</div>`;
+  else if (S.view === 'grid') body = `<div class="grid">${list.map(r => `<a class="card" href="#/r/${r.id}"><div class="ph">${thumb(r)}<span class="badge">${esc(srcLabel(r))}</span>${r.fav ? `<span class="favdot">${icon('heartf',18)}</span>` : ''}</div><div class="meta"><span class="t">${esc(r.title)}</span><span class="s">${esc(metaLine(r) || mealLabel(r))}</span></div></a>`).join('')}</div>`;
+  else body = `<div class="list">${list.map(r => `<a class="lrow" href="#/r/${r.id}" style="text-decoration:none"><div class="th">${thumb(r)}</div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(r.title)}</span><span class="s">${esc([mealLabel(r), r.cuisine, r.totalTime ? r.totalTime + ' د' : ''].filter(Boolean).join(' · '))}</span><span class="src">${esc(srcLabel(r))}${r.fav ? ' · مفضلة' : ''}</span></div></a>`).join('')}</div>`;
   return `<div class="row between" style="margin:16px 0 10px"><h2 class="sec-title" style="margin:0">${list.length === all.length && !f.q && !anyFilter() ? 'أحدث الإضافات' : list.length + ' نتيجة'}</h2>
       <div class="seg" role="group" aria-label="طريقة العرض"><button class="${S.view==='grid'?'on':''}" data-act="view" data-v="grid" aria-label="شبكة">${icon('grid',17)}</button><button class="${S.view==='list'?'on':''}" data-act="view" data-v="list" aria-label="قائمة">${icon('list',17)}</button></div></div>${body}`;
 }
@@ -1090,14 +1152,10 @@ function renderLibrary(v){
     <div class="topbar"><h1 class="brand">مطبخي</h1>
       <div class="row">${all.length ? `<button class="iconbtn" data-act="filters" aria-label="فلاتر" style="${extraOn ? 'background:var(--primary);color:var(--on-primary);border-color:var(--primary)' : ''}">${icon('filter')}</button>` : ''}</div></div>
     ${all.length ? `<label class="search">${icon('search',18)}<input id="q" type="search" placeholder="ابحث بالاسم أو المكوّن أو الوسم" value="${esc(f.q)}" aria-label="بحث" enterkeyhint="search" autocomplete="off"><button type="button" class="sclear ${f.q ? '' : 'hidden'}" id="qclear" aria-label="مسح البحث">${icon('close',16)}</button></label>
-    <div class="chips">
+    <div class="drops">
       <button class="chip ${!anyFilter() ? 'on' : ''}" data-act="fall">الكل <span style="opacity:.7">${all.length}</span></button>
-      <button class="chip ${f.fav ? 'on' : ''}" data-act="fav">${icon(f.fav ? 'heartf' : 'heart',16)}المفضلة</button>
-      ${MEALS.map(m => `<button class="chip ${f.meals.includes(m) ? 'on' : ''}" data-act="meal" data-v="${esc(m)}">${esc(m)}</button>`).join('')}
-      <span class="chipsep" aria-hidden="true"></span>
-      ${QUICK_MAINS.map(x => `<button class="chip ${f.quick.includes(x.k) ? 'on' : ''}" data-act="quick" data-v="${esc(x.k)}">${esc(x.k)}</button>`).join('')}
-    </div>
-    ${f.fav ? `<div class="chips sub" aria-label="نوع المفضلة"><button class="chip ${!f.favs.length ? 'on' : ''}" data-act="favk" data-v="">كل المفضلة</button>${FAV_KEYS.map(x => `<button class="chip ${f.favs.includes(x) ? 'on' : ''}" data-act="favk" data-v="${esc(x)}">${icon('heart',14)}${esc(x)}</button>`).join('')}</div>` : ''}` : ''}
+      ${DROPS.filter(d => dropOptions(d.k).length > 1).map(d => { const lb = dropLabel(d.k); return `<button class="chip dd ${lb.on ? 'on' : ''}" data-act="dd" data-v="${d.k}" aria-haspopup="menu">${d.k === 'fav' ? icon(lb.on ? 'heartf' : 'heart',15) : ''}<span>${esc(lb.t)}</span>${icon('down',14)}</button>`; }).join('')}
+    </div>` : ''}
     ${inbox}${failed}
     ${review && !f.review ? `<button class="banner" data-act="review"><span>${review === 1 ? 'وصفة وحدة' : review + ' وصفات'} بانتظار الترتيب</span><b>رتّبها</b></button>` : ''}
     ${f.review ? `<button class="banner" data-act="review"><span>تعرض الوصفات اللي بانتظار الترتيب</span><b>رجوع للكل</b></button>` : ''}
@@ -1118,13 +1176,13 @@ function openFilters(){
   const uniq = k => Array.from(new Set(all.map(r => r[k]).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'ar'));
   const tags = Array.from(new Set(all.flatMap(r => r.tags))).sort((a,b) => a.localeCompare(b, 'ar'));
   const grp = (title, key, vals) => vals.length ? `<div class="lbl" style="margin-top:14px">${title}</div><div class="tags">${vals.map(x => `<button class="chip ${S.filter[key].includes(x)?'on':''}" data-k="${key}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
-  sheet(`<h3>فلترة الوصفات</h3><p class="hint" style="margin:4px 0 0">تقدر تختار أكثر من خيار.</p>${grp('المطبخ','cuisines',uniq('cuisine'))}${grp('المكوّن الرئيسي','mains',uniq('main'))}${grp('الوسوم','tags',tags)}
+  sheet(`<h3>فلترة الوصفات</h3><p class="hint" style="margin:4px 0 0">تقدر تختار أكثر من خيار.</p>${grp('الوجبة','meals',MEALS.filter(m => all.some(r => r.meals.includes(m))))}${grp('البروتين','quick',QUICK_MAINS.map(x => x.k).filter(k => all.some(r => quickOf(r).includes(k))))}${grp('المطبخ','cuisines',uniq('cuisine'))}${grp('المكوّن الرئيسي','mains',uniq('main'))}${grp('الوسوم','tags',tags)}
     <div class="acts"><button class="btn sec" data-x="clear">مسح</button><button class="btn" data-x="done">تم</button></div>`, (el, close) => {
     el.addEventListener('click', e => {
       const c = e.target.closest('[data-k]');
       if (c) { const k = c.dataset.k; toggleIn(S.filter[k], c.dataset.v); c.classList.toggle('on', S.filter[k].includes(c.dataset.v)); return; }
       const x = e.target.closest('[data-x]'); if (!x) return;
-      if (x.dataset.x === 'clear') { S.filter.cuisines = []; S.filter.mains = []; S.filter.tags = []; }
+      if (x.dataset.x === 'clear') { S.filter.meals = []; S.filter.quick = []; S.filter.cuisines = []; S.filter.mains = []; S.filter.tags = []; }
       close(); rerender();
     });
   });
@@ -1179,7 +1237,7 @@ function renderRecipe(v, id){
     ${r.fav ? `<button class="favline" data-act="favr">${icon('heartf',15)}<span>${esc(r.favs.join('، '))}</span></button>` : ''}
     ${qtyWarnHtml(r, true)}
     ${r.needsReview ? `<div class="review"><span>راجع التصنيف وتأكد منه</span><button class="btn sm" data-act="reviewed">${icon('check',16)}تمام</button></div>` : ''}
-    <div class="tags">${[r.meal, r.cuisine, r.main].filter(Boolean).concat(r.tags).filter((x, i, a) => a.indexOf(x) === i).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button class="chip" style="height:28px;font-size:12px;border-style:dashed" data-act="edit">${icon('edit',13)}تعديل التصنيف</button></div>
+    <div class="tags">${r.meals.concat([r.cuisine, r.main]).filter(Boolean).concat(r.tags).filter((x, i, a) => a.indexOf(x) === i).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button class="chip" style="height:28px;font-size:12px;border-style:dashed" data-act="edit">${icon('edit',13)}تعديل التصنيف</button></div>
     <div class="langs" role="group" aria-label="لغة الوصفة">${langOpts.map(o => `<button class="${lang === o.k ? 'on' : ''}" data-act="lang" data-v="${o.k}">${o.l}</button>`).join('')}</div>
     ${lang !== 'orig' ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="chip" style="height:30px;font-size:12px" data-act="edittr">${icon('edit',13)}تعديل الترجمة</button><button class="chip" style="height:30px;font-size:12px" data-act="retr">${icon('refresh',13)}ترجمة من جديد</button></div>` : ''}
     <div class="stepper"><span style="font-size:15px;font-weight:700">${r.servings ? 'عدد الأشخاص' : 'مضاعفة الكمية'}</span>
@@ -1230,7 +1288,7 @@ function openCook(r){
     const min = r.steps[n].min; if (!min) return;
     if (!st.timers[n]) st.timers[n] = {end: now() + min * 60000};
     paint();
-    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('مؤقت مطبخي') + '&input=text&text=' + encodeURIComponent(String(min));
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('مؤقت مطبخي'.normalize('NFD')) + '&input=text&text=' + encodeURIComponent(String(min));
   }
   function barHtml(){
     const list = running().filter(([n]) => +n !== st.i).sort((a, b) => remain(+a[0]) - remain(+b[0]));
@@ -1392,7 +1450,7 @@ function renderEdit(v, id){
     <div class="field"><label for="e_title">اسم الوصفة</label><input class="inp" id="e_title" value="${esc(r.title)}"></div>
     <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="e_serv">عدد الأشخاص</label><input class="inp" id="e_serv" inputmode="numeric" value="${r.servings || ''}"></div><div class="field" style="flex:1"><label for="e_time">الوقت (دقيقة)</label><input class="inp" id="e_time" inputmode="numeric" value="${r.totalTime || ''}"></div></div>
     <div class="panel"><div class="lbl">التصنيف</div>
-      <div class="field" style="margin-top:8px"><label for="e_meal">نوع الوجبة</label><select class="inp" id="e_meal"><option value="">—</option>${MEALS.map(m => `<option ${r.meal === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+      <div class="field" style="margin-top:8px"><label>نوع الوجبة <span class="hint" style="display:inline">(تقدر تختار أكثر من وحدة)</span></label><div class="tags" id="e_meals" style="margin-top:4px">${MEALS.map(m => `<button type="button" class="chip ${r.meals.includes(m) ? 'on' : ''}" data-em="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
       <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="e_cui">المطبخ</label><input class="inp" id="e_cui" value="${esc(r.cuisine)}" placeholder="خليجي"></div><div class="field" style="flex:1"><label for="e_main">المكوّن الرئيسي</label><input class="inp" id="e_main" value="${esc(r.main)}" placeholder="دجاج"></div></div>
       <div class="field"><label for="e_tags">الوسوم</label><input class="inp" id="e_tags" value="${esc(r.tags.join('، '))}" placeholder="سريع، عزايم، صحي"><span class="hint">افصل بينها بفاصلة</span></div>
     </div>
@@ -1424,7 +1482,7 @@ async function saveEdit(id){
   r.title = $('#e_title').value.trim() || 'بدون عنوان';
   r.servings = num($('#e_serv').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   r.totalTime = num($('#e_time').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  r.meal = $('#e_meal').value; r.cuisine = $('#e_cui').value.trim(); r.main = $('#e_main').value.trim();
+  r.meals = $$('#e_meals [data-em].on').map(b => b.dataset.em); r.meal = r.meals[0] || ''; r.cuisine = $('#e_cui').value.trim(); r.main = $('#e_main').value.trim();
   r.tags = $('#e_tags').value.split(/[،,]+/).map(s => s.trim()).filter(Boolean);
   r.notes = $('#e_notes').value.trim(); r.sourceUrl = $('#e_src').value.trim();
   let contentChanged = false;
@@ -1611,16 +1669,14 @@ async function importBackup(file){
 }
 
 /* ===== الأحداث ===== */
+document.addEventListener('click', e => { const c = e.target.closest('[data-em]'); if (c) c.classList.toggle('on'); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, val = b.dataset.v;
   const h = location.hash; const rid = (h.match(/^#\/(?:r|edit)\/([\w-]+)/) || [])[1]; const r = rid && (S.all[rid] || S.draft);
   switch (a) {
     case 'fall': { const q = S.filter.q; S.filter = blankFilter(); S.filter.q = q; rerender(); break; }
-    case 'meal': toggleIn(S.filter.meals, val); rerender(); break;
-    case 'quick': toggleIn(S.filter.quick, val); rerender(); break;
-    case 'fav': S.filter.fav = !S.filter.fav; if (!S.filter.fav) S.filter.favs = []; rerender(); break;
-    case 'favk': if (!val) S.filter.favs = []; else toggleIn(S.filter.favs, val); rerender(); break;
+    case 'dd': openDrop(b, val); break;
     case 'review': S.filter.review = !S.filter.review; rerender(); break;
     case 'view': S.view = val; lsSet(LS.view, val); rerender(); break;
     case 'filters': openFilters(); break;
