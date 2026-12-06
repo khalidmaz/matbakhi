@@ -1,4 +1,4 @@
-const CACHE = 'matbakhi-v3';
+const CACHE = 'matbakhi-v5';
 const FONT_CACHE = 'matbakhi-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

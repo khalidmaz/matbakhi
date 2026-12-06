@@ -50,6 +50,13 @@ a{color:var(--paprika-text)}
 .iconbtn.solid{background:var(--surface);border-color:transparent;box-shadow:var(--shadow)}
 .search{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-top:14px}
 .search input{border:0;background:transparent;outline:none;font-size:16px;flex:1;min-width:0}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.sclear{width:44px;height:44px;margin-inline-end:-12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:22px}
+.sclear .ic{background:var(--line);border-radius:50%;padding:3px;box-sizing:content-box}
+.chipsep{width:1px;align-self:stretch;margin:6px 2px;background:var(--line);flex-shrink:0}
+.chips.sub{padding-top:8px}
+.chips.sub .chip{height:32px;font-size:13px;padding:0 12px}
+.favline{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:14px;border:0;background:transparent;color:var(--paprika-text);font-size:13px;font-weight:700}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px}
@@ -155,6 +162,12 @@ select.inp{appearance:none;-webkit-appearance:none}
 .cook .txt{font-size:clamp(22px,5.4vw,34px);line-height:1.65;font-weight:500;margin:0}
 .cook .ci{display:flex;flex-wrap:wrap;gap:8px}
 .cook .ci span{padding:8px 14px;border-radius:12px;background:rgba(247,243,234,.1);font-size:16px}
+.cook .tbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 -4px}
+.cook .tbar::-webkit-scrollbar{display:none}
+.cook .tmr{flex-shrink:0;height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(247,243,234,.3);background:rgba(247,243,234,.08);color:#F7F3EA;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.cook .tmr b{direction:ltr;font-variant-numeric:tabular-nums}
+.cook .tmr.paused{opacity:.6}
+.cook .tmr.done{background:#A85A1C;border-color:#A85A1C;animation:fl 1s ease-in-out infinite}
 .cook .timer{padding:16px 18px;border-radius:20px;background:#A85A1C;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cook .timer.done{animation:fl 1s ease-in-out infinite}
 @keyframes fl{50%{background:#C9772F}}
@@ -241,7 +254,7 @@ const CONFIG = {
   DB_URL: 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app',
   WORKER_URL: 'https://matbakhi.maz-khalid.workers.dev'
 };
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.4';
 const MEALS = ['فطور','غداء','عشاء','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -307,11 +320,21 @@ async function idbPut(o){ const d = await idb(); return new Promise((res, rej) =
 async function idbDel(id){ const d = await idb(); return new Promise((res, rej) => { const tx = d.transaction('recipes','readwrite'); tx.objectStore('recipes').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 
 /* ===== نموذج الوصفة ===== */
-const S = { all: {}, filter:{meal:'all', fav:false, review:false, cuisine:'', main:'', tag:'', q:''}, view: lsGet(LS.view,'grid'), ui:{} };
+const FAV_KEYS = ['عامة'].concat(MEALS);
+const QUICK_MAINS = [
+  {k:'لحم', re:/لحم|غنم|ضأن|ضان|بقر|عجل|ستيك|كفت|برغر|برجر|كبد|beef|lamb|mutton|steak/i},
+  {k:'دجاج', re:/دجاج|فراخ|فرخ|ديك رومي|حبش|chicken|turkey/i},
+  {k:'بحري', re:/بحري|سمك|أسماك|اسماك|روبيان|ربيان|جمبري|سلمون|تونة|تونه|هامور|زبيدي|سبيطي|كاليماري|حبار|محار|سلطعون|قبقب|لوبستر|fish|seafood|shrimp|prawn|salmon|tuna|squid/i},
+  {k:'باستا', re:/باستا|معكرون|مكرون|سباغيتي|سباجيتي|اسباغيتي|لازانيا|نودلز|بيني|فيتوتشيني|رافيولي|pasta|spaghetti|noodle|lasagn|penne|macaroni/i}
+];
+function blankFilter(){ return {meals:[], quick:[], fav:false, favs:[], review:false, cuisines:[], mains:[], tags:[], q:''}; }
+function quickOf(r){ const t = r.main + ' ' + r.tags.join(' '); return QUICK_MAINS.filter(x => x.re.test(r.main) || (!r.main && x.re.test(t))).map(x => x.k); }
+function toggleIn(arr, v){ const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); return arr; }
+const S = { all: {}, filter: blankFilter(), view: lsGet(LS.view,'grid'), ui:{} };
 function normalizeRecipe(r){
   if (!r || typeof r !== 'object') return null;
   r.title = String(r.title || 'بدون عنوان');
-  r.ingredients = Array.isArray(r.ingredients) ? r.ingredients.filter(Boolean).map(i => ({q: num(i.q), q2: num(i.q2), u: String(i.u||''), n: String(i.n||''), note: String(i.note||''), g: String(i.g||'')})) : [];
+  r.ingredients = Array.isArray(r.ingredients) ? r.ingredients.filter(Boolean).map(i => { const o = {q: num(i.q), q2: num(i.q2), u: String(i.u||''), n: String(i.n||''), note: String(i.note||''), g: String(i.g||'')}; const mm = normMetric(i.m, i.mu); if (mm) { o.m = mm.m; o.mu = mm.mu; } return o; }) : [];
   r.steps = Array.isArray(r.steps) ? r.steps.filter(Boolean).map(s => typeof s === 'string' ? {t:s, ing:[], min:null} : {t:String(s.t||''), ing: Array.isArray(s.ing) ? s.ing.map(Number).filter(n => Number.isInteger(n) && n >= 0) : [], min: num(s.min)}) : [];
   r.tags = Array.isArray(r.tags) ? r.tags.map(String).filter(Boolean) : [];
   r.tr = (r.tr && typeof r.tr === 'object') ? r.tr : {};
@@ -321,7 +344,8 @@ function normalizeRecipe(r){
   r.meal = String(r.meal||''); r.cuisine = String(r.cuisine||''); r.main = String(r.main||'');
   r.lang = String(r.lang || 'ar'); r.sourceUrl = String(r.sourceUrl||''); r.sourcePlatform = String(r.sourcePlatform||'manual');
   r.updatedAt = Number(r.updatedAt) || now(); r.createdAt = Number(r.createdAt) || r.updatedAt;
-  r.fav = !!r.fav; r.needsReview = !!r.needsReview; r.deleted = !!r.deleted;
+  r.favs = Array.isArray(r.favs) ? r.favs.map(String).filter(x => FAV_KEYS.includes(x)).filter((x, i, a) => a.indexOf(x) === i) : (r.fav ? ['عامة'] : []);
+  r.fav = r.favs.length > 0; r.needsReview = !!r.needsReview; r.deleted = !!r.deleted; r.metricDone = !!r.metricDone; if (!r.metricDone) delete r.metricDone;
   r.qtyWarn = Math.max(0, parseInt(r.qtyWarn, 10) || 0); r.qtyNoDesc = !!r.qtyNoDesc;
   if (!r.qtyWarn) { delete r.qtyWarn; delete r.qtyNoDesc; }
   return r;
@@ -356,6 +380,59 @@ function fmtNum(v){
     return String(Math.round(v * 10) / 10);
   }
   return String(Math.round(v));
+}
+/* ===== التحويل للمتري (معايير الكويت) ===== */
+const METRIC_DONE_U = /^(g|gr|grams?|kg|kilos?|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|cm|mm|غ|غم|غرام|جرام|جم|كغ|كجم|كيلو|مل|ملل|مليلتر|لتر|سم|ملم)\.?$/i;
+const SPOONCUP = /cup|tbsp|tsp|tbs|table ?spoon|tea ?spoon|stick|ملعق|ملاعق|م\.?\s?ك|م\.?\s?ص|كوب|أكواب|اكواب|كاس|tasa|kutsara/i;
+const LOCAL_CONV = [
+  [/^(fl\.?\s?oz|fluid ounces?|أونصة سائلة|اونصة سائلة)$/i, 29.57, 'ml'],
+  [/^(lbs?|pounds?|رطل|أرطال|ارطال|باوند)$/i, 453.6, 'g'],
+  [/^(oz|ounces?|أونصة|اونصة|أونصات|اونصات)$/i, 28.35, 'g'],
+  [/^(pints?|pt|باينت)$/i, 473, 'ml'],
+  [/^(quarts?|qt|كوارت)$/i, 946, 'ml'],
+  [/^(gallons?|gal|جالون|غالون)$/i, 3785, 'ml'],
+  [/^(inch(es)?|in|"|إنش|انش|بوصة|بوصات)$/i, 2.54, 'cm']
+];
+function normMetric(m, mu){
+  const v = num(m); if (v == null) return null;
+  const u = String(mu || '').toLowerCase().trim();
+  if (/^(g|gram|grams|غ)$/.test(u)) return {m: v, mu: 'g'};
+  if (/^(kg|كغ)$/.test(u)) return {m: v * 1000, mu: 'g'};
+  if (/^(ml|مل)$/.test(u)) return {m: v, mu: 'ml'};
+  if (/^(l|liter|litre|لتر)$/.test(u)) return {m: v * 1000, mu: 'ml'};
+  if (/^(cm|سم)$/.test(u)) return {m: v, mu: 'cm'};
+  return null;
+}
+function metricOf(i){
+  if (i.q == null || METRIC_DONE_U.test(i.u.trim())) return null;
+  if (i.m && i.mu) return {m: i.m, mu: i.mu, m2: i.q2 ? i.m * i.q2 / i.q : null};
+  const u = i.u.trim().replace(/\.$/, '');
+  for (const [re, f, mu] of LOCAL_CONV) if (re.test(u)) return {m: i.q * f, mu, m2: i.q2 ? i.q2 * f : null};
+  return null;
+}
+function fmtMetricVal(v, mu, ar){
+  const L = ar ? {g:'غ', kg:'كغ', ml:'مل', l:'لتر', cm:'سم'} : {g:'g', kg:'kg', ml:'ml', l:'l', cm:'cm'};
+  if (mu === 'cm') return (Math.round(v * 2) / 2) + ' ' + L.cm;
+  const big = mu === 'g' ? 'kg' : 'l';
+  if (v >= 1000) return (Math.round(v / 100) / 10) + ' ' + L[big];
+  const r = v < 10 ? Math.max(1, Math.round(v)) : v < 100 ? Math.round(v) : Math.round(v / 5) * 5;
+  return r + ' ' + L[mu];
+}
+function metricText(i, k, lang){
+  const mt = metricOf(i); if (!mt) return '';
+  const ar = !lang || isRtl(lang);
+  const a = fmtMetricVal(mt.m * k, mt.mu, ar);
+  if (mt.m2) { const b = fmtMetricVal(mt.m2 * k, mt.mu, ar); return a.split(' ')[0] + '–' + b; }
+  return a;
+}
+function needsMetric(r){ return !r.metricDone && r.ingredients.some(i => i.q != null && !i.m && SPOONCUP.test(i.u) && !METRIC_DONE_U.test(i.u)); }
+async function computeMetric(r){
+  const list = r.ingredients.map(i => [i.q, i.q2 ? '-' + i.q2 : '', i.u, i.n, i.note].filter(Boolean).join(' '));
+  const sys = 'For each kitchen ingredient line, give the metric equivalent of the whole stated amount, using standard US kitchen conversions (1 tbsp butter = 14 g, 1 cup all-purpose flour = 125 g, 1 cup sugar = 200 g, 1 cup rice = 185 g, 1 cup milk = 240 ml...). Weighable ingredients (butter, flour, sugar, rice, cheese, nuts, spices...) -> grams (mu "g"). Liquids (water, milk, oil, cream, broth, juice...) -> millilitres (mu "ml"). If the amount is already metric, has no quantity, or is a counted item (eggs, onions, garlic cloves), return m null. Return exactly one item per line, same order.';
+  const j = await Gemini.call([{text: JSON.stringify(list)}], {schema: {type:'OBJECT', properties:{items:{type:'ARRAY', items:{type:'OBJECT', properties:{m:{type:'NUMBER', nullable:true}, mu:{type:'STRING'}}}}}, required:['items']}, system: sys, timeout: 30000});
+  if (!j || !Array.isArray(j.items)) throw new GeminiError('ما قدرت أحسب الأوزان.');
+  r.ingredients.forEach((i, n) => { const it = j.items[n]; const mm = it && normMetric(it.m, it.mu); if (mm && i.q != null && !METRIC_DONE_U.test(i.u)) { i.m = mm.m; i.mu = mm.mu; } });
+  r.metricDone = true;
 }
 function fmtQty(i, k){ if (i.q == null) return ''; const a = fmtNum(i.q * k); return i.q2 ? a + '–' + fmtNum(i.q2 * k) : a; }
 const UNITS = ['كوب','أكواب','اكواب','كاس','ملعقة كبيرة','ملعقه كبيره','ملاعق كبيرة','م.ك','م ك','ملعقة صغيرة','ملعقه صغيره','ملاعق صغيرة','م.ص','م ص','ملعقة','ملاعق','غرام','جرام','غ','جم','كيلو','كغ','كجم','مل','ملل','لتر','حبة','حبات','حبه','فص','فصوص','رشة','قطعة','قطع','علبة','علب','باكيت','حزمة','ربطة','شريحة','شرائح','cup','cups','c','tbsp','tablespoon','tablespoons','tbs','tsp','teaspoon','teaspoons','g','gram','grams','kg','ml','l','liter','litre','oz','ounce','ounces','lb','lbs','pound','pounds','pinch','clove','cloves','can','cans','slice','slices','piece','pieces','stick','sticks','bunch','handful','package','pkg','tasa','kutsara','kutsarita','gramo','piraso','butil'];
@@ -562,9 +639,10 @@ Return ONLY JSON matching the schema.
 - found=false if there is no real recipe in the input.
 - Keep title, ingredients, steps and notes in the ORIGINAL language of the recipe. Set "lang" to its ISO 639-1 code (use "fil" for Filipino/Tagalog).
 - Ingredients: q = numeric quantity (convert fractions, 1/2 -> 0.5; Arabic-Indic digits -> normal digits), q2 = upper bound for ranges like 2-3, u = unit as written (short), n = ingredient name only, note = preparation (chopped, softened...), g = group heading if the recipe groups ingredients (e.g. "For the sauce"), else "".
+- Metric: m = metric equivalent of the whole amount q, mu = "g" or "ml" or "cm". Weighable ingredients given in cups, spoons, sticks, ounces or pounds -> grams (standard US kitchen conversions: 1 tbsp butter = 14 g, 1 cup flour = 125 g, 1 cup sugar = 200 g). Liquids given in cups, spoons, fl oz, pints, quarts or gallons -> ml. Inches -> cm. m = null if the unit is already metric, there is no quantity, or it is a counted item (eggs, onions, cloves). Keep q and u exactly as written in the recipe.
 - Steps: short clear actions in order. ing = zero-based indexes of ingredients used in that step. min = minutes if the step has cooking/waiting time, else null.
 - servings and totalTime (minutes) when stated or obvious, else null.
-- Classification fields MUST be in Arabic: meal = one of [${MEALS.join('، ')}]; cuisine = short Arabic name (خليجي، إيطالي، هندي، لبناني، آسيوي، مكسيكي، عالمي...); main = main ingredient in Arabic (دجاج، لحم، سمك، أرز، باستا، خضار، بيض، شوكولاتة...); tags = 2-6 short useful Arabic tags.
+- Classification fields MUST be in Arabic: meal = one of [${MEALS.join('، ')}]; cuisine = short Arabic name (خليجي، إيطالي، هندي، لبناني، آسيوي، مكسيكي، عالمي...); main = main ingredient in Arabic (دجاج، لحم، بحري، أرز، باستا، خضار، بيض، شوكولاتة...; use بحري for any fish or seafood, باستا for any pasta or noodles, لحم for beef/lamb/mutton); tags = 2-6 short useful Arabic tags.
 - confident = true only if the classification is clear.
 - Ignore hashtags, promotions, emojis and unrelated chatter.`;
 const EXTRACT_SCHEMA = {
@@ -572,7 +650,7 @@ const EXTRACT_SCHEMA = {
   properties:{
     found:{type:'BOOLEAN'}, title:{type:'STRING'}, lang:{type:'STRING'},
     servings:{type:'NUMBER', nullable:true}, totalTime:{type:'NUMBER', nullable:true},
-    ingredients:{type:'ARRAY', items:{type:'OBJECT', properties:{q:{type:'NUMBER', nullable:true}, q2:{type:'NUMBER', nullable:true}, u:{type:'STRING'}, n:{type:'STRING'}, note:{type:'STRING'}, g:{type:'STRING'}}, required:['n']}},
+    ingredients:{type:'ARRAY', items:{type:'OBJECT', properties:{q:{type:'NUMBER', nullable:true}, q2:{type:'NUMBER', nullable:true}, u:{type:'STRING'}, n:{type:'STRING'}, note:{type:'STRING'}, g:{type:'STRING'}, m:{type:'NUMBER', nullable:true}, mu:{type:'STRING'}}, required:['n']}},
     steps:{type:'ARRAY', items:{type:'OBJECT', properties:{t:{type:'STRING'}, ing:{type:'ARRAY', items:{type:'INTEGER'}}, min:{type:'NUMBER', nullable:true}}, required:['t']}},
     notes:{type:'STRING'}, meal:{type:'STRING'}, cuisine:{type:'STRING'}, main:{type:'STRING'},
     tags:{type:'ARRAY', items:{type:'STRING'}}, confident:{type:'BOOLEAN'}
@@ -725,12 +803,22 @@ function ytIdOf(url){
 const TO_TASTE = /taste|optional|garnish|serving|حسب\s*(?:الرغبة|الرغبه|الذوق|الحاجة|الحاجه)|للتزيين|للتقديم|اختياري|رشة|panlasa|opsyonal/i;
 function missingQty(r){ return r.ingredients.filter(i => i.q == null && !i.u && !TO_TASTE.test(i.n + ' ' + i.note)).length; }
 function newRecipe(o){ return normalizeRecipe(Object.assign({id: uid(), createdAt: now(), updatedAt: now()}, o)); }
+function scriptLang(t){
+  const s = String(t || '');
+  const ar = (s.match(/[\u0600-\u06FF]/g) || []).length, la = (s.match(/[A-Za-z]/g) || []).length;
+  if (!ar && !la) return '';
+  return ar >= la ? 'ar' : 'latin';
+}
+function writtenLang(j){ return scriptLang([j.title].concat((j.ingredients || []).map(i => (i.n || '') + ' ' + (i.note || ''))).concat((j.steps || []).map(x => x.t || '')).join(' ')); }
 function fromAI(j, base){
+  const wl = writtenLang(j);
+  if (wl === 'ar' && j.lang !== 'ar') j.lang = 'ar';
+  else if (wl === 'latin' && /^ar/i.test(j.lang || '')) j.lang = 'en';
   const r = newRecipe(Object.assign({}, base, {
     title: j.title, lang: (j.lang || 'ar').toLowerCase().slice(0,3), servings: j.servings, totalTime: j.totalTime,
     ingredients: j.ingredients || [], steps: j.steps || [], notes: j.notes || '',
     meal: MEALS.includes(j.meal) ? j.meal : '', cuisine: j.cuisine || '', main: j.main || '', tags: (j.tags || []).slice(0, 8),
-    needsReview: !j.confident
+    needsReview: !j.confident, metricDone: true
   }));
   if (r.lang === 'tl') r.lang = 'fil';
   r.steps.forEach(st => { st.ing = st.ing.filter(i => i < r.ingredients.length); if (st.min == null) st.min = guessMinutes(st.t); });
@@ -831,9 +919,20 @@ const Importer = {
     let j = null, lastErr = null;
     if (hasDesc) {
       step('vdesc');
-      const prompt = head + 'Extract the recipe from this cooking video. Below is the creator\'s own video description; it usually lists the exact ingredient amounts. Take every quantity and unit you can from the description (match items even if named differently), and use the video (what is shown and spoken) for the steps and for any amount the description does not give. Never invent an amount: leave q null if it is stated nowhere.\n\nVIDEO DESCRIPTION:\n' + desc.slice(0, 20000);
-      try { j = await Gemini.call([{file_data:{file_uri: watch}}, {text: prompt}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000}); }
+      const dl = scriptLang(desc);
+      const langRule = dl === 'ar'
+        ? 'LANGUAGE RULE: The description is in Arabic, so the ORIGINAL language of this recipe is Arabic. Write the title, every ingredient name and unit, every step and the notes in Arabic, and set lang to "ar". Ignore the language of any subtitles, on-screen captions or narration in the video; never translate into English. اكتب الوصفة كاملة بالعربي مثل الوصف.'
+        : 'LANGUAGE RULE: The ORIGINAL language of this recipe is the language of the description. Write everything in that language and set lang to its code, even if the video has subtitles or narration in another language.';
+      const prompt = head + langRule + '\n\nExtract the recipe from this cooking video. Below is the creator\'s own video description; it is the main source and usually lists the exact ingredient amounts. Take every ingredient, quantity and unit you can from the description, and use the video (what is shown and spoken) only for the steps and for any amount the description does not give. Never invent an amount: leave q null if it is stated nowhere.\n\n' + langRule + '\n\nVIDEO DESCRIPTION:\n' + desc.slice(0, 20000);
+      const call = text => Gemini.call([{file_data:{file_uri: watch}}, {text}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000});
+      try { j = await call(prompt); }
       catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
+      if (j && dl === 'ar' && (j.ingredients || []).length && writtenLang(j) !== 'ar') {
+        let j2 = null;
+        try { j2 = await call(prompt + '\n\nYour previous answer was in English. This is wrong. Answer again entirely in Arabic.'); } catch (e) { if (signal && signal.aborted) throw e; }
+        if (j2 && (j2.ingredients || []).length && writtenLang(j2) === 'ar') j = j2;
+        else j = null;
+      }
       if (!(j && j.found !== false && (j.ingredients || []).length)) {
         step('ai');
         try { j = await Gemini.call([{text: head + 'VIDEO DESCRIPTION:\n' + desc.slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal}); }
@@ -913,7 +1012,7 @@ function viewOf(r, lang){
   v.ings = v.ings.map(i => { if (!i.note) return i; const n = withC(i.note); return n === i.note ? i : Object.assign({}, i, {note: n}); });
   return v;
 }
-function ingDisplay(i, k, lang){ const q = fmtQty(i, k); const sep = lang && !isRtl(lang) ? ', ' : '، '; return {q, rest: [i.u, i.n].filter(Boolean).join(' ') + (i.note ? sep + i.note : '')}; }
+function ingDisplay(i, k, lang){ const q = fmtQty(i, k); const sep = lang && !isRtl(lang) ? ', ' : '، '; const mt = metricText(i, k, lang); return {q, rest: [i.u, i.n].filter(Boolean).join(' ') + (i.note ? sep + i.note : '') + (mt ? ' (' + mt + ')' : '')}; }
 
 /* ===== الواجهة: التوجيه ===== */
 function go(h){ if (location.hash === h) route(); else location.hash = h; }
@@ -949,12 +1048,13 @@ const SEARCH_IDX = new WeakMap();
 function filtered(){
   const f = S.filter; const q = normAr(f.q).trim();
   let list = recipes();
-  if (f.fav) list = list.filter(r => r.fav);
+  if (f.fav) list = list.filter(r => r.fav && (!f.favs.length || f.favs.some(x => r.favs.includes(x))));
   if (f.review) list = list.filter(r => r.needsReview);
-  if (f.meal !== 'all') list = list.filter(r => r.meal === f.meal);
-  if (f.cuisine) list = list.filter(r => r.cuisine === f.cuisine);
-  if (f.main) list = list.filter(r => r.main === f.main);
-  if (f.tag) list = list.filter(r => r.tags.includes(f.tag));
+  if (f.meals.length) list = list.filter(r => f.meals.includes(r.meal));
+  if (f.quick.length) list = list.filter(r => { const qk = quickOf(r); return f.quick.some(x => qk.includes(x)); });
+  if (f.cuisines.length) list = list.filter(r => f.cuisines.includes(r.cuisine));
+  if (f.mains.length) list = list.filter(r => f.mains.includes(r.main));
+  if (f.tags.length) list = list.filter(r => f.tags.some(t => r.tags.includes(t)));
   if (q) {
     const words = q.split(/\s+/).filter(Boolean);
     list = list.filter(r => {
@@ -969,32 +1069,35 @@ function filtered(){
   }
   return list.sort((a, b) => b.createdAt - a.createdAt);
 }
+function anyFilter(){ const f = S.filter; return !!(f.meals.length || f.quick.length || f.fav || f.review || f.cuisines.length || f.mains.length || f.tags.length); }
 function libResults(){
   const all = recipes(); const f = S.filter; const list = filtered();
   let body;
   if (!list.length) body = `<div class="empty"><div class="big">${icon('search',28)}</div><div>ما فيه وصفات تطابق البحث.</div><button class="btn sec sm" data-act="clearf">مسح البحث والفلاتر</button></div>`;
   else if (S.view === 'grid') body = `<div class="grid">${list.map(r => `<a class="card" href="#/r/${r.id}"><div class="ph">${thumb(r)}<span class="badge">${esc(srcLabel(r))}</span>${r.fav ? `<span class="favdot">${icon('heartf',18)}</span>` : ''}</div><div class="meta"><span class="t">${esc(r.title)}</span><span class="s">${esc(metaLine(r) || r.meal || '')}</span></div></a>`).join('')}</div>`;
   else body = `<div class="list">${list.map(r => `<a class="lrow" href="#/r/${r.id}" style="text-decoration:none"><div class="th">${thumb(r)}</div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(r.title)}</span><span class="s">${esc([r.meal, r.cuisine, r.totalTime ? r.totalTime + ' د' : ''].filter(Boolean).join(' · '))}</span><span class="src">${esc(srcLabel(r))}${r.fav ? ' · مفضلة' : ''}</span></div></a>`).join('')}</div>`;
-  return `<div class="row between" style="margin:16px 0 10px"><h2 class="sec-title" style="margin:0">${list.length === all.length && !f.q ? 'أحدث الإضافات' : list.length + ' نتيجة'}</h2>
+  return `<div class="row between" style="margin:16px 0 10px"><h2 class="sec-title" style="margin:0">${list.length === all.length && !f.q && !anyFilter() ? 'أحدث الإضافات' : list.length + ' نتيجة'}</h2>
       <div class="seg" role="group" aria-label="طريقة العرض"><button class="${S.view==='grid'?'on':''}" data-act="view" data-v="grid" aria-label="شبكة">${icon('grid',17)}</button><button class="${S.view==='list'?'on':''}" data-act="view" data-v="list" aria-label="قائمة">${icon('list',17)}</button></div></div>${body}`;
 }
 function renderLibrary(v){
   const all = recipes();
   const f = S.filter;
-  const meals = MEALS.filter(m => all.some(r => r.meal === m));
   const review = all.filter(r => r.needsReview).length;
-  const extraOn = f.cuisine || f.main || f.tag;
+  const extraOn = f.cuisines.length || f.mains.length || f.tags.length;
   const inbox = S.inboxPending ? `<div class="banner">${icon('inbox')}<span style="flex:1">${Sync.inboxBusy ? `جاري استيراد ${S.inboxPending} من الشورتكت…` : `فيه ${S.inboxPending} روابط من الشورتكت تنتظر. ${!Gemini.key() ? 'أضف مفتاح Gemini' : 'أضف عنوان الوسيط'} من الإعدادات.`}</span>${Sync.inboxBusy ? '<span class="spin"></span>' : ''}</div>` : '';
   const failed = (S.inboxFailed || []).length ? `<button class="banner" data-act="inboxfail">${icon('inbox')}<span style="flex:1">${S.inboxFailed.length} روابط من الشورتكت ما اكتملت</span><b>عرض</b></button>` : '';
   v.innerHTML = `<div class="wrap">
     <div class="topbar"><h1 class="brand">مطبخي</h1>
       <div class="row">${all.length ? `<button class="iconbtn" data-act="filters" aria-label="فلاتر" style="${extraOn ? 'background:var(--primary);color:var(--on-primary);border-color:var(--primary)' : ''}">${icon('filter')}</button>` : ''}</div></div>
-    ${all.length ? `<label class="search">${icon('search',18)}<input id="q" type="search" placeholder="ابحث بالاسم أو المكوّن أو الوسم" value="${esc(f.q)}" aria-label="بحث" enterkeyhint="search" autocomplete="off"></label>
+    ${all.length ? `<label class="search">${icon('search',18)}<input id="q" type="search" placeholder="ابحث بالاسم أو المكوّن أو الوسم" value="${esc(f.q)}" aria-label="بحث" enterkeyhint="search" autocomplete="off"><button type="button" class="sclear ${f.q ? '' : 'hidden'}" id="qclear" aria-label="مسح البحث">${icon('close',16)}</button></label>
     <div class="chips">
-      <button class="chip ${f.meal==='all' && !f.fav && !f.review ? 'on' : ''}" data-act="meal" data-v="all">الكل <span style="opacity:.7">${all.length}</span></button>
-      <button class="chip ${f.fav ? 'on' : ''}" data-act="fav">${icon('heart',16)}المفضلة</button>
-      ${meals.map(m => `<button class="chip ${f.meal===m ? 'on' : ''}" data-act="meal" data-v="${esc(m)}">${esc(m)}</button>`).join('')}
-    </div>` : ''}
+      <button class="chip ${!anyFilter() ? 'on' : ''}" data-act="fall">الكل <span style="opacity:.7">${all.length}</span></button>
+      <button class="chip ${f.fav ? 'on' : ''}" data-act="fav">${icon(f.fav ? 'heartf' : 'heart',16)}المفضلة</button>
+      ${MEALS.map(m => `<button class="chip ${f.meals.includes(m) ? 'on' : ''}" data-act="meal" data-v="${esc(m)}">${esc(m)}</button>`).join('')}
+      <span class="chipsep" aria-hidden="true"></span>
+      ${QUICK_MAINS.map(x => `<button class="chip ${f.quick.includes(x.k) ? 'on' : ''}" data-act="quick" data-v="${esc(x.k)}">${esc(x.k)}</button>`).join('')}
+    </div>
+    ${f.fav ? `<div class="chips sub" aria-label="نوع المفضلة"><button class="chip ${!f.favs.length ? 'on' : ''}" data-act="favk" data-v="">كل المفضلة</button>${FAV_KEYS.map(x => `<button class="chip ${f.favs.includes(x) ? 'on' : ''}" data-act="favk" data-v="${esc(x)}">${icon('heart',14)}${esc(x)}</button>`).join('')}</div>` : ''}` : ''}
     ${inbox}${failed}
     ${review && !f.review ? `<button class="banner" data-act="review"><span>${review === 1 ? 'وصفة وحدة' : review + ' وصفات'} بانتظار الترتيب</span><b>رتّبها</b></button>` : ''}
     ${f.review ? `<button class="banner" data-act="review"><span>تعرض الوصفات اللي بانتظار الترتيب</span><b>رجوع للكل</b></button>` : ''}
@@ -1003,20 +1106,25 @@ function renderLibrary(v){
   ${all.length ? `<a class="fab" href="#/add">${icon('plus',18)}إضافة وصفة</a>` : ''}
   ${tabbar('lib')}`;
   const q = $('#q');
-  if (q) q.addEventListener('input', () => { S.filter.q = q.value; const box = $('#libres'); if (box) box.innerHTML = libResults(); });
+  if (q) {
+    const qc = $('#qclear');
+    const upd = () => { S.filter.q = q.value; qc.classList.toggle('hidden', !q.value); const box = $('#libres'); if (box) box.innerHTML = libResults(); };
+    q.addEventListener('input', upd);
+    qc.addEventListener('click', e => { e.preventDefault(); q.value = ''; upd(); q.focus(); });
+  }
 }
 function openFilters(){
   const all = recipes();
   const uniq = k => Array.from(new Set(all.map(r => r[k]).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'ar'));
   const tags = Array.from(new Set(all.flatMap(r => r.tags))).sort((a,b) => a.localeCompare(b, 'ar'));
-  const grp = (title, key, vals) => vals.length ? `<div class="lbl" style="margin-top:14px">${title}</div><div class="tags">${vals.map(x => `<button class="chip ${S.filter[key]===x?'on':''}" data-k="${key}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
-  sheet(`<h3>فلترة الوصفات</h3>${grp('المطبخ','cuisine',uniq('cuisine'))}${grp('المكوّن الرئيسي','main',uniq('main'))}${grp('الوسوم','tag',tags)}
+  const grp = (title, key, vals) => vals.length ? `<div class="lbl" style="margin-top:14px">${title}</div><div class="tags">${vals.map(x => `<button class="chip ${S.filter[key].includes(x)?'on':''}" data-k="${key}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  sheet(`<h3>فلترة الوصفات</h3><p class="hint" style="margin:4px 0 0">تقدر تختار أكثر من خيار.</p>${grp('المطبخ','cuisines',uniq('cuisine'))}${grp('المكوّن الرئيسي','mains',uniq('main'))}${grp('الوسوم','tags',tags)}
     <div class="acts"><button class="btn sec" data-x="clear">مسح</button><button class="btn" data-x="done">تم</button></div>`, (el, close) => {
     el.addEventListener('click', e => {
       const c = e.target.closest('[data-k]');
-      if (c) { const k = c.dataset.k; S.filter[k] = S.filter[k] === c.dataset.v ? '' : c.dataset.v; $$(`[data-k="${k}"]`, el).forEach(b => b.classList.toggle('on', S.filter[k] === b.dataset.v)); return; }
+      if (c) { const k = c.dataset.k; toggleIn(S.filter[k], c.dataset.v); c.classList.toggle('on', S.filter[k].includes(c.dataset.v)); return; }
       const x = e.target.closest('[data-x]'); if (!x) return;
-      if (x.dataset.x === 'clear') { S.filter.cuisine = S.filter.main = S.filter.tag = ''; }
+      if (x.dataset.x === 'clear') { S.filter.cuisines = []; S.filter.mains = []; S.filter.tags = []; }
       close(); rerender();
     });
   });
@@ -1024,6 +1132,21 @@ function openFilters(){
 
 /* ===== صفحة الوصفة ===== */
 function curLang(r){ const l = (S.ui.lang || {})[r.id]; return l && (l === 'orig' || r.tr[l]) ? l : 'orig'; }
+function openFavSheet(r){
+  const sel = r.favs.slice();
+  sheet(`<h3>أضف للمفضلة</h3><p class="hint" style="margin:4px 0 0">اختر وحدة أو أكثر.</p><div class="tags" style="margin-top:14px">${FAV_KEYS.map(x => `<button class="chip ${sel.includes(x) ? 'on' : ''}" data-fk="${esc(x)}">${icon(sel.includes(x) ? 'heartf' : 'heart',15)}${esc(x)}</button>`).join('')}</div>
+    <div class="acts"><button class="btn sec" data-x="none">شيلها من المفضلة</button><button class="btn" data-x="ok">تم</button></div>`, (el, close) => {
+    el.addEventListener('click', async e => {
+      const c = e.target.closest('[data-fk]');
+      if (c) { toggleIn(sel, c.dataset.fk); const on = sel.includes(c.dataset.fk); c.classList.toggle('on', on); c.querySelector('use').setAttribute('href', '#i-' + (on ? 'heartf' : 'heart')); return; }
+      const x = e.target.closest('[data-x]'); if (!x) return;
+      r.favs = x.dataset.x === 'none' ? [] : FAV_KEYS.filter(k => sel.includes(k));
+      r.fav = r.favs.length > 0;
+      close(); await saveRecipe(r); rerender();
+      toast(r.fav ? 'المفضلة: ' + r.favs.join('، ') : 'انشالت من المفضلة');
+    });
+  });
+}
 function qtyWarnHtml(r, act){ if (!r.qtyWarn) return ''; return `<div class="review warn">${icon('info',16)}<span style="flex:1">${r.qtyWarn === 1 ? 'مكوّن واحد' : r.qtyWarn === 2 ? 'مكوّنين' : r.qtyWarn + ' مكونات'} بدون كمية. ${r.qtyNoDesc ? 'ما قدرت أقرا وصف الفيديو، والفيديو ما ذكر الكمية.' : 'الكمية ما انذكرت في الوصف ولا في الفيديو.'} راجع الأصل وكمّلها.</span>${act ? `<button class="btn sm sec" data-act="qtyok">تمام</button>` : ''}</div>`; }
 function renderRecipe(v, id){
   const r = S.all[id];
@@ -1041,7 +1164,7 @@ function renderRecipe(v, id){
   let content = '';
   if (tab === 'ing') {
     let g = '';
-    content = `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}" data-act="ingtog" data-i="${n}"><span class="bx">${done[n] ? icon('check',14) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">ما فيه مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
+    content = (needsMetric(r) ? `<button class="chip" style="margin-top:12px;height:32px;font-size:13px" data-act="metric">${icon('refresh',14)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}" data-act="ingtog" data-i="${n}"><span class="bx">${done[n] ? icon('check',14) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">ما فيه مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
   } else if (tab === 'steps') {
     content = `<ol class="steps" dir="${dir}">${vw.steps.map((t, n) => `<li><span class="num">${n+1}</span><div>${esc(t)}${r.steps[n] && r.steps[n].min ? ` <span class="tm">${icon('clock',14)}${r.steps[n].min} د</span>` : ''}</div></li>`).join('') || '<li>ما فيه خطوات.</li>'}</ol>`;
   } else {
@@ -1053,6 +1176,7 @@ function renderRecipe(v, id){
   <div class="rwrap">
     <h1 class="h1" dir="${dir}" style="text-align:start">${esc(vw.title)}</h1>
     <div class="rmeta">${r.totalTime ? `<span class="row" style="gap:4px">${icon('clock',16)}${r.totalTime} دقيقة</span>` : ''}<span>المصدر: ${esc(srcLabel(r))}</span>${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">فتح الأصل${icon('ext',14)}</a>` : ''}</div>
+    ${r.fav ? `<button class="favline" data-act="favr">${icon('heartf',15)}<span>${esc(r.favs.join('، '))}</span></button>` : ''}
     ${qtyWarnHtml(r, true)}
     ${r.needsReview ? `<div class="review"><span>راجع التصنيف وتأكد منه</span><button class="btn sm" data-act="reviewed">${icon('check',16)}تمام</button></div>` : ''}
     <div class="tags">${[r.meal, r.cuisine, r.main].filter(Boolean).concat(r.tags).filter((x, i, a) => a.indexOf(x) === i).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button class="chip" style="height:28px;font-size:12px;border-style:dashed" data-act="edit">${icon('edit',13)}تعديل التصنيف</button></div>
@@ -1099,6 +1223,20 @@ function openCook(r){
   const el = document.createElement('div'); el.className = 'cook'; document.body.appendChild(el);
   Wake.on();
   const close = () => { clearInterval(cookTick); Wake.off(); el.remove(); S.cookOpen = false; rerender(); };
+  const running = () => Object.entries(st.timers).filter(([, t]) => t.end || t.left > 0);
+  const askClose = async () => { if (running().some(([, t]) => t.end && t.end > now() || (!t.end && t.left > 0))) { if (!(await confirmBox('فيه مؤقت شغال', 'إذا طلعت من وضع الطبخ تنلغي المؤقتات اللي داخل التطبيق.', 'اطلع'))) return; } close(); };
+  const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function phoneTimer(n){
+    const min = r.steps[n].min; if (!min) return;
+    if (!st.timers[n]) st.timers[n] = {end: now() + min * 60000};
+    paint();
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('مؤقت مطبخي') + '&input=text&text=' + encodeURIComponent(String(min));
+  }
+  function barHtml(){
+    const list = running().filter(([n]) => +n !== st.i).sort((a, b) => remain(+a[0]) - remain(+b[0]));
+    if (!list.length) return '';
+    return `<div class="tbar" aria-label="المؤقتات الشغالة">${list.map(([n, t]) => { const left = remain(+n); const done = t.end && left <= 0; return `<button class="tmr ${done ? 'done' : ''} ${!t.end ? 'paused' : ''}" data-c="goto" data-n="${n}">${icon('clock',15)}<span>الخطوة ${+n + 1}</span><b data-tl="${n}">${done ? 'خلص' : fmt(left)}</b></button>`; }).join('')}</div>`;
+  }
   function remain(n){ const t = st.timers[n]; if (!t) return (r.steps[n].min || 0) * 60000; return t.end ? Math.max(0, t.end - now()) : t.left; }
   function fmt(ms){ const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0'); }
   function paint(){
@@ -1109,11 +1247,13 @@ function openCook(r){
     el.innerHTML = `<div class="in">
       <div class="row between"><button class="iconbtn" data-c="close" aria-label="إنهاء الطبخ">${icon('close',18)}</button><span style="font-size:15px;font-weight:700">الخطوة ${n+1} من ${total}</span><span class="wl" id="wl">${icon('sun',14)}الشاشة شغالة</span></div>
       <div class="bar"><i style="width:${((n+1)/total*100).toFixed(1)}%"></i></div>
+      ${barHtml()}
       <span style="font-size:14px;color:#EAD9C2;font-weight:700" dir="${dir}">${esc(vw.title)}</span>
       <p class="txt" dir="${dir}">${esc(vw.steps[n])}</p>
       ${ings.length ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;opacity:.75">مكونات هذي الخطوة</span><div class="ci" dir="${dir}">${ings.map(i => { const d = ingDisplay(i, k, vw.lang); return `<span>${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span>`; }).join('')}</div></div>` : ''}
       ${step.min ? `<div class="timer ${t && t.end && left <= 0 ? 'done' : ''}"><div style="display:flex;flex-direction:column"><span style="font-size:13px;opacity:.85">${t && t.end && left <= 0 ? 'خلص الوقت' : 'مؤقت'}</span><span class="v" id="tv">${fmt(left)}</span></div>
-        <div class="row">${t ? `<button data-c="treset" aria-label="إعادة" style="width:48px;padding:0;justify-content:center">${icon('refresh',18)}</button>` : ''}<button data-c="ttog">${icon(t && t.end ? 'pause' : 'play',16)}${t && t.end ? 'إيقاف' : (t ? 'كمّل' : 'ابدأ')}</button></div></div>` : ''}
+        <div class="row">${t ? `<button data-c="treset" aria-label="إعادة" style="width:48px;padding:0;justify-content:center">${icon('refresh',18)}</button>` : ''}<button data-c="ttog">${icon(t && t.end ? 'pause' : 'play',16)}${t && t.end ? 'إيقاف' : (t ? 'كمّل' : 'ابدأ')}</button></div></div>
+      ${isApple ? `<button class="btn sec sm" data-c="phone" style="align-self:flex-start;background:rgba(247,243,234,.1);color:#F7F3EA">${icon('clock',16)}مؤقت الآيفون (${step.min} د)</button>` : ''}` : ''}
       <button class="btn sec sm" data-c="all" style="align-self:flex-start;background:rgba(247,243,234,.1);color:#F7F3EA">${icon('list',16)}كل المكونات</button>
     </div>
     <div class="nav"><button data-c="prev" style="border:1px solid rgba(247,243,234,.3);background:transparent;color:#F7F3EA" ${n === 0 ? 'disabled' : ''}>السابق</button>
@@ -1126,11 +1266,14 @@ function openCook(r){
       if (t.end && !t.rung && t.end - now() <= 0) { t.rung = true; beep(); if (+n !== st.i) toast(`خلص مؤقت الخطوة ${+n + 1}`, 5000); paint(); }
     }
     const tv = $('#tv', el); if (tv) tv.textContent = fmt(remain(st.i));
+    $$('[data-tl]', el).forEach(b => { const n = +b.dataset.tl, t = st.timers[n]; if (!t) return; const left = remain(n); b.textContent = t.end && left <= 0 ? 'خلص' : fmt(left); });
   }, 500);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-c]'); if (!b) return;
     const c = b.dataset.c, n = st.i;
-    if (c === 'close') close();
+    if (c === 'close') askClose();
+    else if (c === 'goto') { st.i = +b.dataset.n; paint(); }
+    else if (c === 'phone') phoneTimer(n);
     else if (c === 'prev' && n > 0) { st.i--; paint(); }
     else if (c === 'next') { if (n === vw.steps.length - 1) { close(); toast('بالعافية'); } else { st.i++; paint(); } }
     else if (c === 'ttog') { const t = st.timers[n]; if (!t) st.timers[n] = {end: now() + r.steps[n].min * 60000}; else if (t.end) { t.left = Math.max(0, t.end - now()); t.end = 0; } else { t.end = now() + t.left; t.rung = false; } paint(); }
@@ -1285,7 +1428,7 @@ async function saveEdit(id){
   r.tags = $('#e_tags').value.split(/[،,]+/).map(s => s.trim()).filter(Boolean);
   r.notes = $('#e_notes').value.trim(); r.sourceUrl = $('#e_src').value.trim();
   let contentChanged = false;
-  if (ingT.trim() !== oldIng.trim()) { r.ingredients = parseIngText(ingT); contentChanged = true; r.steps.forEach(s => s.ing = []); }
+  if (ingT.trim() !== oldIng.trim()) { r.ingredients = parseIngText(ingT); contentChanged = true; r.steps.forEach(s => s.ing = []); r.metricDone = false; }
   if (stepT.trim() !== oldSteps.trim()) {
     const parts = stepT.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
     const list = parts.length > 1 ? parts : stepT.split(/\n+/).map(s => s.replace(/^\s*\d+[.)\-]\s*/, '').trim()).filter(Boolean);
@@ -1473,15 +1616,19 @@ document.addEventListener('click', async e => {
   const a = b.dataset.act, val = b.dataset.v;
   const h = location.hash; const rid = (h.match(/^#\/(?:r|edit)\/([\w-]+)/) || [])[1]; const r = rid && (S.all[rid] || S.draft);
   switch (a) {
-    case 'meal': S.filter.meal = val; S.filter.fav = false; S.filter.review = false; rerender(); break;
-    case 'fav': S.filter.fav = !S.filter.fav; S.filter.meal = 'all'; rerender(); break;
+    case 'fall': { const q = S.filter.q; S.filter = blankFilter(); S.filter.q = q; rerender(); break; }
+    case 'meal': toggleIn(S.filter.meals, val); rerender(); break;
+    case 'quick': toggleIn(S.filter.quick, val); rerender(); break;
+    case 'fav': S.filter.fav = !S.filter.fav; if (!S.filter.fav) S.filter.favs = []; rerender(); break;
+    case 'favk': if (!val) S.filter.favs = []; else toggleIn(S.filter.favs, val); rerender(); break;
     case 'review': S.filter.review = !S.filter.review; rerender(); break;
     case 'view': S.view = val; lsSet(LS.view, val); rerender(); break;
     case 'filters': openFilters(); break;
-    case 'clearf': S.filter = {meal:'all', fav:false, review:false, cuisine:'', main:'', tag:'', q:''}; rerender(); break;
+    case 'clearf': S.filter = blankFilter(); rerender(); break;
     case 'inboxfail': sheet(`<h3>روابط ما اكتملت</h3>${(S.inboxFailed||[]).map(x => `<div class="srow"><span dir="ltr" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.url)}</span><button class="btn sm" data-u="${esc(x.url)}">جرّب</button></div>`).join('')}<div class="acts"><button class="btn sec" data-x>إغلاق</button></div>`, (el, cl) => el.addEventListener('click', ev => { const u = ev.target.closest('[data-u]'); if (u) { cl(); S.pendingAdd = u.dataset.u; go('#/add'); } else if (ev.target.closest('[data-x]')) cl(); })); break;
-    case 'favr': r.fav = !r.fav; await saveRecipe(r); rerender(); break;
+    case 'favr': openFavSheet(r); break;
     case 'reviewed': r.needsReview = false; await saveRecipe(r); rerender(); break;
+    case 'metric': { if (!Gemini.key()) { toast('هذي تحتاج مفتاح Gemini من الإعدادات'); break; } toast('جاري حساب الأوزان…', 20000); try { await computeMetric(r); await saveRecipe(r); toast('انحسبت الأوزان'); rerender(); } catch (e) { toast(e.message || 'تعذر الحساب', 4000); } break; }
     case 'qtyok': r.qtyWarn = 0; await saveRecipe(r); rerender(); break;
     case 'edit': go('#/edit/' + r.id); break;
     case 'lang': setLang(r, val); break;
