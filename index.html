@@ -243,6 +243,8 @@ select.inp{appearance:none;-webkit-appearance:none}
 .shop li.cathd{min-height:0;padding:16px 0 6px;font-size:13px;font-weight:800;color:var(--paprika-text);cursor:default;border-bottom:1px solid var(--line)}
 .sndtest{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;border:1px dashed rgba(247,243,234,.3)}
 .sndtest .row{flex-wrap:wrap;gap:8px}
+.diag{font-size:12px;line-height:1.6;opacity:.8;min-height:18px;direction:rtl;text-align:start;overflow-wrap:anywhere}
+.alarm .diag{max-width:min(92vw,520px);text-align:center;margin-top:6px}
 @media (min-width:700px){.wrap{padding-inline:28px}.brand{font-size:36px}}
 </style>
 </head>
@@ -312,14 +314,14 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai'};
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai', shopName:'mk_shop_name', shopLink:'mk_shop_link', shopLang:'mk_shop_lang'};
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -653,6 +655,7 @@ const Sync = {
       this.remoteIdx = idx;
       await this.pullSecret();
       await this.pullShares();
+      try { await ShopLink.pullMeta(); } catch (e) {}
       this.ready = true; this.lastError = '';
       lsSet(LS.lastPull, now());
       await this.push(true);
@@ -1455,16 +1458,20 @@ const Chime = {
   },
   /* يُستدعى مع لمسة المستخدم: يشغّل صوت صامت قصير عشان يفتح العنصر */
   prepare(){ try { const a = this.ensure(); if (this.unlocked) return; a.src = this.silent; const p = a.play(); if (p && p.then) p.then(() => { this.unlocked = true; }).catch(() => {}); else this.unlocked = true; } catch(e){} },
-  play(level, fallback){
-    if (!this.el || !this.unlocked) return false;
+  /* يرجّع رقم الملف (0 لين 5) أو -1 إذا ما شغّل. report(true) إذا الجهاز قبل التشغيل، أو report(اسم الخطأ) إذا رفضه.
+     force: داخل لمسة المستخدم، يشغّل حتى لو العنصر ما انفتح قبل */
+  play(level, report, force){
+    if (force) this.ensure();
+    if (!this.el || (!this.unlocked && !force)) return -1;
+    const idx = Math.round(Math.max(0, Math.min(1, level)) * (this.LEVELS.length - 1));
     try {
-      const a = this.el; a.src = this.urls[Math.round(Math.max(0, Math.min(1, level)) * (this.LEVELS.length - 1))]; a.currentTime = 0;
-      const p = a.play(); if (p && p.catch) p.catch(() => { this.unlocked = false; if (fallback) fallback(); });
-      return true;
-    } catch(e){ return false; }
+      const a = this.el; a.src = this.urls[idx]; a.currentTime = 0;
+      const p = a.play();
+      if (p && p.then) p.then(() => { this.unlocked = true; report && report(true); }).catch(err => { this.unlocked = false; report && report((err && err.name) || 'خطأ'); });
+      else setTimeout(() => report && report(true), 0);
+      return idx;
+    } catch(e){ return -1; }
   },
-  /* تجربة الطريقة 2 بأعلى صوت مع لمسة الزر */
-  test(){ try { const a = this.ensure(); a.src = this.urls[this.LEVELS.length - 1]; a.currentTime = 0; const p = a.play(); if (p && p.then) p.then(() => { this.unlocked = true; }).catch(() => {}); } catch(e){} },
   stop(){ try { if (this.el) this.el.pause(); } catch(e){} }
 };
 /* آخر خطوة وصل لها المستخدم في كل وصفة، تنحفظ 12 ساعة */
@@ -1536,7 +1543,7 @@ function openCook(r, startAt=0){
         <div class="row">${t ? `<button data-c="treset" aria-label="إعادة" style="width:48px;padding:0;justify-content:center">${icon('refresh',18)}</button>` : ''}<button data-c="ttog">${icon(t && t.end ? 'pause' : 'play',16)}${t && t.end ? 'إيقاف' : (t ? 'استئناف' : 'ابدأ')}</button></div></div>
       ${isApple ? `<button class="btn sec sm" data-c="phone" style="align-self:flex-start;background:rgba(247,243,234,.1);color:#F7F3EA">${icon('clock',16)}مؤقت الآيفون (${step.min} د)</button>` : ''}` : ''}
       <button class="btn sec sm" data-c="all" style="align-self:flex-start;background:rgba(247,243,234,.1);color:#F7F3EA">${icon('list',16)}كل المكونات</button>
-      <div class="sndtest"><span style="font-size:13px;opacity:.8">تجربة مؤقتة: فعّل الوضع الصامت، ثم جرّب كل زر.</span><div class="row"><button class="btn sec sm" data-c="snd1" style="background:rgba(247,243,234,.1);color:#F7F3EA">جرّب الصوت 1</button><button class="btn sec sm" data-c="snd2" style="background:rgba(247,243,234,.1);color:#F7F3EA">جرّب الصوت 2</button></div></div>
+      <div class="sndtest"><span style="font-size:13px;opacity:.8">تجربة مؤقتة لارتفاع الصوت: كل زر يشغّل 6 رنات من الأخفض إلى الأعلى. الزر 1 بملف صوت، والزر 2 بطريقة Web Audio.</span><div class="row"><button class="btn sec sm" data-c="ramp1" style="background:rgba(247,243,234,.1);color:#F7F3EA">جرّب التدرج 1</button><button class="btn sec sm" data-c="ramp2" style="background:rgba(247,243,234,.1);color:#F7F3EA">جرّب التدرج 2</button></div><div class="diag" id="rdiag">${esc(diagLine)}</div></div>
     </div>
     <div class="nav"><button data-c="prev" style="border:1px solid rgba(247,243,234,.3);background:transparent;color:#F7F3EA" ${n === 0 ? 'disabled' : ''}>السابق</button>
       <button data-c="next" style="border:0;background:#EAD9C2;color:#2B2A24">${n === total - 1 ? 'تم' : 'التالي'}</button></div>`;
@@ -1549,24 +1556,44 @@ function openCook(r, startAt=0){
   function audioMode(t){ try { if (navigator.audioSession) navigator.audioSession.type = t; } catch(e){} }
   function ringLevel(){ return Math.min(1, Math.max(0, (now() - ringStart) / 30000)); }
   function beepWA(level){ const a = audio(); if (!a) return; try { const t0 = a.currentTime, vol = 0.03 + 0.5 * level; [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(vol, t0 + d); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .3); o.start(t0 + d); o.stop(t0 + d + .3); }); } catch(e){} }
-  function beep(){ const level = ringLevel(); if (!Chime.play(level, () => beepWA(level))) beepWA(level); try { navigator.vibrate && navigator.vibrate([300,150,300,150,300]); } catch(e){} }
-  let modeTimer = null;
-  function soundTest(m){
-    clearTimeout(modeTimer);
-    if (m === 1) { audioMode('playback'); audio(); beepWA(1); }
-    else { audioMode('auto'); Chime.test(); }
-    if (!ringLoop) modeTimer = setTimeout(() => { if (!ringLoop) audioMode('auto'); }, 2500);
+  /* تشخيص مؤقت للارتفاع التدريجي: سطر يتحدث مع كل رنة (في شاشة التنبيه ومربع التجربة) */
+  let diagLine = '';
+  function diagSet(t){ diagLine = t; const a = $('#rdiag', el); if (a) a.textContent = t; const b = alarmEl && $('.diag', alarmEl); if (b) b.textContent = t; }
+  function sessType(){ try { return navigator.audioSession ? String(navigator.audioSession.type) : 'غير مدعوم'; } catch(e){ return 'خطأ'; } }
+  function sayWA(lv, head, why){ diagSet(`${head} · Web Audio${why ? ' (' + why + ')' : ''} · القوة ${(0.03 + 0.5 * lv).toFixed(2)} · الحالة ${actx ? actx.state : 'غير متاح'} · وضع الصوت ${sessType()}`); }
+  function playFile(lv, head, force, onFail){
+    let idx = -1;
+    idx = Chime.play(lv, res => { if (res === true) diagSet(`${head} · ملف الصوت ${idx + 1} من 6 · قُبل التشغيل · وضع الصوت ${sessType()}`); else onFail('رُفض ملف الصوت: ' + res); }, force);
+    if (idx < 0) onFail('ملف الصوت غير جاهز');
+  }
+  function beep(){
+    const lv = ringLevel(), head = `الثانية ${Math.round((now() - ringStart) / 1000)} · الدرجة ${Math.round(lv * 100)}%`;
+    playFile(lv, head, false, why => { beepWA(lv); sayWA(lv, head, why); });
+    try { navigator.vibrate && navigator.vibrate([300,150,300,150,300]); } catch(e){}
+  }
+  let modeTimer = null, rampT = null;
+  function ramp(m){
+    clearInterval(rampT); clearTimeout(modeTimer);
+    audioMode('playback'); audio();
+    let i = 0;
+    const one = () => {
+      const lv = i / 5, head = `تجربة ${m}: رنة ${i + 1} من 6 · الدرجة ${Math.round(lv * 100)}%`;
+      if (m === 1) playFile(lv, head, i === 0, why => diagSet(head + ' · ' + why));
+      else { beepWA(lv); sayWA(lv, head, ''); }
+      if (++i >= 6) { clearInterval(rampT); rampT = null; if (!ringLoop) modeTimer = setTimeout(() => { if (!ringLoop) audioMode('auto'); }, 2500); }
+    };
+    one(); rampT = setInterval(one, 1100);
   }
   function ring(n){
     ringing.add(n);
-    if (!ringLoop) { clearTimeout(modeTimer); ringStart = now(); audioMode('playback'); beep(); ringLoop = setInterval(() => { if (now() - ringStart >= 120000) { stopRing(); return; } beep(); }, 2000); }
+    if (!ringLoop) { clearTimeout(modeTimer); clearInterval(rampT); rampT = null; ringStart = now(); audioMode('playback'); beep(); ringLoop = setInterval(() => { if (now() - ringStart >= 120000) { stopRing(); return; } beep(); }, 2000); }
     if (!alarmEl) { alarmEl = document.createElement('div'); alarmEl.className = 'alarm'; alarmEl.setAttribute('role', 'alertdialog'); document.body.appendChild(alarmEl); alarmEl.addEventListener('click', e => { if (e.target.closest('[data-stop]')) stopRing(); }); }
     const list = Array.from(ringing).sort((a, b) => a - b);
-    alarmEl.innerHTML = `${icon('clock',56)}<div class="big">${list.length === 1 ? `انتهى مؤقت الخطوة ${list[0] + 1}` : `انتهت مؤقتات الخطوات ${list.map(x => x + 1).join('، ')}`}</div><button data-stop>إيقاف</button>`;
+    alarmEl.innerHTML = `${icon('clock',56)}<div class="big">${list.length === 1 ? `انتهى مؤقت الخطوة ${list[0] + 1}` : `انتهت مؤقتات الخطوات ${list.map(x => x + 1).join('، ')}`}</div><button data-stop>إيقاف</button><div class="diag">${esc(diagLine)}</div>`;
   }
   /* الإيقاف (باليد أو بعد دقيقتين) يرجّع المؤقت اللي خلص لحالته الأولى: زر «ابدأ» والوقت الأصلي، وينشال من شريط المؤقتات */
   function stopRing(){
-    clearInterval(ringLoop); ringLoop = null; ringing.clear(); audioMode('auto'); Chime.stop();
+    clearInterval(ringLoop); ringLoop = null; clearInterval(rampT); rampT = null; ringing.clear(); audioMode('auto'); Chime.stop();
     if (alarmEl) { alarmEl.remove(); alarmEl = null; }
     let reset = false;
     for (const [n, t] of Object.entries(st.timers)) if (t.end && t.end <= now()) { delete st.timers[n]; reset = true; }
@@ -1584,7 +1611,7 @@ function openCook(r, startAt=0){
     const c = b.dataset.c, n = st.i;
     if (c === 'ttog' || c === 'phone') audio(); // يفتح الصوت مع لمسة المستخدم (الآيفون يحتاجها)
     if (c === 'ttog' && !(st.timers[n] && st.timers[n].end)) { audioMode('playback'); Chime.prepare(); } // الطريقتين: قبل ما يبدأ أي صوت
-    if (c === 'snd1' || c === 'snd2') { soundTest(c === 'snd1' ? 1 : 2); return; }
+    if (c === 'ramp1' || c === 'ramp2') { ramp(c === 'ramp1' ? 1 : 2); return; }
     if (c === 'close') askClose();
     else if (c === 'goto') { st.i = +b.dataset.n; paint(); }
     else if (c === 'phone') phoneTimer(n);
@@ -1609,7 +1636,7 @@ function appShareText(){
     '• تصنيف تلقائي (فطور، غداء، عشاء، لحم، دجاج، بحري...) مع بحث وفلاتر ومفضلة.',
     '• الأوزان بالغرام والحرارة بالمئوي بجانب الأصل، مع تغيير الكمية.',
     '• وضع طبخ خطوة بخطوة مع مؤقتات.',
-    '• خطة للأسبوع وقائمة مشتريات مرتبة حسب أقسام السوبرماركت.',
+    '• خطة للأسبوع وقائمة مشتريات مرتبة حسب أقسام السوبرماركت، مع رابط يفتحه من يتسوّق لك.',
     '• ترجمة إلى العربية والإنجليزية والفلبينية، ورابط للطباخة بلغتها.',
     '• مزامنة اختيارية بين أجهزتك.',
     '',
@@ -1939,7 +1966,7 @@ function servLabel(r, s){ return r.servings ? s + ' أشخاص' : (s !== 1 ? '×
 function renderWeek(v){
   const off = S.ui.weekOff || 0, ws = weekStart(off), we = addDays(ws, 6), p = planAll(), today = dkey(new Date());
   const range = ws.getMonth() === we.getMonth() ? `${ws.getDate()} – ${we.getDate()} ${MONTHS[we.getMonth()]}` : `${ws.getDate()} ${MONTHS[ws.getMonth()]} – ${we.getDate()} ${MONTHS[we.getMonth()]}`;
-  const left = shopItems().filter(x => !x.done).length;
+  const left = shopGroups(shopItems()).filter(g => !g.done).length;
   let count = 0;
   const days = Array.from({length: 7}, (_, i) => addDays(ws, i)).map(d => {
     const k = dkey(d), pd = planDay(p, k);
@@ -2009,9 +2036,11 @@ function openToWeek(r){
 }
 /* المشتريات: كل غرض فيه at، والمحذوف يبقى {d:1} شوي عشان ينحذف من الأجهزة الثانية */
 function shopAll(){ const o = lsJSON(LS.shop, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
-function shopItems(){ return Object.entries(shopAll()).filter(([, v]) => v && typeof v === 'object' && !v.d && typeof v.n === 'string').map(([id, v]) => ({id, n: v.n, u: String(v.u || ''), q: num(v.q), from: String(v.from || ''), done: !!v.done, auto: !!v.auto, o: Number(v.o) || 0, key: String(v.key || ''), cat: SHOP_CATS.includes(v.cat) ? v.cat : ''})); }
+function shopItems(){ return Object.entries(shopAll()).filter(([, v]) => v && typeof v === 'object' && !v.d && typeof v.n === 'string').map(([id, v]) => ({id, n: v.n, u: String(v.u || ''), q: num(v.q), from: String(v.from || ''), done: !!v.done, auto: !!v.auto, o: Number(v.o) || 0, key: String(v.key || ''), cat: SHOP_CATS.includes(v.cat) ? v.cat : '', at: Number(v.at) || 0})); }
 /* أقسام المشتريات بترتيب ممرات السوبرماركت. القسم ينحفظ مع كل غرض في shop بالحقل cat (اسم القسم بالعربي) عشان يقراه تطبيق ثاني */
 const SHOP_CATS = ['لحوم ودواجن','أسماك وبحريات','خضروات','فواكه','ألبان وأجبان وبيض','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','مشروبات','أخرى'];
+const SHOP_CATS_EN = ['Meat & poultry','Fish & seafood','Vegetables','Fruit','Dairy, cheese & eggs','Bakery','Rice, grains & legumes','Pasta & noodles','Sauces & canned food','Spices & seasonings','Oils & fats','Flour, sugar & baking','Drinks','Other'];
+function shopCatName(c, lang){ const i = SHOP_CATS.indexOf(c); return lang === 'en' ? SHOP_CATS_EN[i < 0 ? SHOP_CATS.length - 1 : i] : (i < 0 ? 'أخرى' : c); }
 /* كلمات التصنيف (بدون نت). أطول كلمة مطابقة تفوز، و«=» في آخر الكلمة معناها لازم تطابق الكلمة كاملة */
 const SHOP_KW = {
   'زيوت ودهون': 'زيت|زيت زيتون|olive oil|زيوت|سمن|مارجرين|زبدة نباتية|oil|ghee|shortening|margarine',
@@ -2041,52 +2070,197 @@ function shopCatMem(k){ const o = lsJSON(k, {}); return o && typeof o === 'objec
 /* اختيار المستخدم أول، بعدها الكلمات، بعدها جواب Gemini المحفوظ، وإلا «أخرى» */
 function shopCatOf(n){ const key = shopNameKey(n); if (!key) return 'أخرى'; const u = shopCatMem(LS.shopCat)[key]; if (SHOP_CATS.includes(u)) return u; const g = shopCatGuess(n); if (g) return g; const a = shopCatMem(LS.shopCatAI)[key]; return SHOP_CATS.includes(a) ? a : 'أخرى'; }
 function shopCatKnown(n){ const key = shopNameKey(n); return !key || !!(shopCatMem(LS.shopCat)[key] || shopCatGuess(n) || shopCatMem(LS.shopCatAI)[key]); }
-/* الأغراض اللي ما تعرفها الكلمات: نسأل Gemini مرة وحدة ونحفظ الجواب */
-let shopAIBusy = false, shopAIFailAt = 0;
-async function shopAskAI(){
-  if (shopAIBusy || !Gemini.key() || !navigator.onLine || now() - shopAIFailAt < 600000) return;
-  const seen = new Set(), list = [];
-  for (const x of shopItems()) { if ((x.cat || 'أخرى') !== 'أخرى' || shopCatKnown(x.n)) continue; const key = shopNameKey(x.n); if (seen.has(key)) continue; seen.add(key); list.push({key, n: x.n.replace(/\s*[(（].*$/, '')}); }
-  if (!list.length) return;
-  shopAIBusy = true;
-  try {
-    const part = list.slice(0, 60);
-    const sys = `You sort grocery items into supermarket sections. The sections, using these exact Arabic names, are: ${SHOP_CATS.join(' | ')}. Return one section for each item, in the same order. Use أخرى only if no section fits.`;
-    const j = await Gemini.call([{text: JSON.stringify(part.map(x => x.n))}], {schema: {type:'OBJECT', properties:{cats:{type:'ARRAY', items:{type:'STRING', enum: SHOP_CATS}}}, required:['cats']}, system: sys, timeout: 20000});
-    if (!j || !Array.isArray(j.cats)) throw new Error('bad');
-    const mem = shopCatMem(LS.shopCatAI);
-    part.forEach((x, i) => { const c = j.cats[i]; if (SHOP_CATS.includes(c)) mem[x.key] = c; });
-    lsSet(LS.shopCatAI, JSON.stringify(mem));
-    const all = shopAll(), t = now(); let ch = false;
-    for (const [id, v] of Object.entries(all)) { if (!v || v.d || typeof v.n !== 'string' || (v.cat && v.cat !== 'أخرى')) continue; const nc = shopCatOf(v.n); if (nc !== 'أخرى') { all[id] = Object.assign({}, v, {cat: nc, at: t}); ch = true; } }
-    if (ch) { shopSave(all); if (location.hash === '#/shop') softRerender(); }
-  } catch (e) { shopAIFailAt = now(); }
-  finally { shopAIBusy = false; }
+/* Gemini مرة وحدة لكل غرض جديد: القسم، واسم المكوّن الأساسي بالعربي والإنجليزي (ليمون / Lemons) عشان الدمج والمشاركة. الجواب ينحفظ في الجهاز */
+let shopAIBusy = null, shopAIFailAt = 0;
+function shopNames(){ return shopCatMem(LS.shopName); }
+function shopAskAI(){
+  if (shopAIBusy) return shopAIBusy;
+  if (!Gemini.key() || !navigator.onLine || now() - shopAIFailAt < 600000) return Promise.resolve();
+  const names = shopNames(), seen = new Set(), list = [];
+  for (const x of shopItems()) { const key = shopNameKey(x.n); if (!key || seen.has(key) || (names[key] && names[key].ar)) continue; seen.add(key); list.push({key, n: x.n.replace(/\s*[(（].*$/, '')}); }
+  if (!list.length) return Promise.resolve();
+  shopAIBusy = (async () => {
+    let more = false;
+    try {
+      const part = list.slice(0, 60); more = list.length > 60;
+      const sys = `You prepare a grocery shopping list from recipe ingredients. For each item return:
+- cat: its supermarket section, using one of these exact Arabic names: ${SHOP_CATS.join(' | ')}. Use أخرى only if no section fits.
+- ar: the short Arabic name of the product a shopper buys, without quantity, preparation, form or adjectives like fresh. Different forms of the same product share one name: "fresh lemon juice", "lemon zest" and "عصير ليمونة" are all "ليمون"; "1 tsp ground cumin" and "كمون مطحون" are "كمون"; "3 أعواد بصل أخضر" is "بصل أخضر"; "chicken thighs" is "دجاج". Keep different products apart: "tomato paste" is "معجون طماطم", not "طماطم"; "coconut milk" is "حليب جوز الهند".
+- en: the same product's short English shopping name, for example "Lemons", "Cumin", "Spring onions", "Chicken", "Tomato paste".
+Items that are the same product must get exactly the same ar and en. Return the items in the same order as the input.`;
+      const j = await Gemini.call([{text: JSON.stringify(part.map(x => x.n))}], {schema: {type:'OBJECT', properties:{items:{type:'ARRAY', items:{type:'OBJECT', properties:{cat:{type:'STRING', enum: SHOP_CATS}, ar:{type:'STRING'}, en:{type:'STRING'}}, required:['cat','ar','en']}}}, required:['items']}, system: sys, timeout: 20000});
+      if (!j || !Array.isArray(j.items)) throw new Error('bad');
+      const mem = shopCatMem(LS.shopCatAI), nm = shopNames();
+      const clean = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      part.forEach((x, i) => { const o = j.items[i]; if (!o || typeof o !== 'object') return; if (SHOP_CATS.includes(o.cat)) mem[x.key] = o.cat; const ar = clean(o.ar), en = clean(o.en); if (ar) nm[x.key] = {ar, en}; });
+      lsSet(LS.shopCatAI, JSON.stringify(mem)); lsSet(LS.shopName, JSON.stringify(nm));
+      const all = shopAll(), t = now(); let ch = false;
+      for (const [id, v] of Object.entries(all)) { if (!v || v.d || typeof v.n !== 'string' || (v.cat && v.cat !== 'أخرى')) continue; const nc = shopCatOf(v.n); if (nc !== 'أخرى') { all[id] = Object.assign({}, v, {cat: nc, at: t}); ch = true; } }
+      if (ch) shopSave(all); else ShopLink.schedule();
+      if (location.hash === '#/shop') softRerender();
+    } catch (e) { shopAIFailAt = now(); more = false; }
+    finally { shopAIBusy = null; }
+    if (more) await shopAskAI();
+  })();
+  return shopAIBusy;
 }
-function openShopCat(id){
-  const x = shopItems().find(i => i.id === id); if (!x) return;
-  const cur = x.cat || shopCatOf(x.n);
-  sheet(`<h3>اختيار القسم</h3><p class="hint" style="margin:2px 0 0" dir="auto">${esc(shopLine(x))}</p>
+/* دمج المكوّن الواحد: الأغراض اللي لها نفس الاسم الأساسي (من Gemini) تطلع سطر واحد بدون كميات.
+   بدون اسم أساسي، يندمج بس الاسم المتطابق. الكمية تطلع بس للأغراض اللي انضافت يدوياً */
+function shopHash(t){ let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+function shopGroups(items){
+  const names = shopNames(), map = new Map();
+  for (const x of items.slice().sort((a, b) => a.o - b.o)) {
+    const k0 = shopNameKey(x.n), nm = names[k0];
+    const key = nm && nm.ar ? 'a:' + shopNameKey(nm.ar) : 'k:' + (k0 || x.id);
+    let g = map.get(key);
+    if (!g) { g = {gid: 'g' + shopHash(key), key, items: [], ids: [], ar: nm && nm.ar || '', en: nm && nm.en || '', cat: x.cat || 'أخرى', o: x.o, at: 0, from: [], qty: []}; map.set(key, g); }
+    g.items.push(x); g.ids.push(x.id); g.at = Math.max(g.at, x.at);
+    if (!g.en && nm && nm.en) g.en = nm.en;
+    for (const f of String(x.from || '').replace(/…$/, '').split('، ')) if (f && !g.from.includes(f)) g.from.push(f);
+    if (!x.auto && (x.q != null || x.u)) g.qty.push([x.q != null ? fmtNum(x.q) : '', x.u].filter(Boolean).join(' '));
+  }
+  return Array.from(map.values()).map(g => {
+    const plain = g.items.map(x => x.n.replace(/\s*[(（].*$/, '').trim() || x.n).sort((a, b) => a.length - b.length)[0];
+    if (!g.ar) g.ar = plain;
+    if (!g.en) g.en = /[؀-ۿ]/.test(plain) ? g.ar : plain;
+    g.done = g.items.every(x => x.done);
+    g.q = g.qty.join('، ');
+    g.fromTxt = g.from.slice(0, 3).join('، ') + (g.from.length > 3 ? '…' : '');
+    return g;
+  });
+}
+function shopGroupName(g, lang){ return lang === 'en' ? (g.en || g.ar) : (g.ar || g.en); }
+function shopGroupById(gid){ return shopGroups(shopItems()).find(g => g.gid === gid) || null; }
+/* رابط صفحة المشتريات: رابط واحد ثابت في Firebase تحت l/<id>. التطبيق يكتب حالة كل مكوّن في o، والمشتري يكتب في k،
+   والأحدث (at) يفوز. التطبيق يقرا علامات المشتري ويطبقها على القائمة، وينشر أي تغيير في القائمة */
+const ShopLink = {
+  busy: false, timer: null,
+  get(){ const o = lsJSON(LS.shopLink, null); return o && typeof o === 'object' && typeof o.id === 'string' && typeof o.w === 'string' ? o : null; },
+  active(){ const l = this.get(); return l && !l.off && dbUrl() ? l : null; },
+  url(lang){ const l = this.active(); if (!l) return ''; const u = new URL(location.href); u.hash = ''; u.search = '?b=' + l.id + '&l=' + (lang === 'en' ? 'en' : 'ar'); return u.toString(); },
+  payload(){ const out = {}; shopGroups(shopItems()).forEach((g, i) => { out[g.gid] = {ar: g.ar, en: g.en, cat: g.cat, x: i, q: g.q || '', o: {d: g.done, at: g.at}}; }); return out; },
+  async create(){
+    if (!dbUrl()) throw new Error('رابط الصفحة يحتاج إعداد Firebase أولاً.');
+    const id = uid(18), w = uid(24), t = now();
+    const res = await fetch(`${dbUrl()}/l/${id}.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({w, c: {at: t, i: this.payload()}})});
+    if (!res.ok) throw new Error('تعذّر إنشاء الرابط (HTTP ' + res.status + ')');
+    lsSet(LS.shopLink, JSON.stringify({id, w, at: t})); this.pushMeta();
+  },
+  async stop(){
+    const l = this.get(); if (!l || l.off) return;
+    const res = await fetch(`${dbUrl()}/l/${l.id}.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({w: l.w, c: null, off: 1})});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    lsSet(LS.shopLink, JSON.stringify({id: l.id, w: l.w, at: now(), off: 1})); this.pushMeta();
+  },
+  /* بيانات الرابط تتزامن بين أجهزة صاحب القائمة (u/<hash>/shoplink)، والأحدث يفوز */
+  pushMeta(){ const l = this.get(); if (l && Sync.enabled()) Sync.req('PUT', 'shoplink', l).catch(() => {}); },
+  async pullMeta(){
+    const r = await Sync.req('GET', 'shoplink'), l = this.get();
+    const ok = r && typeof r === 'object' && typeof r.id === 'string' && typeof r.w === 'string';
+    if (ok && (!l || (Number(r.at) || 0) > (Number(l.at) || 0))) lsSet(LS.shopLink, JSON.stringify(Object.assign({id: r.id, w: r.w, at: Number(r.at) || 0}, r.off ? {off: 1} : {})));
+    else if (l && (!ok || (Number(l.at) || 0) > (Number(r.at) || 0))) await Sync.req('PUT', 'shoplink', l);
+  },
+  schedule(){ if (!this.active()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.sync(), 1500); },
+  async sync(){
+    const l = this.active(); if (!l || this.busy || !navigator.onLine) return;
+    this.busy = true; let changed = false;
+    try {
+      const res = await fetch(`${dbUrl()}/l/${l.id}/c.json`); if (!res.ok) throw new Error('HTTP ' + res.status);
+      const c = await res.json(); if (!c || typeof c !== 'object') return;
+      const remote = c.i && typeof c.i === 'object' ? c.i : {};
+      const byId = new Map(shopGroups(shopItems()).map(g => [g.gid, g]));
+      const all = shopAll(), t = now();
+      for (const [gid, rv] of Object.entries(remote)) {
+        const k = rv && rv.k, g = byId.get(gid);
+        if (!g || !k || typeof k.d !== 'boolean' || (Number(k.at) || 0) <= g.at || k.d === g.done) continue;
+        g.ids.forEach(id => { if (all[id] && !all[id].d) all[id] = Object.assign({}, all[id], {done: k.d, at: t}); }); changed = true;
+      }
+      if (changed) { lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); }
+      const mine = this.payload(), patch = {};
+      for (const [gid, v] of Object.entries(mine)) {
+        const rv = remote[gid] && typeof remote[gid] === 'object' ? remote[gid] : {};
+        for (const f of ['ar','en','cat','x','q']) if (rv[f] !== v[f]) patch[`c/i/${gid}/${f}`] = v[f];
+        const ro = rv.o || {}; if (ro.d !== v.o.d || (Number(ro.at) || 0) < v.o.at) patch[`c/i/${gid}/o`] = v.o;
+      }
+      for (const gid of Object.keys(remote)) if (!mine[gid]) patch['c/i/' + gid] = null;
+      if (Object.keys(patch).length) {
+        patch.w = l.w; patch['c/at'] = t;
+        const r2 = await fetch(`${dbUrl()}/l/${l.id}.json`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(patch)});
+        if (!r2.ok) throw new Error('HTTP ' + r2.status);
+      }
+    } catch (e) {}
+    finally { this.busy = false; }
+    if (changed && location.hash === '#/shop') softRerender();
+  }
+};
+/* نافذة المشاركة: اللغة، ثم رابط الصفحة أو النص */
+function openShopShare(){
+  let lang = lsGet(LS.shopLang) === 'en' ? 'en' : 'ar';
+  const has = !!ShopLink.active();
+  sheet(`<h3>مشاركة المشتريات</h3><p class="hint" style="font-size:14px;margin-top:2px">اختر اللغة، ثم طريقة الإرسال.</p>
+    <div class="langs">${['ar','en'].map(l => `<button class="${l === lang ? 'on' : ''}" data-l="${l}">${l === 'ar' ? 'العربية' : 'English'}</button>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+      <button class="btn" data-x="link">${icon('link')}${has ? 'إرسال رابط الصفحة' : 'إنشاء رابط صفحة وإرساله'}</button>
+      <p class="hint" style="margin:-4px 0 4px">صفحة تفتح في المتصفح بدون التطبيق. يضع فيها المشتري علامة على ما اشتراه فتصلك في التطبيق، وتظهر فيها أي أغراض تضيفها لاحقاً.</p>
+      <button class="btn sec" data-x="text">${icon('msg')}إرسال كنص (واتساب)</button>
+      ${has ? `<button class="btn danger sm" data-x="stop">إيقاف رابط الصفحة</button>` : ''}
+    </div>
+    <div class="hint" id="shmsg" style="margin-top:10px;min-height:18px"></div>
+    <div class="acts"><button class="btn sec" data-x="close">إغلاق</button></div>`, (el, close) => {
+    const msg = t => { $('#shmsg', el).textContent = t || ''; };
+    el.addEventListener('click', async e => {
+      const lb = e.target.closest('[data-l]');
+      if (lb) { lang = lb.dataset.l; lsSet(LS.shopLang, lang); $$('[data-l]', el).forEach(b => b.classList.toggle('on', b === lb)); return; }
+      const x = e.target.closest('[data-x]'); if (!x) return;
+      if (x.dataset.x === 'close') return close();
+      $$('[data-x]', el).forEach(b => b.disabled = true);
+      try {
+        if (x.dataset.x === 'stop') {
+          if (await confirmBox('إيقاف رابط المشتريات', 'لن يتمكن أحد من فتح قائمة المشتريات من الرابط الحالي.', 'إيقاف', true)) { await ShopLink.stop(); toast('تم إيقاف الرابط'); close(); rerender(); return; }
+        } else {
+          if (Gemini.key() && navigator.onLine) { msg('جارٍ تجهيز أسماء الأغراض…'); await shopAskAI(); }
+          if (x.dataset.x === 'text') {
+            const todo = shopGroups(shopItems()).filter(g => !g.done);
+            if (!todo.length) throw new Error('لا توجد أغراض متبقية لإرسالها.');
+            msg(''); if (await sendText(shopShareText(todo, lang))) close();
+            return;
+          }
+          if (!ShopLink.active()) { msg('جارٍ إنشاء الرابط…'); await ShopLink.create(); }
+          else { msg('جارٍ تحديث الصفحة…'); await ShopLink.sync(); }
+          const url = ShopLink.url(lang); msg('');
+          const text = (lang === 'en' ? 'Shopping list: ' : 'قائمة المشتريات: ') + url;
+          if (await sendText(text)) close();
+          return;
+        }
+      } catch (err) { msg(err.message || 'حدث خطأ'); }
+      $$('[data-x]', el).forEach(b => b.disabled = false);
+    });
+  });
+}
+function openShopCat(gid){
+  const g = shopGroupById(gid); if (!g) return;
+  const cur = g.cat;
+  sheet(`<h3>اختيار القسم</h3><p class="hint" style="margin:2px 0 0" dir="auto">${esc(shopGroupName(g, 'ar'))}</p>
     <div class="tags" style="margin-top:12px">${SHOP_CATS.map(c => `<button class="chip ${c === cur ? 'on' : ''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <p class="hint">سيتذكّر التطبيق هذا القسم لهذا الغرض في المرات القادمة.</p>
     <div class="acts"><button class="btn sec" data-x>إلغاء</button></div>`, (el, close) => el.addEventListener('click', e => {
     const b = e.target.closest('[data-sc]');
     if (b) {
-      const c = b.dataset.sc, key = shopNameKey(x.n);
-      if (key) { const mem = shopCatMem(LS.shopCat); mem[key] = c; lsSet(LS.shopCat, JSON.stringify(mem)); }
+      const c = b.dataset.sc, keys = new Set(g.items.map(x => shopNameKey(x.n)).filter(Boolean));
+      if (keys.size) { const mem = shopCatMem(LS.shopCat); keys.forEach(k => { mem[k] = c; }); lsSet(LS.shopCat, JSON.stringify(mem)); }
       const all = shopAll(), t = now();
-      for (const [k, v] of Object.entries(all)) if (v && !v.d && typeof v.n === 'string' && (k === id || (key && !v.done && shopNameKey(v.n) === key))) all[k] = Object.assign({}, v, {cat: c, at: t});
+      for (const [k, v] of Object.entries(all)) if (v && !v.d && typeof v.n === 'string' && (g.ids.includes(k) || (!v.done && keys.has(shopNameKey(v.n))))) all[k] = Object.assign({}, v, {cat: c, at: t});
       shopSave(all); close(); rerender(); return;
     }
     if (e.target.closest('[data-x]')) close();
   }));
 }
-function shopShareText(todo){
-  const out = ['قائمة المشتريات:'];
-  for (const c of SHOP_CATS) { const l = todo.filter(x => (x.cat || 'أخرى') === c); if (!l.length) continue; out.push('', '*' + c + '*'); l.forEach(x => out.push('- ' + shopLine(x))); }
+function shopShareText(groups, lang){
+  const out = [lang === 'en' ? 'Shopping list:' : 'قائمة المشتريات:'];
+  for (const c of SHOP_CATS) { const l = groups.filter(g => g.cat === c); if (!l.length) continue; out.push('', '*' + shopCatName(c, lang) + '*'); l.forEach(g => out.push('- ' + shopGroupName(g, lang) + (g.q ? ' (' + g.q + ')' : ''))); }
   return out.join('\n');
 }
-function shopSave(all){ lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); }
+function shopSave(all){ lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); ShopLink.schedule(); }
 function shopUpdate(id, fn){ const all = shopAll(); const v = all[id]; if (!v || v.d) return; all[id] = Object.assign({}, v, fn(v), {at: now()}); shopSave(all); }
 function shopRemove(ids){ if (!ids.length) return; const all = shopAll(); const t = now(); ids.forEach(id => { all[id] = {d: 1, at: t}; }); shopSave(all); }
 function shopLine(x){ return [x.q != null ? fmtNum(x.q) : '', x.u, x.n].filter(Boolean).join(' '); }
@@ -2155,12 +2329,13 @@ function renderShop(v){
     for (const [id, x] of Object.entries(all)) if (x && !x.d && typeof x.n === 'string' && !SHOP_CATS.includes(x.cat)) { all[id] = Object.assign({}, x, {cat: shopCatOf(x.n), at: t}); ch = true; }
     if (ch) shopSave(all);
   }
-  const items = shopItems().sort((a, b) => a.o - b.o), todo = items.filter(x => !x.done), done = items.filter(x => x.done);
-  const li = x => `<li class="${x.done ? 'done' : ''}" data-act="shtog" data-v="${x.id}"><span class="bx">${x.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(shopLine(x))}</span>${x.from ? `<span class="fr" dir="auto">${esc(x.from)}</span>` : ''}</span>${x.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${x.id}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${x.id}" aria-label="إزالة">${icon('close',16)}</button></li>`;
-  const todoHtml = SHOP_CATS.map(c => { const l = todo.filter(x => (x.cat || 'أخرى') === c); return l.length ? `<li class="cathd">${esc(c)}</li>` + l.map(li).join('') : ''; }).join('');
+  const items = shopItems(), groups = shopGroups(items), todo = groups.filter(g => !g.done), done = groups.filter(g => g.done);
+  const li = g => `<li class="${g.done ? 'done' : ''}" data-act="shtog" data-v="${g.gid}"><span class="bx">${g.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:14px">(${esc(g.q)})</span>` : ''}</span>${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="إزالة">${icon('close',16)}</button></li>`;
+  const todoHtml = SHOP_CATS.map(c => { const l = todo.filter(g => g.cat === c); return l.length ? `<li class="cathd">${esc(c)}</li>` + l.map(li).join('') : ''; }).join('');
   setTimeout(shopAskAI, 0);
+  setTimeout(() => ShopLink.sync(), 0);
   v.innerHTML = `<div class="wrap" style="max-width:760px">
-    <div class="topbar"><div class="row" style="gap:8px;min-width:0"><a class="iconbtn" href="#/week" aria-label="العودة إلى الأسبوع">${icon('back')}</a><h1 class="brand" style="font-size:28px">المشتريات</h1></div>${todo.length ? `<button class="btn sec sm" data-act="shshare">${icon('share',16)}مشاركة</button>` : ''}</div>
+    <div class="topbar"><div class="row" style="gap:8px;min-width:0"><a class="iconbtn" href="#/week" aria-label="العودة إلى الأسبوع">${icon('back')}</a><h1 class="brand" style="font-size:28px">المشتريات</h1></div>${todo.length || ShopLink.active() ? `<button class="btn sec sm" data-act="shshare">${icon('share',16)}مشاركة</button>` : ''}</div>
     <div class="row" style="gap:8px;margin-top:12px"><input class="inp" id="shnew" placeholder="أضف غرضاً، مثل: 2 كيلو طماطم" aria-label="غرض جديد" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="shadd">${icon('plus',16)}أضف</button></div>
     ${items.length ? `<ul class="shop">${todoHtml ||'<li style="cursor:default;color:var(--muted)">تم شراء كل الأغراض.</li>'}</ul>
     ${done.length ? `<div class="row between" style="margin-top:18px"><h2 class="sec-title" style="margin:0">تم شراؤها (${done.length})</h2><button class="btn sec sm" data-act="shcleardone">مسحها</button></div><ul class="shop">${done.map(li).join('')}</ul>` : ''}
@@ -2205,7 +2380,8 @@ function renderSettings(v){
     </div>
 
     <div class="panel"><div class="row" style="gap:8px">${icon('link')}<b style="font-size:16px">روابط المشاركة</b></div>
-      ${shares.length ? shares.map(([id, s]) => `<div class="srow"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.t || id)}</span><span class="row" style="gap:6px"><button class="btn sec sm" data-act="sharecopy" data-v="${id}">${icon('copy',16)}</button><button class="btn danger sm" data-act="sharestop" data-v="${id}">إيقاف</button></span></div>`).join('') : '<p class="hint">لا توجد روابط مشاركة فعّالة.</p>'}
+      ${ShopLink.active() ? `<div class="srow"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">قائمة المشتريات</span><span class="row" style="gap:6px"><button class="btn sec sm" data-act="shlinkcopy" aria-label="نسخ رابط المشتريات">${icon('copy',16)}</button><button class="btn danger sm" data-act="shlinkstop">إيقاف</button></span></div>` : ''}
+      ${shares.length || ShopLink.active() ? shares.map(([id, s]) => `<div class="srow"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.t || id)}</span><span class="row" style="gap:6px"><button class="btn sec sm" data-act="sharecopy" data-v="${id}">${icon('copy',16)}</button><button class="btn danger sm" data-act="sharestop" data-v="${id}">إيقاف</button></span></div>`).join('') : '<p class="hint">لا توجد روابط مشاركة فعّالة.</p>'}
     </div>
 
     <div class="panel"><div class="row" style="gap:8px">${icon('download')}<b style="font-size:16px">نسخة احتياطية</b></div>
@@ -2323,9 +2499,10 @@ function renderGuide(v){
       'تبويب «الأسبوع» في الأسفل: سبعة أيام تبدأ من الأحد، وفي كل يوم فطور وغداء وعشاء. الأسهم تنقلك بين الأسابيع.',
       'اضغط + بجانب الوجبة واختر الوصفة، أو اضغط زر التقويم في صفحة الوصفة.',
       'اضغط على الوصفة في الخطة لتغيير عدد الأشخاص أو إزالتها أو فتحها.',
-      '«أضف مكونات الأسبوع إلى المشتريات» يجمع المكونات ويحسب الكميات على عدد الأشخاص، ويجمع المكوّن المكرر.',
+      '«أضف مكونات الأسبوع إلى المشتريات» يجمع مكونات وصفات الأسبوع، ويدمج المكوّن الواحد في سطر واحد باسمه فقط، فمثلاً عصير الليمون وبرشه يظهران «ليمون». الدمج يحتاج مفتاح Gemini.',
       'تظهر الأغراض مرتبة حسب أقسام السوبرماركت (لحوم، خضروات، ألبان...). زر القسم بجانب الغرض يغيّر قسمه، ويتذكّر التطبيق اختيارك.',
-      'في المشتريات: اضغط على الغرض عند شرائه، ويمكنك إضافة الأغراض يدوياً ومشاركة القائمة في واتساب.'])}
+      'في المشتريات: اضغط على الغرض عند شرائه، ويمكنك إضافة الأغراض يدوياً.',
+      'زر «مشاركة» في المشتريات: اختر العربية أو الإنجليزية، ثم أرسل القائمة كنص، أو أرسل رابط صفحة يفتحها المشتري في المتصفح ويضع فيها علامة على ما اشتراه فتصلك في التطبيق. الرابط واحد ثابت ويعرض قائمتك الحالية دائماً، ويمكنك إيقافه من الإعدادات.'])}
     ${sec('المشاركة', [
       'زر المشاركة في الوصفة: «أرسل لمستخدم مطبخي» تُضاف عنده كاملة. يضغط مطولاً على الرابط في واتساب، ثم مشاركة، ثم «احفظ في مطبخي»، أو ينسخه ويلصقه.',
       'مع الطباخة: رابط بلغتها (الفلبينية أو الإنجليزية أو العربية) أو نص في واتساب. ويمكنك إيقاف الرابط في أي وقت.',
@@ -2432,10 +2609,12 @@ document.addEventListener('click', async e => {
     case 'wkshop': weekToShop(); break;
     case 'wkclear': if (await confirmBox('مسح الأسبوع', 'ستُزال كل الوصفات من خطة هذا الأسبوع، دون حذف الوصفات نفسها.', 'مسح', true)) { const ws = weekStart(S.ui.weekOff || 0), p = planAll(); for (let i = 0; i < 7; i++) { const k = dkey(addDays(ws, i)); if (p[k]) p[k] = {at: now(), m: {}}; } lsSet(LS.plan, JSON.stringify(p)); Sync.schedule(); toast('تم مسح الأسبوع'); rerender(); } break;
     case 'toweek': openToWeek(r); break;
-    case 'shtog': shopUpdate(val, x => ({done: !x.done})); rerender(); break;
-    case 'shdel': shopRemove([val]); rerender(); break;
+    case 'shtog': { const g = shopGroupById(val); if (g) { const all = shopAll(), t = now(); g.ids.forEach(id => { if (all[id] && !all[id].d) all[id] = Object.assign({}, all[id], {done: !g.done, at: t}); }); shopSave(all); } rerender(); break; }
+    case 'shdel': { const g = shopGroupById(val); if (g) shopRemove(g.ids); rerender(); break; }
     case 'shadd': shopAddManual(); break;
-    case 'shshare': { const todo = shopItems().filter(x => !x.done).sort((a, c) => a.o - c.o); if (todo.length) sendText(shopShareText(todo)); break; }
+    case 'shshare': openShopShare(); break;
+    case 'shlinkcopy': { const u = ShopLink.url(lsGet(LS.shopLang) === 'en' ? 'en' : 'ar'); if (u) copyOrShow(u); break; }
+    case 'shlinkstop': if (await confirmBox('إيقاف رابط المشتريات', 'لن يتمكن أحد من فتح قائمة المشتريات من الرابط الحالي.', 'إيقاف', true)) { try { await ShopLink.stop(); toast('تم الإيقاف'); } catch(err) { toast('تعذّر الإيقاف: ' + err.message); } rerender(); } break;
     case 'shcat': openShopCat(val); break;
     case 'shcleardone': shopRemove(shopItems().filter(x => x.done).map(x => x.id)); toast('تم مسح الأغراض المشتراة'); rerender(); break;
     case 'shclear': if (await confirmBox('مسح القائمة', 'ستُحذف كل أغراض قائمة المشتريات.', 'مسح', true)) { shopRemove(shopItems().map(x => x.id)); rerender(); } break;
@@ -2510,10 +2689,61 @@ async function renderShareView(id, lang, userMode){
   paint();
 }
 
+/* ===== صفحة رابط المشتريات (تنفتح بدون التطبيق) ===== */
+async function renderShopView(id, lang){
+  const v = $('#view');
+  const T = {
+    ar:{title:'قائمة المشتريات', load:'جارٍ فتح القائمة…', off:'تم إيقاف رابط هذه القائمة.', err:'تعذّر فتح القائمة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.', retry:'إعادة المحاولة', done:'تم شراؤها', empty:'القائمة فارغة.', all:'تم شراء كل الأغراض.', fail:'تعذّر حفظ العلامة. تأكد من الاتصال بالإنترنت.', hint:'اضغط على الغرض عند شرائه، وستصل العلامة إلى صاحب القائمة.'},
+    en:{title:'Shopping list', load:'Opening the list…', off:'This shopping list link has been turned off.', err:"Couldn't open the list. Check your internet connection and try again.", retry:'Try again', done:'Bought', empty:'The list is empty.', all:'Everything has been bought.', fail:"Couldn't save. Check your internet connection.", hint:'Tap an item when you buy it. The list owner will see it.'}
+  };
+  lang = lang === 'en' ? 'en' : 'ar';
+  let c = null, state = 'load', note = '', busy = false;
+  const setDir = () => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = T[lang].title; };
+  const isDone = g => { const o = g.o || {}, k = g.k; return k && typeof k.d === 'boolean' && (Number(k.at) || 0) > (Number(o.at) || 0) ? k.d : !!o.d; };
+  const paint = () => {
+    setDir(); const L = T[lang];
+    const head = `<div class="row between"><span style="font-size:20px;font-weight:800;color:var(--primary)">مطبخي</span><div class="langs" style="margin:0;width:170px">${['ar','en'].map(l => `<button class="${l === lang ? 'on' : ''}" data-bl="${l}">${l === 'ar' ? 'العربية' : 'English'}</button>`).join('')}</div></div><h1 class="h1" style="margin-top:14px">${L.title}</h1>`;
+    if (state !== 'ok') { v.innerHTML = `<div class="sv">${head}<div class="empty">${state === 'load' ? `<span class="spin"></span>${L.load}` : state === 'off' ? L.off : `${L.err}<button class="btn sec sm" data-br>${L.retry}</button>`}</div></div>`; return; }
+    const gs = Object.entries(c.i && typeof c.i === 'object' ? c.i : {}).filter(([, g]) => g && typeof g === 'object').map(([gid, g]) => Object.assign({gid}, g, {done: isDone(g)})).sort((a, b) => (Number(a.x) || 0) - (Number(b.x) || 0));
+    const nm = g => esc(String((lang === 'en' ? g.en || g.ar : g.ar || g.en) || ''));
+    const li = g => `<li class="${g.done ? 'done' : ''}" data-bg="${esc(g.gid)}"><span class="bx">${g.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${nm(g)}${g.q ? ` <span class="hint" style="font-size:14px" dir="auto">(${esc(String(g.q))})</span>` : ''}</span></span></li>`;
+    const todo = gs.filter(g => !g.done), done = gs.filter(g => g.done);
+    const todoHtml = SHOP_CATS.map(cat => { const l = todo.filter(g => (SHOP_CATS.includes(g.cat) ? g.cat : 'أخرى') === cat); return l.length ? `<li class="cathd">${esc(shopCatName(cat, lang))}</li>` + l.map(li).join('') : ''; }).join('');
+    v.innerHTML = `<div class="sv">${head}<p class="hint" style="font-size:14px">${L.hint}</p>
+      ${note ? `<div class="review" style="margin-top:10px">${esc(note)}</div>` : ''}
+      ${gs.length ? `<ul class="shop">${todoHtml || `<li style="cursor:default;color:var(--muted)">${L.all}</li>`}</ul>
+      ${done.length ? `<h2 class="sec-title" style="margin-top:18px">${L.done} (${done.length})</h2><ul class="shop">${done.map(li).join('')}</ul>` : ''}` : `<div class="empty">${L.empty}</div>`}
+    </div>`;
+  };
+  const load = async () => {
+    if (busy) return;
+    try { const res = await fetch(`${dbUrl()}/l/${encodeURIComponent(id)}/c.json`, {cache: 'no-store'}); if (!res.ok) throw new Error(); const d = await res.json(); if (busy) return; c = d; state = d ? 'ok' : 'off'; }
+    catch (e) { if (!c) state = 'err'; }
+    paint();
+  };
+  v.addEventListener('click', async e => {
+    const l = e.target.closest('[data-bl]'); if (l) { lang = l.dataset.bl; try { history.replaceState(null, '', location.pathname + '?b=' + encodeURIComponent(id) + '&l=' + lang); } catch(err){} paint(); return; }
+    if (e.target.closest('[data-br]')) { state = 'load'; paint(); load(); return; }
+    const it = e.target.closest('[data-bg]'); if (!it || !c || !c.i) return;
+    const gid = it.dataset.bg, g = c.i[gid]; if (!g) return;
+    const d = !isDone(g);
+    g.k = {d, at: 9e15}; note = ''; busy = true; paint();
+    try {
+      const res = await fetch(`${dbUrl()}/l/${encodeURIComponent(id)}/c/i/${encodeURIComponent(gid)}/k.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({d, at: {'.sv': 'timestamp'}})});
+      if (!res.ok) throw new Error();
+    } catch (err) { note = T[lang].fail; }
+    busy = false; load();
+  });
+  paint(); load();
+  setInterval(() => { if (document.visibilityState === 'visible') load(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+}
+
 /* ===== التشغيل ===== */
 async function boot(){
   const params = new URLSearchParams(location.search);
   try { ['mk_invite','mk_owner_invite','mk_ex_at'].forEach(k => localStorage.removeItem(k)); } catch(e){}
+  if (params.get('b')) { renderShopView(params.get('b'), params.get('l')); return; }
   if (params.get('s')) { renderShareView(params.get('s'), params.get('l') || (params.get('m') ? '' : 'fil'), !!params.get('m')); return; }
   try { for (const r of await idbAll()) { const n = normalizeRecipe(r); if (n && n.id) S.all[n.id] = n; } } catch (e) { toast('تعذر فتح التخزين المحلي'); }
   const add = params.get('add') || extractUrl(params.get('addtext') || '') || extractUrl(params.get('addtitle') || '');
@@ -2526,7 +2756,9 @@ async function boot(){
   route();
   if (Sync.enabled()) Sync.pull();
   setInterval(() => { if (document.visibilityState === 'visible' && Sync.enabled() && !S.cookOpen) Sync.pull(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.enabled()) Sync.pull(); });
+  setInterval(() => { if (document.visibilityState === 'visible' && !S.cookOpen) ShopLink.sync(); }, 20000);
+  ShopLink.sync();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.enabled()) Sync.pull(); if (document.visibilityState === 'visible') ShopLink.sync(); });
   window.addEventListener('online', () => { if (Sync.enabled()) Sync.pull(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
