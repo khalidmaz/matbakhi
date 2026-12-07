@@ -104,7 +104,7 @@ a{color:var(--paprika-text)}
 .empty .big{width:64px;height:64px;border-radius:32px;background:var(--sand);color:var(--primary);display:flex;align-items:center;justify-content:center}
 .fab{text-decoration:none;position:fixed;inset-inline-end:max(18px,calc((100vw - 1100px)/2 + 18px));bottom:calc(88px + var(--safe-b));height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--paprika);color:var(--on-paprika);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;box-shadow:var(--shadow);z-index:20}
 .tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--nav);display:flex;justify-content:center;padding-bottom:var(--safe-b);z-index:19}
-.tabbar .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:520px;height:68px}
+.tabbar .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:520px;height:68px}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--on-nav);opacity:.6;text-decoration:none;font-size:12px}
 .tabbar a.on{opacity:1;font-weight:700}
 .btn{height:50px;padding:0 20px;border-radius:15px;border:0;background:var(--primary);color:var(--on-primary);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -210,6 +210,36 @@ select.inp{appearance:none;-webkit-appearance:none}
 .sv{width:100%;max-width:640px;margin:0 auto;padding:calc(18px + var(--safe-t)) 18px calc(30px + var(--safe-b))}
 .sv .img{height:200px;border-radius:16px;overflow:hidden;background:var(--ph1);margin-top:14px}
 .sv .img img{width:100%;height:100%;object-fit:cover}
+.vline{display:block;width:100%;min-height:44px;margin-top:10px;border:0;background:transparent;font-size:12px;color:var(--muted);text-align:center;-webkit-user-select:none;user-select:none}
+.alarm{position:fixed;inset:0;z-index:58;background:#A85A1C;color:#F7F3EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));text-align:center;animation:fl 1s ease-in-out infinite}
+.alarm .big{font-size:clamp(26px,7vw,40px);font-weight:800;line-height:1.4}
+.alarm button{height:64px;min-width:200px;padding:0 32px;border-radius:32px;border:0;background:#F7F3EA;color:#8A4614;font-size:22px;font-weight:800}
+/* week & shop */
+.wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.wnav .lbl{font-size:16px;font-weight:800;text-align:center;flex:1}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;margin-top:12px}
+.day{padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.day.today{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.day h3{margin:0 0 6px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.day h3 .td{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--primary);color:var(--on-primary)}
+.mrow{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-top:1px solid var(--soft)}
+.mrow .ml{width:44px;flex-shrink:0;font-size:13px;color:var(--muted);font-weight:700;padding-top:12px}
+.mrow .es{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:center}
+.pent{max-width:100%;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;border:0;background:var(--sand);color:var(--sand-text);font-size:14px;font-weight:700;text-align:start}
+.pent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pent small{font-weight:500;opacity:.75;flex-shrink:0;font-size:12px}
+.padd{width:44px;height:44px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.pick{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pick .lrow{padding:6px}
+.pick .lrow .th{width:48px;height:48px}
+.shop{list-style:none;margin:8px 0 0;padding:0}
+.shop li{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;border-bottom:1px solid var(--soft);font-size:16px;line-height:1.5;cursor:pointer}
+.shop li .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.shop li.done .bx{background:var(--primary);border-color:var(--primary)}
+.shop li .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.shop li.done .tx{text-decoration:line-through;color:var(--muted)}
+.shop li .fr{display:block;font-size:12px;color:var(--muted);text-decoration:none}
+.shop li .iconbtn{border:0;color:var(--muted)}
 @media (min-width:700px){.wrap{padding-inline:28px}.brand{font-size:36px}}
 </style>
 </head>
@@ -254,6 +284,10 @@ select.inp{appearance:none;-webkit-appearance:none}
 <symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/></g></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></g></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></g></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></g></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></g></symbol>
 </defs>
 </svg>
 
@@ -274,14 +308,14 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.0.9';
+const APP_VERSION = '1.1.0';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models'};
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop'};
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -627,6 +661,7 @@ const Sync = {
     if (!this.enabled() || !navigator.onLine || this.pushing) return;
     if (!this.ready && !fromPull) { this.pull(); return; }
     this.pushing = true;
+    let collChanged = false;
     try {
       const idx = this.remoteIdx || {};
       const patch = {};
@@ -637,9 +672,35 @@ const Sync = {
         else { const copy = Object.assign({}, r); delete copy.id; await this.req('PUT', 'r/' + r.id, copy); patch[r.id] = {u: r.updatedAt}; }
       }
       if (Object.keys(patch).length) { await this.req('PATCH', 'idx', patch); this.remoteIdx = Object.assign({}, idx, patch); }
+      const c1 = await this.syncColl('plan', LS.plan);
+      const c2 = await this.syncColl('shop', LS.shop, true);
+      if (c1 || c2) collChanged = true;
       this.lastError = '';
     } catch (e) { this.lastError = String(e.message || e); }
     finally { this.pushing = false; }
+    if (collChanged) softRerender();
+  },
+  /* خطة الأسبوع والمشتريات: كل عنصر فيه at (وقت آخر تعديل)، والأحدث يفوز */
+  async syncColl(name, key, prune){
+    const remote = await this.req('GET', name) || {};
+    const local = lsJSON(key, {});
+    const patch = {}; let changed = false;
+    for (const [k, v] of Object.entries(remote)) {
+      if (!v || typeof v !== 'object') continue;
+      const l = local[k];
+      if (!l || (Number(v.at) || 0) > (Number(l.at) || 0)) { local[k] = v; changed = true; }
+    }
+    for (const [k, v] of Object.entries(local)) {
+      const rv = remote[k];
+      if (!rv || (Number(v && v.at) || 0) > (Number(rv.at) || 0)) patch[k] = v;
+    }
+    if (prune) {
+      const old = now() - 30 * 86400000;
+      for (const [k, v] of Object.entries(local)) if (v && v.d && (Number(v.at) || 0) < old) { delete local[k]; patch[k] = null; changed = true; }
+    }
+    if (Object.keys(patch).length) await this.req('PATCH', name, patch);
+    if (changed) lsSet(key, JSON.stringify(local));
+    return changed;
   },
   async pullSecret(){
     const s = await this.req('GET', 'secret/gk');
@@ -1117,6 +1178,8 @@ function ingDisplay(i, k, lang){ const q = fmtQty(i, k); const sep = lang && !is
 /* ===== الواجهة: التوجيه ===== */
 function go(h){ if (location.hash === h) route(); else location.hash = h; }
 function rerender(){ if (!S.cookOpen) route(true); }
+/* تحديث الشاشة بعد المزامنة، إلا إذا المستخدم يكتب في خانة */
+function softRerender(){ const a = document.activeElement; if (a && a.closest && a.closest('#view') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; rerender(); }
 let lastRoute = '';
 function route(soft=false){
   const h = location.hash.replace(/^#/, '') || '/';
@@ -1132,6 +1195,8 @@ function route(soft=false){
   else if (h === '/settings') renderSettings(v);
   else if (h === '/start') renderStart(v);
   else if (h === '/guide') renderGuide(v);
+  else if (h === '/week') renderWeek(v);
+  else if (h === '/shop') renderShop(v);
   else renderLibrary(v);
   if (soft) window.scrollTo(0, keepScroll); else window.scrollTo(0, 0);
 }
@@ -1139,6 +1204,7 @@ window.addEventListener('hashchange', () => route());
 function tabbar(active){
   return `<nav class="tabbar" aria-label="التنقل"><div class="in">
     <a href="#/" class="${active==='lib'?'on':''}">${icon('book',22)}المكتبة</a>
+    <a href="#/week" class="${active==='week'?'on':''}">${icon('cal',22)}الأسبوع</a>
     <a href="#/settings" class="${active==='set'?'on':''}">${icon('gear',22)}الإعدادات</a>
   </div></nav>`;
 }
@@ -1338,6 +1404,7 @@ function renderRecipe(v, id){
   </div>
   <div class="actbar"><div class="in">
     <button class="btn grow" data-act="cook" ${r.steps.length ? '' : 'disabled'}>${icon('play',18)}ابدأ الطبخ</button>
+    <button class="sq btn sec" data-act="toweek" aria-label="أضف للأسبوع">${icon('cal')}</button>
     <button class="sq btn dark" data-act="share" aria-label="مشاركة مع الطباخة">${icon('share')}</button>
   </div></div>`;
 }
@@ -1370,7 +1437,7 @@ function openCook(r){
   const st = {i: 0, timers: {}};
   const el = document.createElement('div'); el.className = 'cook'; document.body.appendChild(el);
   Wake.on();
-  const close = () => { clearInterval(cookTick); Wake.off(); el.remove(); S.cookOpen = false; rerender(); };
+  const close = () => { clearInterval(cookTick); stopRing(); try { actx && actx.close(); } catch(e){} Wake.off(); el.remove(); S.cookOpen = false; rerender(); };
   const running = () => Object.entries(st.timers).filter(([, t]) => t.end || t.left > 0);
   const askClose = async () => { if (running().some(([, t]) => t.end && t.end > now() || (!t.end && t.left > 0))) { if (!(await confirmBox('فيه مؤقت شغال', 'إذا طلعت من وضع الطبخ تنلغي المؤقتات اللي داخل التطبيق.', 'اطلع'))) return; } close(); };
   const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1408,10 +1475,22 @@ function openCook(r){
       <button data-c="next" style="border:0;background:#EAD9C2;color:#2B2A24">${n === total - 1 ? 'تم' : 'التالي'}</button></div>`;
     Wake.paint();
   }
-  function beep(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .3); o.start(a.currentTime + d); o.stop(a.currentTime + d + .3); }); } catch(e){} try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){} }
+  /* التنبيه: يرن كل ثانيتين لين ينضغط «وقّف»، ويوقف بروحه بعد دقيقتين */
+  let actx = null, ringLoop = null, ringStart = 0, alarmEl = null; const ringing = new Set();
+  function audio(){ try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(e){ actx = null; } return actx; }
+  function audioMode(t){ try { if (navigator.audioSession) navigator.audioSession.type = t; } catch(e){} }
+  function beep(){ const a = audio(); if (a) { try { const t0 = a.currentTime; [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.3, t0 + d); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .3); o.start(t0 + d); o.stop(t0 + d + .3); }); } catch(e){} } try { navigator.vibrate && navigator.vibrate([300,150,300,150,300]); } catch(e){} }
+  function ring(n){
+    ringing.add(n);
+    if (!ringLoop) { ringStart = now(); audioMode('playback'); beep(); ringLoop = setInterval(() => { if (now() - ringStart >= 120000) { stopRing(); return; } beep(); }, 2000); }
+    if (!alarmEl) { alarmEl = document.createElement('div'); alarmEl.className = 'alarm'; alarmEl.setAttribute('role', 'alertdialog'); document.body.appendChild(alarmEl); alarmEl.addEventListener('click', e => { if (e.target.closest('[data-stop]')) stopRing(); }); }
+    const list = Array.from(ringing).sort((a, b) => a - b);
+    alarmEl.innerHTML = `${icon('clock',56)}<div class="big">${list.length === 1 ? `خلص مؤقت الخطوة ${list[0] + 1}` : `خلصت مؤقتات الخطوات ${list.map(x => x + 1).join('، ')}`}</div><button data-stop>وقّف</button>`;
+  }
+  function stopRing(){ clearInterval(ringLoop); ringLoop = null; ringing.clear(); audioMode('auto'); if (alarmEl) { alarmEl.remove(); alarmEl = null; } }
   cookTick = setInterval(() => {
     for (const [n, t] of Object.entries(st.timers)) {
-      if (t.end && !t.rung && t.end - now() <= 0) { t.rung = true; beep(); if (+n !== st.i) toast(`خلص مؤقت الخطوة ${+n + 1}`, 5000); paint(); }
+      if (t.end && !t.rung && t.end - now() <= 0) { t.rung = true; ring(+n); paint(); }
     }
     const tv = $('#tv', el); if (tv) tv.textContent = fmt(remain(st.i));
     $$('[data-tl]', el).forEach(b => { const n = +b.dataset.tl, t = st.timers[n]; if (!t) return; const left = remain(n); b.textContent = t.end && left <= 0 ? 'خلص' : fmt(left); });
@@ -1419,6 +1498,7 @@ function openCook(r){
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-c]'); if (!b) return;
     const c = b.dataset.c, n = st.i;
+    if (c === 'ttog' || c === 'phone') audio(); // يفتح الصوت مع لمسة المستخدم (الآيفون يحتاجها)
     if (c === 'close') askClose();
     else if (c === 'goto') { st.i = +b.dataset.n; paint(); }
     else if (c === 'phone') phoneTimer(n);
@@ -1749,6 +1829,175 @@ function manualFromText(t){
   S.draft = r; go('#/edit/' + r.id);
 }
 
+/* ===== خطة الأسبوع وقائمة المشتريات ===== */
+const PLAN_MEALS = ['فطور','غداء','عشاء'];
+const DAY_NAMES = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function dkey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fromKey(k){ const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function weekStart(off){ const t = new Date(); return addDays(t, -t.getDay() + (off || 0) * 7); }
+function dayLabel(d){ return DAY_NAMES[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+function planAll(){ const p = lsJSON(LS.plan, {}); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; }
+function planDay(p, k){
+  const v = p[k]; const m = v && v.m && typeof v.m === 'object' ? v.m : {}; const out = {};
+  for (const ml of PLAN_MEALS) { const raw = m[ml]; const arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []); out[ml] = arr.filter(e => e && typeof e.r === 'string').map(e => ({r: e.r, s: num(e.s)})); }
+  return out;
+}
+function planSet(k, meals){ const p = planAll(); p[k] = {at: now(), m: meals}; lsSet(LS.plan, JSON.stringify(p)); Sync.schedule(); }
+function planAdd(k, ml, r, s){ const pd = planDay(planAll(), k); pd[ml].push({r: r.id, s: s || r.servings || null}); planSet(k, pd); }
+function entryRecipe(e){ const r = S.all[e.r]; return r && !r.deleted ? r : null; }
+function entryServ(e, r){ return e.s || r.servings || 1; }
+function servLabel(r, s){ return r.servings ? s + ' أشخاص' : (s !== 1 ? '×' + fmtNum(s) : ''); }
+function renderWeek(v){
+  const off = S.ui.weekOff || 0, ws = weekStart(off), we = addDays(ws, 6), p = planAll(), today = dkey(new Date());
+  const range = ws.getMonth() === we.getMonth() ? `${ws.getDate()} – ${we.getDate()} ${MONTHS[we.getMonth()]}` : `${ws.getDate()} ${MONTHS[ws.getMonth()]} – ${we.getDate()} ${MONTHS[we.getMonth()]}`;
+  const left = shopItems().filter(x => !x.done).length;
+  let count = 0;
+  const days = Array.from({length: 7}, (_, i) => addDays(ws, i)).map(d => {
+    const k = dkey(d), pd = planDay(p, k);
+    return `<div class="day ${k === today ? 'today' : ''}"><h3>${esc(dayLabel(d))}${k === today ? '<span class="td">اليوم</span>' : ''}</h3>${PLAN_MEALS.map(ml => `<div class="mrow"><span class="ml">${ml}</span><div class="es">${pd[ml].map((e, i) => { const r = entryRecipe(e); if (!r) return ''; count++; const sl = servLabel(r, entryServ(e, r)); return `<button class="pent" data-act="pent" data-d="${k}" data-m="${ml}" data-i="${i}"><span dir="auto">${esc(r.title)}</span>${sl ? `<small>${esc(sl)}</small>` : ''}</button>`; }).join('')}<button class="padd" data-act="padd" data-d="${k}" data-m="${ml}" aria-label="أضف ${ml} ${DAY_NAMES[d.getDay()]}">${icon('plus',18)}</button></div></div>`).join('')}</div>`;
+  }).join('');
+  v.innerHTML = `<div class="wrap">
+    <div class="topbar"><h1 class="brand" style="font-size:28px">الأسبوع</h1><a class="btn sec sm" href="#/shop">${icon('cart',18)}المشتريات${left ? ` (${left})` : ''}</a></div>
+    <div class="wnav"><button class="iconbtn" data-act="wk" data-v="-1" aria-label="الأسبوع اللي قبل">${icon('back',18)}</button><div class="lbl">${esc(range)}${off ? `<div><button class="linkbtn" data-act="wkhome" style="min-height:36px;font-size:13px">رجوع لهذا الأسبوع</button></div>` : ''}</div><button class="iconbtn" data-act="wk" data-v="1" aria-label="الأسبوع اللي بعده">${icon('fwd',18)}</button></div>
+    ${recipes().length ? '' : `<p class="hint">ما عندك وصفات للحين. أضف وصفات من المكتبة، وبعدها رتّبها هني على أيام الأسبوع.</p>`}
+    <div class="days">${days}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-act="wkshop" ${count ? '' : 'disabled'}>${icon('cart',18)}أضف مكونات الأسبوع للمشتريات</button>${count ? `<button class="btn danger" data-act="wkclear">${icon('trash',16)}امسح الأسبوع</button>` : ''}</div>
+  </div>${tabbar('week')}`;
+}
+function openPicker(k, ml){
+  const all = recipes(); let q = '';
+  const list = () => { const words = normAr(q).trim().split(/\s+/).filter(Boolean); return all.filter(r => !words.length || words.every(w => normAr([r.title, r.meals.join(' '), r.cuisine, r.main, r.tags.join(' ')].concat(Object.values(r.tr).map(t => t.title || '')).join(' ')).includes(w))).sort((a, b) => (b.meals.includes(ml) - a.meals.includes(ml)) || b.createdAt - a.createdAt); };
+  const rows = () => { const l = list(); return l.length ? l.slice(0, 100).map(r => `<button class="lrow" data-pr="${r.id}"><div class="th">${thumb(r)}</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="t" dir="auto">${esc(r.title)}</span><span class="s">${esc(mealLabel(r))}</span></div></button>`).join('') : '<p class="hint">ما فيه وصفات تطابق البحث.</p>'; };
+  sheet(`<h3>${esc(ml)} · ${esc(dayLabel(fromKey(k)))}</h3>
+    ${all.length ? `<label class="search">${icon('search',18)}<input id="pq" type="search" placeholder="ابحث عن وصفة" aria-label="بحث" enterkeyhint="search" autocomplete="off"><button type="button" class="sclear hidden" id="pqc" aria-label="مسح البحث">${icon('close',16)}</button></label><div class="pick" id="pl">${rows()}</div>` : '<p class="hint">ما عندك وصفات للحين. أضف وصفات من المكتبة أول.</p>'}
+    <div class="acts"><button class="btn sec" data-x>إغلاق</button></div>`, (el, close) => {
+    const inp = $('#pq', el), qc = $('#pqc', el), pl = $('#pl', el);
+    if (inp) { const upd = () => { q = inp.value; qc.classList.toggle('hidden', !q); pl.innerHTML = rows(); }; inp.addEventListener('input', upd); qc.addEventListener('click', e => { e.preventDefault(); inp.value = ''; upd(); inp.focus(); }); }
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-x]')) { close(); return; }
+      const b = e.target.closest('[data-pr]'); if (!b) return;
+      const r = S.all[b.dataset.pr]; if (!r) return;
+      planAdd(k, ml, r); close(); rerender();
+    });
+  });
+}
+function openEntry(k, ml, i){
+  const pd = planDay(planAll(), k), e = pd[ml][i]; if (!e) return;
+  const r = entryRecipe(e); if (!r) return;
+  let s = entryServ(e, r); const step = r.servings ? 1 : 0.5;
+  const sv = () => r.servings ? String(s) : '×' + fmtNum(s);
+  sheet(`<h3 dir="auto">${esc(r.title)}</h3><p class="hint" style="margin:2px 0 0">${esc(ml)} · ${esc(dayLabel(fromKey(k)))}</p>
+    <div class="stepper"><span style="font-size:15px;font-weight:700">${r.servings ? 'عدد الأشخاص' : 'مضاعفة الكمية'}</span><div class="ctl"><button data-y="-1" aria-label="أقل">−</button><span class="n" id="esv">${sv()}</span><button class="p" data-y="1" aria-label="أكثر">+</button></div></div>
+    <div class="acts"><button class="btn danger" data-x="del">${icon('trash',16)}شيلها</button><button class="btn sec" data-x="open">افتح الوصفة</button><button class="btn" data-x="ok">تم</button></div>`, (el, close) => {
+    el.addEventListener('click', ev => {
+      const y = ev.target.closest('[data-y]'); if (y) { s = Math.max(step, Math.min(99, s + step * Number(y.dataset.y))); $('#esv', el).textContent = sv(); return; }
+      const x = ev.target.closest('[data-x]'); if (!x) return;
+      const cur = planDay(planAll(), k); const ce = cur[ml][i];
+      if (ce && ce.r === e.r) { if (x.dataset.x === 'del') cur[ml].splice(i, 1); else ce.s = s; planSet(k, cur); }
+      close();
+      if (x.dataset.x === 'open') { S.ui.serv = S.ui.serv || {}; S.ui.serv[r.id] = s; go('#/r/' + r.id); } else rerender();
+    });
+  });
+}
+function openToWeek(r){
+  const t = new Date(), days = Array.from({length: 14}, (_, i) => addDays(t, i));
+  let di = 0, ml = PLAN_MEALS.find(m => r.meals.includes(m)) || 'غداء';
+  const s = (S.ui.serv && S.ui.serv[r.id]) || r.servings || 1;
+  const dl = (d, i) => i === 0 ? 'اليوم' : i === 1 ? 'بكرة' : DAY_NAMES[d.getDay()] + ' ' + d.getDate();
+  const sl = servLabel(r, s);
+  sheet(`<h3>أضف للأسبوع</h3><p class="hint" style="margin:2px 0 0"><span dir="auto">${esc(r.title)}</span>${sl ? ' · ' + esc(sl) : ''}</p>
+    <div class="lbl" style="margin-top:14px">اليوم</div><div class="tags">${days.map((d, i) => `<button class="chip ${i === di ? 'on' : ''}" data-di="${i}">${esc(dl(d, i))}</button>`).join('')}</div>
+    <div class="lbl" style="margin-top:14px">الوجبة</div><div class="tags">${PLAN_MEALS.map(m => `<button class="chip ${m === ml ? 'on' : ''}" data-ml="${m}">${m}</button>`).join('')}</div>
+    <div class="acts"><button class="btn sec" data-x="no">إلغاء</button><button class="btn" data-x="ok">أضف</button></div>`, (el, close) => {
+    el.addEventListener('click', ev => {
+      const a = ev.target.closest('[data-di]'); if (a) { di = +a.dataset.di; $$('[data-di]', el).forEach(c => c.classList.toggle('on', +c.dataset.di === di)); return; }
+      const m = ev.target.closest('[data-ml]'); if (m) { ml = m.dataset.ml; $$('[data-ml]', el).forEach(c => c.classList.toggle('on', c.dataset.ml === ml)); return; }
+      const x = ev.target.closest('[data-x]'); if (!x) return;
+      close(); if (x.dataset.x !== 'ok') return;
+      planAdd(dkey(days[di]), ml, r, s); toast(`انضافت ل${ml} ${dl(days[di], di)}`);
+    });
+  });
+}
+/* المشتريات: كل غرض فيه at، والمحذوف يبقى {d:1} شوي عشان ينحذف من الأجهزة الثانية */
+function shopAll(){ const o = lsJSON(LS.shop, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+function shopItems(){ return Object.entries(shopAll()).filter(([, v]) => v && typeof v === 'object' && !v.d && typeof v.n === 'string').map(([id, v]) => ({id, n: v.n, u: String(v.u || ''), q: num(v.q), from: String(v.from || ''), done: !!v.done, auto: !!v.auto, o: Number(v.o) || 0, key: String(v.key || '')})); }
+function shopSave(all){ lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); }
+function shopUpdate(id, fn){ const all = shopAll(); const v = all[id]; if (!v || v.d) return; all[id] = Object.assign({}, v, fn(v), {at: now()}); shopSave(all); }
+function shopRemove(ids){ if (!ids.length) return; const all = shopAll(); const t = now(); ids.forEach(id => { all[id] = {d: 1, at: t}; }); shopSave(all); }
+function shopLine(x){ return [x.q != null ? fmtNum(x.q) : '', x.u, x.n].filter(Boolean).join(' '); }
+const SHOP_UNITS = [
+  [/^(كوب|اكواب|كاس|cups?|c)$/, 'cup', 1, 'كوب'],
+  [/^(ملعقه كبيره|ملاعق كبيره|م\.?\s?ك|tbsp|tbs|tablespoons?)$/, 'tbsp', 1, 'ملعقة كبيرة'],
+  [/^(ملعقه صغيره|ملاعق صغيره|م\.?\s?ص|tsp|teaspoons?)$/, 'tsp', 1, 'ملعقة صغيرة'],
+  [/^(غ|غم|غرام|جرام|جم|g|gr|grams?)$/, 'g', 1, 'غرام'],
+  [/^(كغ|كجم|كيلو|kg|kilos?)$/, 'g', 1000, 'غرام'],
+  [/^(مل|ملل|مليلتر|ml)$/, 'ml', 1, 'مل'],
+  [/^(لتر|l|liters?|litres?)$/, 'ml', 1000, 'مل'],
+  [/^(حبه|حبات|قطعه|قطع|pieces?|pcs?)$/, '', 1, '']
+];
+function shopUnit(u){ const raw = String(u || '').trim(); const k = normAr(raw).replace(/\.$/, '').trim(); for (const [re, key, f, lb] of SHOP_UNITS) if (re.test(k)) return {key, f, lb}; return {key: k, f: 1, lb: raw}; }
+function weekIngredients(off){
+  const ws = weekStart(off), p = planAll(), map = new Map();
+  for (let d = 0; d < 7; d++) {
+    const pd = planDay(p, dkey(addDays(ws, d)));
+    for (const ml of PLAN_MEALS) for (const e of pd[ml]) {
+      const r = entryRecipe(e); if (!r) continue;
+      const k = entryServ(e, r) / (r.servings || 1);
+      const vw = viewOf(r, r.lang !== 'ar' && r.tr.ar ? 'ar' : 'orig');
+      for (const ing of vw.ings) {
+        const n = String(ing.n || '').trim(); if (!n) continue;
+        const un = shopUnit(ing.u);
+        const key = normAr(n).replace(/^ال/, '').trim() + '|' + un.key;
+        let it = map.get(key);
+        if (!it) { const ar = /[\u0600-\u06FF]/.test(n); it = {n, key, ukey: un.key, ar, lb: ar ? un.lb : (String(ing.u || '').trim() || un.lb), q: null, from: []}; map.set(key, it); }
+        if (ing.q != null) it.q = (it.q || 0) + ing.q * k * un.f;
+        if (!it.from.includes(vw.title)) it.from.push(vw.title);
+      }
+    }
+  }
+  return Array.from(map.values()).map(it => {
+    let q = it.q, u = it.lb;
+    if (q != null && it.ukey === 'g' && q >= 1000) { q /= 1000; u = it.ar ? 'كيلو' : 'kg'; }
+    else if (q != null && it.ukey === 'ml' && q >= 1000) { q /= 1000; u = it.ar ? 'لتر' : 'l'; }
+    else if (q != null && (it.ukey === 'g' || it.ukey === 'ml') && !it.ar) u = it.ukey;
+    return {n: it.n, u, q: q != null ? Math.round(q * 100) / 100 : null, key: it.key, from: it.from.slice(0, 3).join('، ') + (it.from.length > 3 ? '…' : '')};
+  });
+}
+function weekToShop(){
+  const list = weekIngredients(S.ui.weekOff || 0);
+  if (!list.length) { toast('وصفات هذا الأسبوع ما فيها مكونات'); return; }
+  const all = shopAll(), t = now();
+  const doneKeys = new Set();
+  for (const [id, v] of Object.entries(all)) if (v && !v.d && v.auto) { if (v.done) doneKeys.add(String(v.key || '')); all[id] = {d: 1, at: t}; }
+  list.forEach((it, i) => { all[uid()] = {n: it.n, u: it.u, q: it.q, from: it.from, done: doneKeys.has(it.key), auto: true, o: t + i, key: it.key, at: t}; });
+  shopSave(all);
+  toast(`انضافت ${list.length} أغراض لقائمة المشتريات`);
+  go('#/shop');
+}
+function shopAddManual(){
+  const inp = $('#shnew'); if (!inp) return;
+  const t = inp.value.trim(); if (!t) { inp.focus(); return; }
+  const pr = parseIngLine(t);
+  const n = pr && pr.n ? pr.n + (pr.note ? ' (' + pr.note + ')' : '') : t;
+  const all = shopAll(); all[uid()] = {n, u: pr && pr.n ? pr.u : '', q: pr && pr.n && pr.q != null ? pr.q : null, from: '', done: false, auto: false, o: now(), at: now()}; shopSave(all);
+  rerender(); const ni = $('#shnew'); if (ni) ni.focus();
+}
+function renderShop(v){
+  const items = shopItems().sort((a, b) => a.o - b.o), todo = items.filter(x => !x.done), done = items.filter(x => x.done);
+  const li = x => `<li class="${x.done ? 'done' : ''}" data-act="shtog" data-v="${x.id}"><span class="bx">${x.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(shopLine(x))}</span>${x.from ? `<span class="fr" dir="auto">${esc(x.from)}</span>` : ''}</span><button class="iconbtn" data-act="shdel" data-v="${x.id}" aria-label="شيل">${icon('close',16)}</button></li>`;
+  v.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="topbar"><div class="row" style="gap:8px;min-width:0"><a class="iconbtn" href="#/week" aria-label="رجوع للأسبوع">${icon('back')}</a><h1 class="brand" style="font-size:28px">المشتريات</h1></div>${todo.length ? `<button class="btn sec sm" data-act="shshare">${icon('share',16)}شارك</button>` : ''}</div>
+    <div class="row" style="gap:8px;margin-top:12px"><input class="inp" id="shnew" placeholder="أضف غرض، مثل: 2 كيلو طماط" aria-label="غرض جديد" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="shadd">${icon('plus',16)}أضف</button></div>
+    ${items.length ? `<ul class="shop">${todo.map(li).join('') || '<li style="cursor:default;color:var(--muted)">اشتريت كل شي.</li>'}</ul>
+    ${done.length ? `<div class="row between" style="margin-top:18px"><h2 class="sec-title" style="margin:0">اشتريتها (${done.length})</h2><button class="btn sec sm" data-act="shcleardone">امسحها</button></div><ul class="shop">${done.map(li).join('')}</ul>` : ''}
+    <div style="margin-top:24px"><button class="btn danger sm" data-act="shclear">${icon('trash',16)}امسح القائمة كلها</button></div>`
+    : `<div class="empty"><div class="big">${icon('cart',30)}</div><div>القائمة فاضية.</div><div>رتّب وصفات الأسبوع واضغط «أضف مكونات الأسبوع للمشتريات»، أو أضف أغراض بيدك.</div><a class="btn sec sm" href="#/week">رجوع للأسبوع</a></div>`}
+  </div>${tabbar('week')}`;
+  const inp = $('#shnew'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); shopAddManual(); } });
+}
+
 /* ===== الإعدادات ===== */
 function renderSettings(v){
   const code = Sync.code();
@@ -1762,9 +2011,9 @@ function renderSettings(v){
 
     <div class="panel"><div class="row" style="gap:8px">${icon('cloud')}<b style="font-size:16px">المزامنة بين الأجهزة (اختياري)</b></div>
       <p class="hint">اكتب رمزاً سرياً خاصاً فيك واكتب نفسه في كل أجهزتك (6 خانات على الأقل، فيها حرف ورقم ورمز). اتركه فاضي إذا تبي الوصفات على هذا الجهاز بس.</p>
-      <div class="row" style="gap:8px"><input class="inp" id="s_code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" value="${esc(code)}" placeholder="Kh#2026@mt" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="codesave">ربط</button></div>
+      <div class="row" style="gap:8px">${codeInput(code)}<button class="btn sm" style="height:50px" data-act="codesave">ربط</button></div>
       ${code ? '' : `<button class="linkbtn" data-act="codegen" style="min-height:44px;margin-top:2px">اقترح رمز</button>`}
-      <div class="hint" style="margin-top:8px">${code ? `الحالة: ${Sync.lastError ? 'فيه مشكلة في الاتصال، بيحاول مرة ثانية' : 'متصل بالمزامنة'} (<span dir="ltr">${esc(code)}</span>)${lp && !Sync.lastError ? ' · آخر مزامنة ' + new Date(lp).toLocaleTimeString('ar-KW', {hour:'2-digit', minute:'2-digit'}) : ''}` : 'الحالة: الوصفات محفوظة على هذا الجهاز بس'}</div>
+      <div class="hint" style="margin-top:8px">${code ? `الحالة: ${Sync.lastError ? 'فيه مشكلة في الاتصال، بيحاول مرة ثانية' : 'متصل بالمزامنة'}${lp && !Sync.lastError ? ' · آخر مزامنة ' + new Date(lp).toLocaleTimeString('ar-KW', {hour:'2-digit', minute:'2-digit'}) : ''}` : 'الحالة: الوصفات محفوظة على هذا الجهاز بس'}</div>
     </div>
 
     <div class="panel"><div class="row" style="gap:8px">${icon('key')}<b style="font-size:16px">مفتاح Gemini</b></div>
@@ -1791,15 +2040,20 @@ function renderSettings(v){
       <p class="hint">ملف فيه كل الوصفات والصور، بدون مفتاح Gemini ولا الرمز السري.</p>
       <div class="row" style="gap:8px"><button class="btn sm" data-act="export">تصدير</button><button class="btn sec sm" data-act="import">استيراد</button></div>
     </div>
-    <details class="panel adv"><summary><span class="row" style="gap:8px">${icon('gear')}<b style="font-size:16px;flex:1">إعدادات متقدمة</b></span></summary>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('refresh')}<b style="font-size:16px">إصلاح التطبيق</b></div>
+      <p class="hint">إذا علق التطبيق أو طلع شكله غلط. يرجّع الإعدادات الفنية للأصل وينزّل آخر نسخة من التطبيق. وصفاتك ورمز المزامنة والمفتاح ما ينلمسون.</p>
+      <button class="btn sec sm" data-act="repair">${icon('refresh',16)}إصلاح التطبيق</button>
+    </div>
+    <details class="panel adv" id="advd" ${S.ui.advOpen ? 'open' : ''}><summary><span class="row" style="gap:8px">${icon('gear')}<b style="font-size:16px;flex:1">إعدادات متقدمة</b></span></summary>
       ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (الأسرع المتاح)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
       <button class="btn sec sm" data-act="speed" style="margin-top:10px">اختبار السرعة</button><div id="speedres" class="hint" style="margin-top:8px"></div>` : `<p class="hint">النموذج واختبار السرعة يطلعون بعد ما تضيف مفتاح Gemini.</p>`}
-      <div class="field" style="margin-top:14px"><label for="s_worker">الوسيط (Cloudflare)</label>
+      ${S.ui.dev ? `<div class="field" style="margin-top:14px"><label for="s_worker">الوسيط (Cloudflare)</label>
       <p class="hint" style="margin-top:0">يفتح روابط انستقرام وتيك توك والمواقع. مضبوط في التطبيق، لا تغيّره.</p>
       <input class="inp" id="s_worker" dir="ltr" value="${esc(lsGet(LS.worker) || CONFIG.WORKER_URL)}" placeholder="https://matbakhi.name.workers.dev">
-      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="workersave">حفظ</button><button class="btn sec sm" data-act="workertest">اختبار</button></div></div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="workersave">حفظ</button><button class="btn sec sm" data-act="workertest">اختبار</button><button class="btn sec sm" data-act="workerreset">رجّع الأصلي</button></div></div>` : ''}
     </details>
-    <p class="hint" style="text-align:center;margin-top:18px">مطبخي · الإصدار ${APP_VERSION} · ${recipes().length} وصفة</p>
+    <button class="vline" data-act="vtap">مطبخي · الإصدار ${APP_VERSION} · ${recipes().length} وصفة</button>
   </div>${tabbar('set')}`;
 }
 async function speedTest(){
@@ -1829,6 +2083,21 @@ function isStandalone(){ try { return !!(navigator.standalone || matchMedia('(di
 function isAppleDev(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function strongCode(){ const a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz', d = '23456789', sy = '#@!%*'; const pick = (set, n) => { const r = new Uint8Array(n); crypto.getRandomValues(r); return Array.from(r, x => set[x % set.length]).join(''); }; return pick(a, 4) + pick(sy, 1) + pick(d, 3) + pick(sy, 1) + pick(a, 3); }
 function openGuide(){ location.hash = '#/guide'; }
+/* خانة رمز المزامنة: مخفية بنقاط، وزر العين يظهرها */
+function codeInput(code){ return `<input class="inp" id="s_code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" value="${esc(code)}" placeholder="Kh#2026@mt" style="flex:1;min-width:0"><button class="iconbtn" type="button" data-act="codeeye" aria-label="إظهار الرمز" style="width:50px;height:50px;border-radius:14px">${icon('eye',20)}</button>`; }
+function setCodeVisible(show){ const inp = $('#s_code'), b = $('[data-act="codeeye"]'); if (!inp) return; inp.type = show ? 'text' : 'password'; if (b) { b.querySelector('use').setAttribute('href', '#i-' + (show ? 'eyeoff' : 'eye')); b.setAttribute('aria-label', show ? 'إخفاء الرمز' : 'إظهار الرمز'); } }
+async function repairApp(){
+  if (!navigator.onLine) { toast('الإصلاح يحتاج إنترنت. جرّب لما تتصل.', 4000); return; }
+  toast('جاري الإصلاح…', 20000);
+  try { const res = await fetch('sw.js?x=' + now(), {cache: 'no-store'}); if (!res.ok) throw new Error('HTTP ' + res.status); }
+  catch (e) { toast('ما قدرت أوصل للتطبيق على النت، وما تغيّر شي. جرّب بعد شوي.', 4500); return; }
+  [LS.worker, LS.model, LS.modelOk, LS.models].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  try { if (Sync.enabled() && !Sync.pushing) { clearTimeout(Sync.timer); await Sync.push(); } } catch(e){}
+  try { if (window.caches) for (const k of await caches.keys()) if (k.startsWith('matbakhi-')) await caches.delete(k); } catch(e){}
+  try { await Promise.all(['./', 'index.html', 'sw.js', 'manifest.json'].map(f => fetch(f, {cache: 'reload'}).catch(() => {}))); } catch(e){}
+  try { if (navigator.serviceWorker) for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister(); } catch(e){}
+  location.reload();
+}
 function openOnboard(){ location.hash = '#/start'; }
 function renderStart(v){
   const code = Sync.code(), own = Gemini.own(), sa = isStandalone(), apple = isAppleDev();
@@ -1842,9 +2111,9 @@ function renderStart(v){
       <p class="hint">يخلي التطبيق يقرا الوصفة من الرابط أو الصورة. <button class="linkbtn" data-act="keyhow">كيف أطلع المفتاح؟</button></p>
       <div class="row" style="gap:8px"><input class="inp" id="s_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="الصق المفتاح هني" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="keysave">حفظ</button></div>
       <p class="hint" style="margin-bottom:0">تقدر تسويه بعدين من الإعدادات.</p>`)}
-    ${st(3, !!code, 'المزامنة بين أجهزتك (اختياري)', code ? `<p class="hint">مربوط بالرمز <span dir="ltr">${esc(code)}</span>.</p>` : `
+    ${st(3, !!code, 'المزامنة بين أجهزتك (اختياري)', code ? `<p class="hint">مربوط بالمزامنة.</p>` : `
       <p class="hint">إذا تبي وصفاتك في أكثر من جهاز، اكتب رمزاً سرياً خاصاً فيك (6 خانات على الأقل، فيها حرف ورقم ورمز)، واكتب نفسه في أجهزتك الثانية. إذا عندك رمز من قبل، اكتبه هني.</p>
-      <div class="row" style="gap:8px"><input class="inp" id="s_code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="Kh#2026@mt" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="codesave">ربط</button></div>
+      <div class="row" style="gap:8px">${codeInput('')}<button class="btn sm" style="height:50px" data-act="codesave">ربط</button></div>
       <button class="linkbtn" data-act="codegen" style="min-height:44px;margin-top:2px">اقترح رمز</button>`)}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-act="obdone">ابدأ</button><button class="btn sec" data-act="guide">دليل الاستخدام</button></div>
   </div>`;
@@ -1871,7 +2140,14 @@ function renderGuide(v){
     ${sec('وضع الطبخ', [
       'خطوة خطوة بخط كبير، والشاشة تبقى شغالة.',
       'المؤقت يكمل شغال لو انتقلت لخطوة ثانية، ويطلع فوق في شريط المؤقتات.',
+      'لما يخلص المؤقت يرن كل ثانيتين لين تضغط «وقّف»، ويوقف بروحه بعد دقيقتين. يشتغل بس والتطبيق مفتوح.',
       'في الآيفون: زر «مؤقت الآيفون» يضبط مؤقت الساعة، ويرن حتى لو الجوال صامت أو مقفول.'])}
+    ${sec('الأسبوع والمشتريات', [
+      'تبويب «الأسبوع» تحت: سبعة أيام تبدأ من الأحد، وكل يوم فيه فطور وغداء وعشاء. الأسهم تنقلك بين الأسابيع.',
+      'اضغط + جنب الوجبة واختر الوصفة، أو من صفحة الوصفة اضغط زر التقويم.',
+      'اضغط على الوصفة في الخطة عشان تغيّر عدد الأشخاص أو تشيلها.',
+      '«أضف مكونات الأسبوع للمشتريات» يجمع المكونات ويحسب الكميات على عدد الأشخاص، والمكوّن المكرر ينجمع.',
+      'في المشتريات: اضغط على الغرض لما تشتريه، وتقدر تضيف أغراض بيدك وتشارك القائمة في الواتساب.'])}
     ${sec('المشاركة', [
       'زر المشاركة في الوصفة: «أرسل لمستخدم مطبخي» تنضاف عنده كاملة. يضغط مطوّل على الرابط في الواتساب، ثم مشاركة، ثم «احفظ في مطبخي»، أو ينسخه ويلصقه.',
       'مع الطباخة: رابط بلغتها (فلبيني أو إنجليزي أو عربي) أو نص واتساب. تقدر توقف الرابط وقت ما تبي.',
@@ -1882,7 +2158,9 @@ function renderGuide(v){
     ${sec('المزامنة والأمان', [
       'المزامنة اختيارية: اكتب نفس الرمز في الإعدادات في كل أجهزتك واضغط «ربط». لإيقافها امسح الرمز واضغط «ربط».',
       'لا تعطي رمزك لأحد: اللي عنده رمزك يشوف وصفاتك ويعدّلها.',
-      'النسخة الاحتياطية من الإعدادات: ملف فيه كل الوصفات والصور.'])}
+      'خطة الأسبوع وقائمة المشتريات تتزامن بعد بين أجهزتك.',
+      'النسخة الاحتياطية من الإعدادات: ملف فيه كل الوصفات والصور.',
+      'إذا علق التطبيق: «إصلاح التطبيق» في الإعدادات. ما يمسح وصفاتك.'])}
   </div>${tabbar('set')}`;
 }
 const EXAMPLE_CODE = 'Kh#2026@mt';
@@ -1965,7 +2243,24 @@ document.addEventListener('click', async e => {
       toast(Sync.lastError ? 'ما قدرت أتصل: ' + Sync.lastError : 'تم الربط والمزامنة', 3500); rerender(); break;
     }
     case 'keysave': { const k = $('#s_key').value.trim(); if (k && !/^[\w.\-]{20,}$/.test(k)) { toast('شكل المفتاح غير صحيح'); return; } lsSet(LS.key, k); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); toast(k ? 'انحفظ المفتاح' : 'انحذف المفتاح'); rerender(); if (k) Sync.processInbox(); break; }
-    case 'codegen': { const inp = $('#s_code'); if (!inp) break; inp.value = strongCode(); inp.focus(); toast('هذا رمز جديد. احفظه عندك عشان تكتبه في أجهزتك الثانية، واضغط «ربط».', 5000); break; }
+    case 'codeeye': { const inp = $('#s_code'); if (inp) setCodeVisible(inp.type === 'password'); break; }
+    case 'vtap': { const t = now(); S.ui.vt = (S.ui.vt || []).filter(x => t - x < 3000).concat(t); if (S.ui.vt.length >= 5 && !S.ui.dev) { S.ui.dev = true; S.ui.advOpen = true; S.ui.vt = []; rerender(); toast('ظهرت خانة الوسيط داخل «إعدادات متقدمة».'); } break; }
+    case 'workerreset': lsSet(LS.worker, ''); toast('رجع الوسيط للعنوان الأصلي'); rerender(); break;
+    case 'repair': if (await confirmBox('إصلاح التطبيق', 'راح يرجع الوسيط والنموذج للأصل، وتنمسح نسخة التطبيق المخزنة في الجهاز وتنزل من جديد. الوصفات ورمز المزامنة والمفتاح ما ينلمسون.', 'أصلح')) await repairApp(); break;
+    case 'wk': S.ui.weekOff = (S.ui.weekOff || 0) + Number(val); rerender(); break;
+    case 'wkhome': S.ui.weekOff = 0; rerender(); break;
+    case 'padd': openPicker(b.dataset.d, b.dataset.m); break;
+    case 'pent': openEntry(b.dataset.d, b.dataset.m, +b.dataset.i); break;
+    case 'wkshop': weekToShop(); break;
+    case 'wkclear': if (await confirmBox('امسح الأسبوع', 'راح تنشال كل الوصفات من خطة هذا الأسبوع. الوصفات نفسها ما تنحذف.', 'امسح', true)) { const ws = weekStart(S.ui.weekOff || 0), p = planAll(); for (let i = 0; i < 7; i++) { const k = dkey(addDays(ws, i)); if (p[k]) p[k] = {at: now(), m: {}}; } lsSet(LS.plan, JSON.stringify(p)); Sync.schedule(); toast('انمسح الأسبوع'); rerender(); } break;
+    case 'toweek': openToWeek(r); break;
+    case 'shtog': shopUpdate(val, x => ({done: !x.done})); rerender(); break;
+    case 'shdel': shopRemove([val]); rerender(); break;
+    case 'shadd': shopAddManual(); break;
+    case 'shshare': { const todo = shopItems().filter(x => !x.done).sort((a, c) => a.o - c.o); if (todo.length) sendText('قائمة المشتريات:\n' + todo.map(x => '- ' + shopLine(x)).join('\n')); break; }
+    case 'shcleardone': shopRemove(shopItems().filter(x => x.done).map(x => x.id)); toast('انمسحت الأغراض اللي اشتريتها'); rerender(); break;
+    case 'shclear': if (await confirmBox('امسح القائمة', 'راح تنمسح كل أغراض قائمة المشتريات.', 'امسح', true)) { shopRemove(shopItems().map(x => x.id)); rerender(); } break;
+    case 'codegen': { const inp = $('#s_code'); if (!inp) break; inp.value = strongCode(); setCodeVisible(true); inp.focus(); toast('هذا رمز جديد. احفظه عندك عشان تكتبه في أجهزتك الثانية، واضغط «ربط».', 5000); break; }
     case 'speed': speedTest(); break;
     case 'workersave': { const w = $('#s_worker').value.trim(); if (w && !/^https:\/\//.test(w)) { toast('العنوان لازم يبدأ بـ https://'); return; } lsSet(LS.worker, w === CONFIG.WORKER_URL ? '' : w); toast('انحفظ'); break; }
     case 'workertest': { const w = $('#s_worker').value.trim().replace(/\/+$/,''); if (!w) { toast('اكتب العنوان أول'); return; } try { const r2 = await fetch(w + '/ping'); const d = await r2.json(); toast(d.ok ? 'الوسيط شغال' : 'الوسيط رد بخطأ'); } catch(err) { toast('ما قدرت أوصل للوسيط'); } break; }
@@ -1975,6 +2270,7 @@ document.addEventListener('click', async e => {
     case 'import': $('#fileBackup').click(); break;
   }
 });
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'advd') S.ui.advOpen = e.target.open; }, true);
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 's_model') { lsSet(LS.model, t.value); toast('انحفظ'); }
