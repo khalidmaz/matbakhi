@@ -65,6 +65,11 @@ a{color:var(--paprika-text)}
 .ditem .l{flex:1}
 .ditem .n{font-size:13px;color:var(--muted)}
 .ditem.on{font-weight:700;background:var(--sand)}
+.obs .obn{width:28px;height:28px;border-radius:14px;background:var(--sand);color:var(--text);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.obs.ok .obn{background:var(--primary);color:var(--on-primary)}
+.obs.ok{opacity:.85}
+.linkbtn{border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;padding:0;text-decoration:underline;cursor:pointer}
+.gl{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;line-height:1.7;font-size:15px}
 .favline{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:14px;border:0;background:transparent;color:var(--paprika-text);font-size:13px;font-weight:700}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -240,6 +245,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></g></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></g></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></g></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></g></symbol>
@@ -262,16 +268,19 @@ select.inp{appearance:none;-webkit-appearance:none}
 /* ===== إعدادات التطبيق: تُعبّأ بعد إنشاء Firebase و Cloudflare ===== */
 const CONFIG = {
   DB_URL: 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app',
-  WORKER_URL: 'https://matbakhi.maz-khalid.workers.dev'
+  WORKER_URL: 'https://matbakhi.maz-khalid.workers.dev',
+  SC_SAVE: 'https://www.icloud.com/shortcuts/60194dc97a944354ae3bc3c846dbc69c',
+  SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
+  AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.7';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', lastPull:'mk_last_pull', models:'mk_models'};
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', invite:'mk_invite', ownerInvite:'mk_owner_invite', exAt:'mk_ex_at', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models'};
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -541,6 +550,42 @@ const Sync = {
       return await res.json();
     } finally { clearTimeout(t); }
   },
+  dev: Math.random().toString(36).slice(2, 12),
+  async reqRaw(method, sub, body, headers){
+    const p = await this.path();
+    const url = `${dbUrl()}/u/${p}/${sub}.json`;
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const h = Object.assign({}, headers || {}); if (body !== undefined) h['Content-Type'] = 'application/json';
+      const res = await fetch(url, {method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined, signal: ctl.signal});
+      let data = null; try { data = await res.json(); } catch(_){}
+      return {status: res.status, ok: res.ok, etag: res.headers.get('ETag') || '', data};
+    } finally { clearTimeout(t); }
+  },
+  /* حجز طلب الصندوق قبل استيراده عشان ما ينستورد مرتين من جهازين */
+  LOCK_MS: 5 * 60 * 1000,
+  lockFree(v){ const l = v && v.lock; return !l || l.d === this.dev || now() - (Number(l.at) || 0) > this.LOCK_MS; },
+  async claimInbox(k){
+    const lock = {d: this.dev, at: now()};
+    try {
+      const g = await this.reqRaw('GET', 'inbox/' + k, undefined, {'X-Firebase-ETag': 'true'});
+      if (g.ok && (!g.data || typeof g.data !== 'object' || !this.lockFree(g.data))) return null;
+      if (g.ok && g.etag) {
+        const w = await this.reqRaw('PUT', 'inbox/' + k, Object.assign({}, g.data, {lock}), {'if-match': g.etag});
+        if (w.status === 412) return null;
+        if (w.ok) return g.data;
+      }
+    } catch (e) {}
+    try {
+      // احتياط إذا ETag مو متاح: اكتب الحجز وبعدين تأكد إنه باقي حقنا
+      const cur = await this.req('GET', 'inbox/' + k);
+      if (!cur || typeof cur !== 'object' || !this.lockFree(cur)) return null;
+      await this.req('PATCH', 'inbox/' + k, {lock});
+      await new Promise(r => setTimeout(r, 1200));
+      const c = await this.req('GET', 'inbox/' + k);
+      return c && c.lock && c.lock.d === this.dev && c.lock.at === lock.at ? c : null;
+    } catch (e) { return null; }
+  },
   schedule(){ if (!this.enabled()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 1500); },
   async pull(){
     if (!this.enabled() || this.pulling || !navigator.onLine) return;
@@ -587,6 +632,7 @@ const Sync = {
     finally { this.pushing = false; }
   },
   async pullSecret(){
+    try { await this.pullEx(); } catch(e){}
     const s = await this.req('GET', 'secret/gk');
     const localAt = Number(lsGet(LS.keyAt, '0')) || 0;
     if (s && s.cleared && (Number(s.at) || 0) > localAt) { lsSet(LS.key, ''); lsSet(LS.keyAt, s.at); }
@@ -594,6 +640,22 @@ const Sync = {
       try { const k = await decryptText(this.code(), s); lsSet(LS.key, k); lsSet(LS.keyAt, s.at); } catch(e){}
     } else if (lsGet(LS.key) && (!s || (Number(s.at) || 0) < localAt)) {
       await this.pushSecret();
+    }
+  },
+  async pushEx(){
+    if (!this.enabled()) return;
+    const at = Number(lsGet(LS.exAt, '0')) || now();
+    const enc = await encryptText(this.code(), JSON.stringify({inv: lsGet(LS.ownerInvite), gi: lsGet(LS.invite)}));
+    await this.req('PUT', 'secret/ex', Object.assign(enc, {at}));
+  },
+  async pullEx(){
+    const s = await this.req('GET', 'secret/ex');
+    const localAt = Number(lsGet(LS.exAt, '0')) || 0;
+    if (s && s.ct && (Number(s.at) || 0) > localAt) {
+      try { const o = JSON.parse(await decryptText(this.code(), s)); lsSet(LS.ownerInvite, o.inv || ''); if (o.gi || !lsGet(LS.invite)) lsSet(LS.invite, o.gi || ''); lsSet(LS.exAt, s.at); } catch(e){}
+    } else if ((lsGet(LS.ownerInvite) || lsGet(LS.invite)) && (!s || (Number(s.at) || 0) < localAt || !localAt)) {
+      if (!localAt) lsSet(LS.exAt, now());
+      await this.pushEx();
     }
   },
   async pushSecret(){
@@ -626,23 +688,30 @@ const Sync = {
     }
     for (const k of empty) { try { await this.req('DELETE', 'inbox/' + k); } catch(_){} }
     if (!items.length) { S.inboxFailed = []; return; }
-    if (!lsGet(LS.key) || !workerUrl()) { S.inboxPending = items.length; rerender(); return; }
-    this.inboxBusy = true; S.inboxPending = items.length; rerender();
-    for (const [k, v] of items) {
-      if (v.fail >= 2) continue;
+    // روابط «مطبخي» تنستورد بدون Gemini وبدون الوسيط، والباقي يحتاج مفتاح (خاص أو مشترك) والوسيط
+    const canAI = !!(Gemini.key() && workerUrl());
+    const ready = items.filter(([k, v]) => v.fail < 2 || v.fail == null).filter(([k, v]) => canAI || ownShareId(v.url));
+    const waiting = items.length - items.filter(([k, v]) => v.fail >= 2).length - ready.length;
+    if (!ready.length) { S.inboxPending = waiting; rerender(); return; }
+    this.inboxBusy = true; S.inboxPending = ready.length; rerender();
+    for (const [k, v] of ready) {
+      if (!this.lockFree(v)) { S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); rerender(); continue; }
+      const got = await this.claimInbox(k);
+      if (!got) { S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); rerender(); continue; }
+      if (got.fail >= 2) { S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); continue; }
       try {
         const r = await Importer.fromUrl(String(v.url), {quiet: true});
         r.needsReview = true;
         await saveRecipe(r);
         await this.req('DELETE', 'inbox/' + k);
       } catch (e) {
-        try { await this.req('PATCH', 'inbox/' + k, {fail: (v.fail || 0) + 1, err: String(e.message || e).slice(0, 120)}); } catch(_){}
+        try { await this.req('PATCH', 'inbox/' + k, {fail: (got.fail || v.fail || 0) + 1, err: String(e.message || e).slice(0, 120), lock: null}); } catch(_){}
       }
       S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); rerender();
     }
     this.inboxBusy = false;
     try { const left = await this.req('GET', 'inbox'); S.inboxFailed = left ? Object.values(left).filter(v => v && v.fail >= 2) : []; } catch(e){}
-    S.inboxPending = 0; rerender();
+    S.inboxPending = waiting; rerender();
   }
 };
 
@@ -682,7 +751,15 @@ const TR_SCHEMA = {
 };
 class GeminiError extends Error { constructor(msg, diag){ super(msg); this.diag = diag; } }
 const Gemini = {
-  key(){ return lsGet(LS.key); },
+  own(){ return lsGet(LS.key); },
+  invite(){ return lsGet(LS.invite); },
+  isGuest(){ return !this.own() && !!this.invite() && !!workerUrl(); },
+  key(){ return this.own() || (this.isGuest() ? 'guest' : ''); },
+  endpoint(model){
+    const own = this.own();
+    if (own) return {url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, headers: {'Content-Type':'application/json','x-goog-api-key': own}};
+    return {url: `${workerUrl()}/ai/${encodeURIComponent(model)}`, headers: {'Content-Type':'application/json','X-Invite': this.invite()}};
+  },
   order(){
     const ok = lsJSON(LS.modelOk, {});
     const pref = lsGet(LS.model);
@@ -728,7 +805,8 @@ const Gemini = {
         if (onTry) onTry(model);
         let status = 0, msg = '';
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key': key}, body: JSON.stringify(body), signal: ctl.signal});
+          const ep = this.endpoint(model);
+          const res = await fetch(ep.url, {method:'POST', headers: ep.headers, body: JSON.stringify(body), signal: ctl.signal});
           status = res.status;
           const data = await res.json().catch(() => ({}));
           if (res.ok) {
@@ -740,6 +818,10 @@ const Gemini = {
             return json;
           }
           msg = (data.error && data.error.message) || '';
+          if (!this.own() && typeof data.error === 'string') {
+            if (data.error === 'invite') throw new GeminiError('رمز الدعوة ما عاد يشتغل. اطلب رمز جديد من صاحب التطبيق، أو سوّ مفتاحك الخاص من الإعدادات.', 'Worker · invite');
+            if (/not set/.test(data.error)) throw new GeminiError('المفتاح المشترك مو مضبوط في الوسيط. كلّم صاحب التطبيق، أو سوّ مفتاحك الخاص.', 'Worker · ' + data.error);
+          }
           if (status === 401 || status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) throw new GeminiError('مفتاح Gemini غير صحيح أو ما عنده صلاحية.', diag());
           if (status === 400 && /thinking/i.test(msg)) { continue; }
           if (status === 400 && useSchema && /schema|response_schema|responseSchema/i.test(msg)) { useSchema = false; ti--; continue; }
@@ -761,8 +843,10 @@ const Gemini = {
     throw err;
   },
   async listModels(){
-    const key = this.key(); if (!key) return [];
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key': key}});
+    if (!this.key()) return [];
+    const own = this.own();
+    const res = own ? await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key': own}})
+      : await fetch(workerUrl() + '/ai-models', {headers:{'X-Invite': this.invite()}});
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
     return (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && /flash/i.test(m.name) && !/image|tts|audio|live|embedding/i.test(m.name)).map(m => m.name.replace('models/',''));
@@ -815,6 +899,10 @@ function ytIdOf(url){
 }
 const TO_TASTE = /taste|optional|garnish|serving|حسب\s*(?:الرغبة|الرغبه|الذوق|الحاجة|الحاجه)|للتزيين|للتقديم|اختياري|رشة|panlasa|opsyonal/i;
 function missingQty(r){ return r.ingredients.filter(i => i.q == null && !i.u && !TO_TASTE.test(i.n + ' ' + i.note)).length; }
+function ownShareId(url){
+  try { const u = new URL(url); const id = u.searchParams.get('s') || ''; if (!/^r[a-z0-9]{18}$/.test(id)) return ''; if (u.origin === location.origin || /(^|\.)github\.io$/.test(u.hostname) && /matbakhi/.test(u.pathname)) return id; } catch (e) {}
+  return '';
+}
 function newRecipe(o){ return normalizeRecipe(Object.assign({id: uid(), createdAt: now(), updatedAt: now()}, o)); }
 function scriptLang(t){
   const s = String(t || '');
@@ -880,7 +968,23 @@ const Importer = {
       return await compressImage(await res.blob());
     } catch (e) { return ''; }
   },
+  async fromShare(id, url, step){
+    step('fetch');
+    let c;
+    try { const res = await fetch(`${dbUrl()}/s/${encodeURIComponent(id)}/c.json`); if (!res.ok) throw new Error(); c = await res.json(); }
+    catch (e) { throw new GeminiError('ما قدرت أفتح رابط الوصفة. تأكد من النت وجرّب مرة ثانية.'); }
+    if (!c) throw new GeminiError('هذا الرابط موقوف من صاحبه.');
+    const mins = c.mins || {};
+    const r = newRecipe({title: c.title, lang: c.lang, servings: c.servings, totalTime: c.totalTime, image: c.image || '',
+      ingredients: c.ingredients || [], steps: (Array.isArray(c.steps) ? c.steps : Object.values(c.steps || {})).map((t, i) => ({t, min: mins[i] || null})),
+      notes: c.notes || '', tr: c.tr || {}, meals: c.meals || [], cuisine: c.cuisine || '', main: c.main || '', tags: c.tags || [],
+      sourceUrl: c.src || url, sourcePlatform: c.plat || 'web', metricDone: !!c.metricDone, needsReview: false});
+    guessStepIngs(r);
+    return r;
+  },
   async fromUrl(url, {signal, step=()=>{}, quiet=false} = {}){
+    const sid = ownShareId(url);
+    if (sid) return await this.fromShare(sid, url, step);
     const platform = detectPlatform(url);
     if (platform === 'youtube') return await this.fromYouTube(url, {signal, step});
     const base = {sourceUrl: url, sourcePlatform: platform};
@@ -1042,6 +1146,8 @@ function route(soft=false){
   else if ((m = h.match(/^\/edit\/([\w-]+)$/))) renderEdit(v, m[1]);
   else if (h === '/add') renderAdd(v);
   else if (h === '/settings') renderSettings(v);
+  else if (h === '/start') renderStart(v);
+  else if (h === '/guide') renderGuide(v);
   else renderLibrary(v);
   if (soft) window.scrollTo(0, keepScroll); else window.scrollTo(0, 0);
 }
@@ -1342,6 +1448,55 @@ function openCook(r){
 }
 
 /* ===== المشاركة ===== */
+function appBaseUrl(){ return location.origin + location.pathname.replace(/index\.html$/, ''); }
+function appShareText(withInvite){
+  const inv = lsGet(LS.ownerInvite);
+  const url = appBaseUrl() + (withInvite && inv ? '?inv=' + encodeURIComponent(inv) : '');
+  const L = [
+    'مطبخي: تطبيق تحفظ فيه الوصفات من انستقرام ويوتيوب والمواقع، ويرتبها ويصنفها ويترجمها لك تلقائياً، وفيه وضع طبخ ومؤقتات ومشاركة الوصفات.',
+    '',
+    '1) افتح الرابط من سفاري (أو كروم في الأندرويد):',
+    url,
+    '2) ضيفه للشاشة الرئيسية: في الآيفون زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وفي الأندرويد القائمة ثم «تثبيت التطبيق».',
+    '3) افتحه من الشاشة الرئيسية وامش على «خطوات البداية».'
+  ];
+  if (withInvite && inv) L.push('', 'رمز الدعوة (إذا طلبه منك التطبيق): ' + inv, 'مع هذا الرمز تستخدم الذكاء الاصطناعي على طول بدون ما تسوي مفتاح.');
+  else L.push('', 'التطبيق يحتاج مفتاح Gemini مجاني، و«خطوات البداية» تشرح لك كيف تطلعه.');
+  L.push('', 'للآيفون، ضيف هالشورتكتين: الأول يحفظ الوصفة من زر المشاركة في انستقرام ويوتيوب، والثاني يضبط مؤقت الساعة من وضع الطبخ.', 'احفظ في مطبخي: ' + CONFIG.SC_SAVE, 'مؤقت مطبخي: ' + CONFIG.SC_TIMER, '', 'لما تضيف «احفظ في مطبخي» بيسألك عن رمز المزامنة: اكتب نفس الرمز اللي بتسويه في التطبيق.');
+  return L.join('\n');
+}
+async function sendText(text){
+  if (navigator.share) { try { await navigator.share({text}); return true; } catch(err) { if (err.name === 'AbortError') return false; } }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  return true;
+}
+function openShareApp(){
+  const inv = Gemini.own() && lsGet(LS.ownerInvite);
+  if (!inv) { sendText(appShareText(false)); return; }
+  sheet(`<h3>شارك التطبيق</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <button class="btn" data-x="with">${icon('key',18)}شارك مع مفتاحي</button>
+      <p class="hint" style="margin:-4px 0 4px">للأشخاص الثقة: يستخدمون الذكاء الاصطناعي بمفتاحك بدون ما يسوون حساب.</p>
+      <button class="btn sec" data-x="without">${icon('share',18)}شارك بدون مفتاحي</button>
+      <p class="hint" style="margin:-4px 0 0">لأي أحد: يسوي مفتاحه المجاني بنفسه.</p>
+    </div>
+    <div class="acts"><button class="btn sec" data-x="close">إغلاق</button></div>`, (el, close) => {
+    el.addEventListener('click', async e => { const x = e.target.closest('[data-x]'); if (!x) return; close(); if (x.dataset.x !== 'close') await sendText(appShareText(x.dataset.x === 'with')); });
+  });
+}
+function openKeyHow(){
+  sheet(`<h3>مفتاح Gemini المجاني</h3>
+    <ol class="steps" style="margin-top:10px">
+      <li><span class="num">1</span><div>افتح صفحة Google AI Studio وسجّل دخول بحساب Google (Gmail).</div></li>
+      <li><span class="num">2</span><div>اضغط «Create API key»، وإذا سألك عن مشروع اختر الموجود أو سوّ جديد.</div></li>
+      <li><span class="num">3</span><div>انسخ المفتاح (يبدأ بـ AQ. أو AIza).</div></li>
+      <li><span class="num">4</span><div>ارجع لمطبخي، الإعدادات، والصقه في «مفتاح Gemini» واضغط حفظ.</div></li>
+    </ol>
+    <p class="hint">المفتاح مجاني ويكفي الاستخدام العادي. لا ترسله لأحد.</p>
+    <div class="acts"><button class="btn sec" data-x="close">إغلاق</button><button class="btn" data-x="open">${icon('link',16)}افتح AI Studio</button></div>`, (el, close) => {
+    el.addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (!x) return; if (x.dataset.x === 'open') window.open(CONFIG.AISTUDIO, '_blank'); close(); });
+  });
+}
 async function copyOrShow(url){
   try { await navigator.clipboard.writeText(url); toast('نسخت الرابط'); return; } catch(e){}
   sheet(`<h3>الرابط</h3><input class="inp" dir="ltr" readonly value="${esc(url)}" onfocus="this.select()"><div class="acts"><button class="btn" data-x>تم</button></div>`, (el, cl) => el.addEventListener('click', ev => { if (ev.target.closest('[data-x]')) cl(); }));
@@ -1366,15 +1521,17 @@ async function ensureTranslations(r, langs, onMsg){
   }
   await saveRecipe(r);
 }
-async function createShareLink(r, onMsg, existingId){
+async function createShareLink(r, onMsg, existingId, noTr){
   if (!dbUrl()) throw new Error('روابط المشاركة تحتاج إعداد Firebase أولاً.');
-  if (Gemini.key()) { try { await ensureTranslations(r, ['fil','en','ar'], onMsg); } catch(e) { /* نكمل بالمتوفر */ } }
+  if (!noTr && Gemini.key()) { try { await ensureTranslations(r, ['fil','en','ar'], onMsg); } catch(e) { /* نكمل بالمتوفر */ } }
   onMsg && onMsg('جاري إنشاء الرابط…');
   const old = existingId ? lsJSON(LS.shares, {})[existingId] : null;
   const id = old ? existingId : uid(18), w = old ? old.w : uid(24);
   const small = r.image ? await compressImage(r.image, 560, 0.7) : '';
   const c = {title: r.title, lang: r.lang, servings: r.servings || null, totalTime: r.totalTime || null, image: small,
-    ingredients: r.ingredients, steps: r.steps.map(s => s.t), notes: r.notes, tr: r.tr, at: now()};
+    ingredients: r.ingredients, steps: r.steps.map(s => s.t), notes: r.notes, tr: r.tr, at: now(),
+    mins: r.steps.map(s => s.min || 0), meals: r.meals, cuisine: r.cuisine, main: r.main, tags: r.tags,
+    src: r.sourceUrl || '', plat: r.sourcePlatform || '', metricDone: !!r.metricDone};
   const res = await fetch(`${dbUrl()}/s/${id}.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({w, c})});
   if (!res.ok) throw new Error('ما قدرت أنشئ الرابط (HTTP ' + res.status + ')');
   const shares = lsJSON(LS.shares, {});
@@ -1393,7 +1550,10 @@ async function revokeShare(id){
 }
 function openShare(r){
   const existing = Object.entries(lsJSON(LS.shares, {})).find(([, s]) => s.rid === r.id);
-  sheet(`<h3>مشاركة مع الطباخة</h3><p class="hint" style="font-size:14px">اختر اللغة، بعدها طريقة الإرسال.</p>
+  sheet(`<h3>مشاركة الوصفة</h3>
+    <button class="btn" data-x="user" style="width:100%;margin-top:10px">${icon('send',18)}أرسل لمستخدم مطبخي</button>
+    <p class="hint" style="margin:6px 0 0">تنضاف عنده في التطبيق كاملة بالتصنيف والترجمات.</p>
+    <div class="lbl" style="margin-top:18px">مع الطباخة</div><p class="hint" style="font-size:14px;margin-top:2px">اختر اللغة، بعدها طريقة الإرسال.</p>
     <div class="langs" id="shl">${['fil','en','ar'].map((l, i) => `<button class="${i === 0 ? 'on' : ''}" data-l="${l}">${LANG_NAMES[l]}</button>`).join('')}</div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
       <button class="btn" data-x="link">${icon('link')}${existing ? 'إرسال الرابط' : 'إنشاء رابط وإرساله'}</button>
@@ -1411,7 +1571,14 @@ function openShare(r){
       if (x.dataset.x === 'close') return close();
       $$('[data-x]', el).forEach(b => b.disabled = true);
       try {
-        if (x.dataset.x === 'text') {
+        if (x.dataset.x === 'user') {
+          msg('جاري تجهيز الرابط…');
+          const id = await createShareLink(r, msg, existing ? existing[0] : null, true);
+          const url = shareUrl(id) + '&m=1';
+          msg('');
+          const text = `وصفة «${r.title}» من مطبخي\nتضيفها لتطبيقك: اضغط مطوّل على الرابط، ثم مشاركة، ثم «احفظ في مطبخي». أو انسخ الرابط والصقه في «إضافة وصفة».\n${url}`;
+          if (await sendText(text)) close();
+        } else if (x.dataset.x === 'text') {
           if (lang !== r.lang && !r.tr[lang]) { if (!Gemini.key()) throw new Error('الترجمة تحتاج مفتاح Gemini'); msg(`جاري الترجمة إلى ${LANG_NAMES[lang]}…`); r.tr[lang] = await translateRecipe(r, lang); await saveRecipe(r); }
           const text = shareText(r, lang);
           if (navigator.share) { try { await navigator.share({text}); close(); return; } catch(err) { if (err.name === 'AbortError') { msg(''); return; } } }
@@ -1586,7 +1753,9 @@ function manualFromText(t){
 /* ===== الإعدادات ===== */
 function renderSettings(v){
   const code = Sync.code();
-  const key = Gemini.key();
+  const key = Gemini.own();
+  const guest = Gemini.isGuest();
+  const ownerInv = lsGet(LS.ownerInvite);
   const shares = Object.entries(lsJSON(LS.shares, {})).sort((a, b) => b[1].at - a[1].at);
   const lp = Number(lsGet(LS.lastPull, '0'));
   const models = lsJSON(LS.models, []);
@@ -1603,10 +1772,27 @@ function renderSettings(v){
     </div>
 
     <div class="panel"><div class="row" style="gap:8px">${icon('key')}<b style="font-size:16px">مفتاح Gemini</b></div>
-      <p class="hint">للاستخراج التلقائي والتصنيف والترجمة. تطلعه مجاناً من Google AI Studio. ${code ? 'ينحفظ مشفّر بالرمز السري ويتزامن مع أجهزتك.' : 'ينحفظ على هذا الجهاز.'}</p>
+      ${guest ? `<div class="review" style="margin:10px 0 4px">${icon('check',16)}<span style="flex:1">تستخدم المفتاح المشترك من صاحب التطبيق. ما تحتاج تسوي شي.</span></div>
+      <p class="hint">إذا تبي تستقل بمفتاحك الخاص (مجاني)، اضغط «سوّ مفتاحك الخاص» واتبع الخطوات، وبعدها الصق المفتاح تحت.</p>
+      <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn sec sm" data-act="keyhow">${icon('key',16)}سوّ مفتاحك الخاص</button><button class="btn danger sm" data-act="invdel">إلغاء المفتاح المشترك</button></div>` : ''}
+      <p class="hint">للاستخراج التلقائي والتصنيف والترجمة. تطلعه مجاناً من Google AI Studio${guest ? '' : ` (<button class="linkbtn" data-act="keyhow">الطريقة</button>)`}. ${code ? 'ينحفظ مشفّر بالرمز السري ويتزامن مع أجهزتك.' : 'ينحفظ على هذا الجهاز.'}</p>
       <div class="row" style="gap:8px"><input class="inp" id="s_key" type="password" autocomplete="off" dir="ltr" value="${esc(key)}" placeholder="AQ.… أو AIza…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="keyshow" aria-label="إظهار">${icon('key',18)}</button></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="keysave">حفظ</button>${key ? `<button class="btn sec sm" data-act="speed">اختبار السرعة</button><button class="btn danger sm" data-act="keydel">حذف</button>` : ''}</div>
       ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (الأسرع المتاح)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div><div id="speedres" class="hint"></div>` : ''}
+    </div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('share')}<b style="font-size:16px">شارك التطبيق</b></div>
+      <p class="hint">رسالة جاهزة فيها رابط التطبيق والشورتكتين وطريقة التثبيت. كل واحد بياناته منفصلة برمزه السري.</p>
+      <button class="btn sm" data-act="shareapp">${icon('share',16)}شارك التطبيق</button>
+      ${key ? `<div class="field" style="margin-top:14px"><label for="s_inv">رمز الدعوة (لمشاركة مفتاحك)</label>
+        <p class="hint" style="margin-top:0">نفس قيمة INVITE في الوسيط على Cloudflare. إذا انضبط، يطلع لك خيار «شارك مع مفتاحي».</p>
+        <div class="row" style="gap:8px"><input class="inp" id="s_inv" type="password" autocomplete="off" dir="ltr" value="${esc(ownerInv)}" placeholder="رمز طويل" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="invshow" aria-label="إظهار">${icon('key',18)}</button></div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="invsave">حفظ</button><button class="btn sec sm" data-act="invgen">رمز جديد</button><button class="btn sec sm" data-act="invtest">اختبار</button></div>
+        <div class="hint" id="invres" style="margin-top:8px"></div></div>` : ''}
+    </div>
+
+    <div class="panel"><div class="row" style="gap:8px">${icon('book')}<b style="font-size:16px">الدليل</b></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec sm" data-act="guide">دليل الاستخدام</button><button class="btn sec sm" data-act="onboard">خطوات البداية</button></div>
     </div>
 
     <div class="panel"><div class="row" style="gap:8px">${icon('globe')}<b style="font-size:16px">الوسيط (Cloudflare)</b></div>
@@ -1639,7 +1825,7 @@ async function speedTest(){
     out.textContent = 'أجرّب ' + m + '…';
     const t0 = performance.now();
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key': Gemini.key()}, body: JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg', data: img}}, {text:'List the ingredients as JSON array of strings.'}]}], generationConfig:{responseMimeType:'application/json'}})});
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key': Gemini.own()}, body: JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg', data: img}}, {text:'List the ingredients as JSON array of strings.'}]}], generationConfig:{responseMimeType:'application/json'}})});
       res.push({m, ok: r.ok, ms: performance.now() - t0, st: r.status});
     } catch(e) { res.push({m, ok:false, ms: 0, st: 0}); }
   }
@@ -1648,6 +1834,73 @@ async function speedTest(){
   renderSettings($('#view'));
   const o2 = $('#speedres');
   if (o2) o2.innerHTML = res.map(r => `${esc(r.m)}: ${r.ok ? (r.ms/1000).toFixed(1) + ' ث' : 'ما اشتغل (' + r.st + ')'}`).join('<br>') + (okr.length ? `<br><b>اخترت الأسرع: ${esc(okr[0].m)}</b>` : '');
+}
+function isStandalone(){ try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
+function isAppleDev(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function strongCode(){ const a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz', d = '23456789', sy = '#@!%*'; const pick = (set, n) => { const r = new Uint8Array(n); crypto.getRandomValues(r); return Array.from(r, x => set[x % set.length]).join(''); }; return pick(a, 4) + pick(sy, 1) + pick(d, 3) + pick(sy, 1) + pick(a, 3); }
+function openGuide(){ location.hash = '#/guide'; }
+function openOnboard(){ location.hash = '#/start'; }
+function renderStart(v){
+  const code = Sync.code(), own = Gemini.own(), guest = Gemini.isGuest(), sa = isStandalone(), apple = isAppleDev();
+  const inv = S.inviteBanner || '';
+  const st = (n, done, title, body) => `<div class="panel obs ${done ? 'ok' : ''}"><div class="row" style="gap:10px"><span class="obn">${done ? icon('check',16) : n}</span><b style="font-size:16px;flex:1">${title}</b></div>${body}</div>`;
+  v.innerHTML = `<div class="wrap" style="max-width:640px">
+    <div class="topbar"><h1 class="brand" style="font-size:28px">خطوات البداية</h1><button class="btn sec sm" data-act="obskip">${lsGet(LS.onboard) ? 'رجوع' : 'تخطي'}</button></div>
+    <p class="hint" style="margin-top:0">مطبخي يحفظ الوصفات من انستقرام ويوتيوب والمواقع ويرتبها لك. خمس خطوات وتكون جاهز.</p>
+    ${st(1, sa, 'ضيف التطبيق للشاشة الرئيسية', sa ? `<p class="hint">تمام، التطبيق مضاف وشغال من الشاشة الرئيسية.</p>` : `
+      <p class="hint">${apple ? 'في سفاري: اضغط زر المشاركة (المربع والسهم)، بعدها «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».' : 'في كروم: اضغط القائمة (النقاط الثلاث)، بعدها «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'} بعدها افتح مطبخي من الشاشة الرئيسية وكمّل الخطوات من هناك.</p>
+      ${inv && apple ? `<div class="review" style="flex-wrap:wrap"><span style="flex:1;min-width:180px">انسخ رمز الدعوة قبل ما تضيف التطبيق. إذا التطبيق طلبه منك في الخطوة 3، الصقه.</span><button class="btn sm" data-act="obcopyinv">${icon('copy',16)}انسخ الرمز</button></div>` : ''}`)}
+    ${st(2, !!code, 'رمز المزامنة', code ? `<p class="hint">مربوط. الوصفات تتزامن بين أجهزتك بهذا الرمز.</p>` : `
+      <p class="hint">سوّ رمز سري جديد خاص فيك، ولا تستخدم رمز أحد ثاني. اكتبه في مكان آمن، بتحتاجه في أجهزتك الثانية وفي شورتكت «احفظ في مطبخي».</p>
+      <div class="row" style="gap:8px"><input class="inp" id="s_code" type="text" autocomplete="off" dir="ltr" placeholder="Kh#2026@mt" style="flex:1;min-width:0"><button class="btn sec sm" style="height:50px" data-act="codegen">اقترح</button></div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="codesave">ربط</button></div>`)}
+    ${st(3, !!own || guest, 'الذكاء الاصطناعي (Gemini)', own ? `<p class="hint">مفتاحك الخاص مضبوط.</p>` : guest ? `<p class="hint">تستخدم المفتاح المشترك من صاحب التطبيق. ما تحتاج تسوي شي.</p>` : `
+      <p class="hint">يستخرج الوصفة من الرابط أو الصورة ويصنفها ويترجمها. عندك خيارين:</p>
+      <div class="lbl" style="margin-top:10px">عندي رمز دعوة</div>
+      <div class="row" style="gap:8px"><input class="inp" id="ob_inv" type="text" autocomplete="off" dir="ltr" value="${esc(inv)}" placeholder="الصق رمز الدعوة" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="obinv">حفظ</button></div>
+      <div class="lbl" style="margin-top:14px">أسوي مفتاحي الخاص (مجاني)</div>
+      <div class="row" style="gap:8px"><input class="inp" id="s_key" type="password" autocomplete="off" dir="ltr" placeholder="AQ.… أو AIza…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="keysave">حفظ</button></div>
+      <button class="linkbtn" data-act="keyhow" style="margin-top:8px">كيف أطلع المفتاح؟</button>`)}
+    ${st(4, false, 'الشورتكتين (آيفون وآيباد)', `
+      <p class="hint">«احفظ في مطبخي» يحفظ الوصفة من زر المشاركة في انستقرام ويوتيوب، ولما تضيفه بيسألك عن رمز المزامنة: اكتب نفس رمز الخطوة 2. «مؤقت مطبخي» يضبط مؤقت الساعة من وضع الطبخ، ولا تغيّر اسمه.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sm" href="${CONFIG.SC_SAVE}" target="_blank" rel="noopener">احفظ في مطبخي</a><a class="btn sec sm" href="${CONFIG.SC_TIMER}" target="_blank" rel="noopener">مؤقت مطبخي</a></div>
+      ${apple ? '' : `<p class="hint">في الأندرويد ما فيه شورتكتس: انسخ رابط الوصفة والصقه في «إضافة وصفة».</p>`}`)}
+    ${st(5, false, 'جاهز', `<p class="hint">ضيف أول وصفة، وإذا احتجت شرح لأي شي افتح «دليل الاستخدام» من الإعدادات.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="obdone">ابدأ</button><button class="btn sec sm" data-act="guide">دليل الاستخدام</button></div>`)}
+  </div>`;
+}
+function renderGuide(v){
+  const sec = (t, items) => `<div class="panel"><b style="font-size:16px">${t}</b><ul class="gl">${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  v.innerHTML = `<div class="wrap" style="max-width:700px">
+    <div class="topbar"><h1 class="brand" style="font-size:28px">دليل الاستخدام</h1><button class="btn sec sm" data-act="guideback">رجوع</button></div>
+    ${sec('إضافة وصفة', [
+      'من انستقرام أو يوتيوب في الآيفون: زر المشاركة في المنشور، ثم «احفظ في مطبخي». الوصفة تنضاف أول ما تفتح التطبيق.',
+      'أو انسخ الرابط واضغط «إضافة وصفة» والصقه. هذي الطريقة في الأندرويد.',
+      'تقدر تضيف من صورة أو سكرين شوت، أو تلصق نص الوصفة، أو تكتبها يدوياً.',
+      'يوتيوب: التطبيق يقرا وصف الفيديو والفيديو مع بعض، وإذا ناقصة كميات يطلع لك تنبيه.'])}
+    ${sec('المكتبة والفلاتر', [
+      'فوق: الكل، المفضلة، الوجبة، البروتين. من كل قائمة تختار شي واحد، وتقدر تجمع بينهم (مثل عشاء + بحري).',
+      'زر الفلتر (الخطوط الثلاث): تختار أكثر من شي مع بعض، مثل لحم + دجاج، ومعها المطبخ والمكوّن والوسوم.',
+      'البحث بالاسم أو المكوّن أو الوسم، وزر X يمسحه.'])}
+    ${sec('صفحة الوصفة', [
+      'مضاعفة الكمية تغيّر كل الأرقام، ومعها الأوزان بالغرام.',
+      'الوزن بالغرام يطلع جنب الملاعق والأكواب، والحرارة بالمئوي جنب الفهرنهايت. للوصفات القديمة زر «احسب بالجرام».',
+      'أزرار اللغة: الأصل والعربي والإنجليزي والفلبيني.',
+      'القلب: مفضلة عامة أو لوجبة معينة، وتقدر تختار أكثر من وحدة.',
+      'التعديل: الاسم والتصنيف (أكثر من وجبة) والمكونات والخطوات.'])}
+    ${sec('وضع الطبخ', [
+      'خطوة خطوة بخط كبير، والشاشة تبقى شغالة.',
+      'المؤقت يكمل شغال لو انتقلت لخطوة ثانية، ويطلع فوق في شريط المؤقتات.',
+      'في الآيفون: زر «مؤقت الآيفون» يضبط مؤقت الساعة، ويرن حتى لو الجوال صامت أو مقفول.'])}
+    ${sec('المشاركة', [
+      'زر المشاركة في الوصفة: «أرسل لمستخدم مطبخي» تنضاف عنده كاملة. يضغط مطوّل على الرابط في الواتساب، ثم مشاركة، ثم «احفظ في مطبخي»، أو ينسخه ويلصقه.',
+      'مع الطباخة: رابط بلغتها (فلبيني أو إنجليزي أو عربي) أو نص واتساب. تقدر توقف الرابط وقت ما تبي.',
+      'شارك التطبيق كامل من الإعدادات.'])}
+    ${sec('المزامنة والأمان', [
+      'نفس رمز المزامنة في كل أجهزتك وفي الشورتكت.',
+      'لا تعطي رمزك لأحد: اللي عنده رمزك يشوف وصفاتك ويعدّلها.',
+      'النسخة الاحتياطية من الإعدادات: ملف فيه كل الوصفات والصور.'])}
+  </div>${tabbar('set')}`;
 }
 function validCode(c){ return c.length >= 8 && /[a-zA-Z؀-ۿ]/.test(c) && /\d/.test(c) && /[^a-zA-Z0-9؀-ۿ\s]/.test(c); }
 async function exportBackup(){
@@ -1711,12 +1964,26 @@ document.addEventListener('click', async e => {
     case 'addtext': openPasteText(); break;
     case 'addmanual': { const nr = newRecipe({title:'', sourcePlatform:'manual'}); nr.title = ''; S.draft = nr; go('#/edit/' + nr.id); break; }
     case 'codeshow': { const i = $('#s_code'); i.type = i.type === 'password' ? 'text' : 'password'; break; }
+    case 'shareapp': openShareApp(); break;
+    case 'codegen': { const i = $('#s_code'); if (i) { i.value = strongCode(); i.type = 'text'; } break; }
+    case 'obinv': { const vv = ($('#ob_inv').value || '').trim(); if (!/^[\w.\-]{12,80}$/.test(vv)) { toast('رمز الدعوة غير صحيح'); return; } toast('جاري التأكد…'); try { const r = await fetch(workerUrl() + '/ai-models', {headers:{'X-Invite': vv}}); if (!r.ok) { toast(r.status === 403 ? 'الرمز غير صحيح أو ما عاد يشتغل' : 'الوسيط ما رد، جرّب بعدين', 4000); return; } } catch (e) { toast('ما قدرت أوصل للوسيط'); return; } lsSet(LS.invite, vv); lsSet(LS.exAt, now()); if (Sync.enabled()) Sync.pushEx().catch(() => {}); toast('تمام، تستخدم المفتاح المشترك'); rerender(); break; }
+    case 'obcopyinv': copyOrShow(S.inviteBanner || ''); break;
+    case 'obskip': case 'obdone': lsSet(LS.onboard, '1'); location.hash = '#/'; break;
+    case 'guideback': history.length > 1 ? history.back() : (location.hash = '#/settings'); break;
+    case 'keyhow': openKeyHow(); break;
+    case 'invshow': { const i = $('#s_inv'); i.type = i.type === 'password' ? 'text' : 'password'; break; }
+    case 'invgen': { const i = $('#s_inv'); i.value = uid(24); i.type = 'text'; toast('انسخ الرمز الجديد وحطه في Cloudflare باسم INVITE، بعدها اضغط حفظ', 5000); break; }
+    case 'invsave': { const v = $('#s_inv').value.trim(); if (v && v.length < 12) { toast('الرمز لازم يكون 12 خانة على الأقل'); return; } lsSet(LS.ownerInvite, v); lsSet(LS.exAt, now()); if (Sync.enabled()) Sync.pushEx().catch(() => {}); toast(v ? 'انحفظ رمز الدعوة' : 'انشال رمز الدعوة'); rerender(); break; }
+    case 'invtest': { const v = $('#s_inv').value.trim(); const out = $('#invres'); if (!v) { out.textContent = 'اكتب الرمز أول'; return; } out.textContent = 'جاري الاختبار…'; try { const r = await fetch(workerUrl() + '/ai-models', {headers:{'X-Invite': v}}); const d = await r.json().catch(() => ({})); out.textContent = r.ok ? 'شغال: الوسيط قبل الرمز والمفتاح المشترك يرد.' : d.error === 'invite' ? 'الرمز ما يطابق INVITE في Cloudflare.' : /not set/.test(d.error || '') ? 'الوسيط ما فيه GEMINI_KEY أو INVITE بعد.' : 'فيه مشكلة: HTTP ' + r.status; } catch (e) { out.textContent = 'ما قدرت أوصل للوسيط.'; } break; }
+    case 'invdel': if (await confirmBox('إلغاء المفتاح المشترك', 'بعدها تحتاج مفتاحك الخاص عشان الاستخراج والترجمة.', 'إلغاء', true)) { lsSet(LS.invite, ''); lsSet(LS.exAt, now()); if (Sync.enabled()) Sync.pushEx().catch(() => {}); rerender(); } break;
+    case 'guide': openGuide(); break;
+    case 'onboard': openOnboard(true); break;
     case 'keyshow': { const i = $('#s_key'); i.type = i.type === 'password' ? 'text' : 'password'; break; }
     case 'codesave': {
       const c = $('#s_code').value.trim();
       if (!validCode(c)) { toast('الرمز لازم 8 خانات على الأقل، فيه حرف ورقم ورمز (مثل Kh#2026@mt)', 4500); return; }
       lsSet(LS.code, c); Sync.ready = false; Sync.remoteIdx = null; toast('جاري الربط…');
-      await Sync.pull(); if (Gemini.key() && !Sync.lastError) await Sync.pushSecret().catch(() => {});
+      await Sync.pull(); if (Gemini.own() && !Sync.lastError) await Sync.pushSecret().catch(() => {});
       toast(Sync.lastError ? 'ما قدرت أتصل: ' + Sync.lastError : 'تم الربط والمزامنة', 3500); rerender(); break;
     }
     case 'codeoff': if (await confirmBox('إيقاف المزامنة', 'الوصفات تبقى على هذا الجهاز، بس ما راح تتزامن مع أجهزتك الثانية.', 'إيقاف')) { lsSet(LS.code, ''); Sync.ready = false; rerender(); } break;
@@ -1741,7 +2008,7 @@ document.addEventListener('change', async e => {
 });
 
 /* ===== صفحة رابط الطباخة ===== */
-async function renderShareView(id, lang){
+async function renderShareView(id, lang, userMode){
   document.title = 'Recipe';
   const v = $('#view');
   const T = {
@@ -1749,7 +2016,7 @@ async function renderShareView(id, lang){
     en:{load:'Loading recipe…', off:'This recipe link has been turned off.', err:"Couldn't open the recipe. Try again.", ing:'Ingredients', st:'Method', notes:'Notes', serv:'Serves', ppl:'', min:'min', wake:'Screen stays on'},
     ar:{load:'جاري فتح الوصفة…', off:'تم إيقاف رابط هذي الوصفة.', err:'ما قدرت أفتح الوصفة. جرّب مرة ثانية.', ing:'المكونات', st:'الطريقة', notes:'ملاحظات', serv:'لـ', ppl:'أشخاص', min:'دقيقة', wake:'الشاشة شغالة'}
   };
-  lang = T[lang] ? lang : 'fil';
+  lang = T[lang] ? lang : (userMode ? 'ar' : 'fil');
   const setDir = l => { document.documentElement.lang = l; document.documentElement.dir = isRtl(l) ? 'rtl' : 'ltr'; };
   setDir(lang);
   v.innerHTML = `<div class="sv"><div class="empty"><span class="spin"></span>${T[lang].load}</div></div>`;
@@ -1759,6 +2026,7 @@ async function renderShareView(id, lang){
   if (!c) { v.innerHTML = `<div class="sv"><div class="empty">${T[lang].off}</div></div>`; return; }
   const r = normalizeRecipe(Object.assign({id:'share'}, c, {steps: (c.steps || []).map(t => ({t}))}));
   const avail = ['fil','en','ar'].filter(l => l === r.lang || r.tr[l]);
+  if (userMode && avail.includes(r.lang)) lang = r.lang;
   if (!avail.includes(lang)) lang = avail[0] || r.lang;
   let serv = r.servings || 1; const done = {}; const sdone = {};
   const paint = () => {
@@ -1767,6 +2035,7 @@ async function renderShareView(id, lang){
     const k = serv / (r.servings || 1);
     v.innerHTML = `<div class="sv">
       <div class="row between"><span style="font-size:20px;font-weight:800;color:var(--primary)">مطبخي</span><span class="wl hint" id="wl2">${Wake.lock ? icon('sun',14) + ' ' + L.wake : ''}</span></div>
+      ${userMode ? `<div class="review" dir="rtl" style="margin-top:12px;flex-wrap:wrap"><span style="flex:1;min-width:200px">عندك تطبيق مطبخي؟ انسخ الرابط والصقه في «إضافة وصفة»، أو ارجع للواتساب واضغط مطوّل على الرابط ثم مشاركة ثم «احفظ في مطبخي».</span><button class="btn sm" data-cp>${icon('copy',16)}انسخ الرابط</button></div>` : ''}
       ${avail.length > 1 ? `<div class="langs" style="margin-top:12px">${avail.map(l => `<button class="${l === lang ? 'on' : ''}" data-sl="${l}">${l === 'ar' ? 'العربية' : LANG_NAMES[l]}</button>`).join('')}</div>` : ''}
       ${r.image ? `<div class="img"><img src="${esc(r.image)}" alt=""></div>` : ''}
       <h1 class="h1" style="margin-top:14px">${esc(vw.title)}</h1>
@@ -1781,6 +2050,7 @@ async function renderShareView(id, lang){
   };
   v.addEventListener('click', e => {
     Wake.on().then(() => { const w = $('#wl2'); if (w && Wake.lock) w.innerHTML = icon('sun',14) + ' ' + (T[lang] || T.en).wake; });
+    if (e.target.closest('[data-cp]')) { copyOrShow(location.href); return; }
     const a = e.target.closest('[data-sl]'); if (a) { lang = a.dataset.sl; paint(); return; }
     const s = e.target.closest('[data-sv]'); if (s) { serv = Math.max(1, Math.min(99, serv + Number(s.dataset.sv))); paint(); return; }
     const i = e.target.closest('[data-si]'); if (i) { const n = i.dataset.si; done[n] = !done[n]; paint(); return; }
@@ -1792,10 +2062,12 @@ async function renderShareView(id, lang){
 /* ===== التشغيل ===== */
 async function boot(){
   const params = new URLSearchParams(location.search);
-  if (params.get('s')) { renderShareView(params.get('s'), params.get('l') || 'fil'); return; }
+  if (params.get('inv') && /^[\w.\-]{12,80}$/.test(params.get('inv'))) { if (lsGet(LS.invite) !== params.get('inv')) { lsSet(LS.invite, params.get('inv')); lsSet(LS.exAt, now()); } S.inviteBanner = params.get('inv'); }
+  if (params.get('s')) { renderShareView(params.get('s'), params.get('l') || (params.get('m') ? '' : 'fil'), !!params.get('m')); return; }
   try { for (const r of await idbAll()) { const n = normalizeRecipe(r); if (n && n.id) S.all[n.id] = n; } } catch (e) { toast('تعذر فتح التخزين المحلي'); }
   const add = params.get('add') || extractUrl(params.get('addtext') || '') || extractUrl(params.get('addtitle') || '');
   if (add || params.has('addtext')) { history.replaceState(null, '', location.pathname + '#/add'); if (add) S.pendingAdd = add; }
+  if (!lsGet(LS.onboard) && !Sync.code() && !Object.keys(S.all).length && !location.hash.startsWith('#/add')) history.replaceState(null, '', location.pathname + location.search + '#/start');
   route();
   if (Sync.enabled()) Sync.pull();
   setInterval(() => { if (document.visibilityState === 'visible' && Sync.enabled() && !S.cookOpen) Sync.pull(); }, 30000);
