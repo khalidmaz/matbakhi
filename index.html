@@ -233,17 +233,19 @@ select.inp{appearance:none;-webkit-appearance:none}
 .pick .lrow{padding:6px}
 .pick .lrow .th{width:48px;height:48px}
 .shop{list-style:none;margin:8px 0 0;padding:0}
-.shop li{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;border-bottom:1px solid var(--soft);font-size:16px;line-height:1.5;cursor:pointer}
-.shop li .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.shop li{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 0;border-bottom:1px solid var(--soft);font-size:18px;font-weight:500;color:var(--text);line-height:1.45}
+.shop li .bxb{width:44px;height:44px;margin-inline-start:-9px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shop li .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
 .shop li.done .bx{background:var(--primary);border-color:var(--primary)}
 .shop li .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.shop li .tx .hint{font-weight:400}
 .shop li.done .tx{text-decoration:line-through;color:var(--muted)}
-.shop li .fr{display:block;font-size:12px;color:var(--muted);text-decoration:none}
+.shop li .fr{display:block;font-size:14px;font-weight:400;color:var(--muted);text-decoration:none}
 .shop li .iconbtn{border:0;color:var(--muted)}
-.shop li.gone{cursor:default}
 .shop li.gone .nm{text-decoration:line-through;color:var(--muted)}
-.shop li .by{display:block;font-size:12px;color:var(--paprika-text)}
-.shop li.cathd{min-height:0;padding:16px 0 6px;font-size:13px;font-weight:800;color:var(--paprika-text);cursor:default;border-bottom:1px solid var(--line)}
+.shop li .by{display:block;font-size:14px;font-weight:400;color:var(--paprika-text)}
+.shop li.cathd{min-height:0;padding:16px 0 6px;font-size:15px;font-weight:800;color:var(--paprika-text);border-bottom:1px solid var(--line)}
+.srcbtn{width:100%;height:auto;min-height:50px;margin-top:12px;padding:10px 16px;text-align:center;overflow-wrap:anywhere}
 .diag{font-size:12px;line-height:1.6;opacity:.8;min-height:18px;direction:rtl;text-align:start;overflow-wrap:anywhere}
 @media (min-width:700px){.wrap{padding-inline:28px}.brand{font-size:36px}}
 </style>
@@ -314,7 +316,7 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.4.2';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -811,6 +813,8 @@ const TR_SCHEMA = {
   required:['title','ingredients','steps']
 };
 class GeminiError extends Error { constructor(msg, diag){ super(msg); this.diag = diag; } }
+/* خطأ «يحتاج إلى Gemini»: يطلع معه زر «كيف أحصل على المفتاح؟» */
+function needKeyErr(msg){ const e = new GeminiError(msg); e.needKey = true; return e; }
 const Gemini = {
   own(){ return lsGet(LS.key); },
   key(){ return this.own(); },
@@ -1064,8 +1068,10 @@ const Importer = {
       }
     } else if (ld) {
       recipe = recipeFromJsonLd(ld, base);
+      /* بعض المواقع بياناتها المنظمة بدون مكونات: ما نحفظ وصفة ناقصة */
+      if (!recipe.ingredients.length) throw needKeyErr('يحتاج هذا الرابط إلى Gemini، لأن الموقع لا يعرض المكونات بشكل منظم. أضف المفتاح من الإعدادات، أو الصق نص الوصفة.');
     } else {
-      throw new GeminiError('يحتاج هذا الرابط إلى Gemini لاستخراج الوصفة. أضف المفتاح من الإعدادات.');
+      throw needKeyErr('يحتاج هذا الرابط إلى Gemini لاستخراج الوصفة. أضف المفتاح من الإعدادات.');
     }
     if (!recipe) throw new GeminiError('لم يتم العثور على وصفة واضحة في هذا الرابط. جرّب لصق نص الوصفة أو تصويرها.');
     step('img');
@@ -1079,7 +1085,7 @@ const Importer = {
     let meta = null;
     step('fetch');
     try { meta = await this.fetchMeta(watch, signal); } catch (e) { if (signal && signal.aborted) throw new GeminiError('تم الإيقاف'); }
-    if (!Gemini.key()) throw new GeminiError('تحتاج روابط يوتيوب إلى Gemini. أضف المفتاح من الإعدادات.');
+    if (!Gemini.key()) throw needKeyErr('تحتاج روابط يوتيوب إلى Gemini. أضف المفتاح من الإعدادات.');
     const imgP = this.image((meta && meta.image) || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''));
     const desc = meta ? String(meta.description != null ? meta.description : (meta.text || '')).trim() : '';
     const hasDesc = desc.length > 40;
@@ -1221,6 +1227,8 @@ function tabbar(active){
 
 /* ===== المكتبة ===== */
 function srcLabel(r){ return PLATFORM_NAMES[r.sourcePlatform] || 'موقع'; }
+/* اسم المصدر في زر «فتح الوصفة الأصلية»: اسم المنصة، أو اسم الموقع من الرابط */
+function srcBtnLabel(r){ const p = r.sourcePlatform; if (PLATFORM_NAMES[p] && !['web','text','manual','photo'].includes(p)) return PLATFORM_NAMES[p]; try { return new URL(r.sourceUrl).hostname.replace(/^www\./, '') || 'موقع'; } catch(e){ return 'موقع'; } }
 function metaLine(r){ const a = []; if (r.totalTime) a.push(r.totalTime + ' د'); if (r.servings) a.push(r.servings + ' أشخاص'); return a.join(' · '); }
 function thumb(r, cls){ return r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : icon('bowl', cls === 'big' ? 34 : 26); }
 const SEARCH_IDX = new WeakMap();
@@ -1399,7 +1407,8 @@ function renderRecipe(v, id){
     <div class="g"><button class="iconbtn solid" data-act="edit" aria-label="تعديل">${icon('edit',18)}</button><button class="iconbtn solid" data-act="favr" aria-label="مفضلة" style="color:var(--paprika)">${icon(r.fav ? 'heartf' : 'heart',18)}</button></div></div></div>
   <div class="rwrap">
     <h1 class="h1" dir="${dir}" style="text-align:start">${esc(vw.title)}</h1>
-    <div class="rmeta">${r.totalTime ? `<span class="row" style="gap:4px">${icon('clock',16)}${r.totalTime} دقيقة</span>` : ''}<span>المصدر: ${esc(srcLabel(r))}</span>${r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">فتح الأصل${icon('ext',14)}</a>` : ''}</div>
+    <div class="rmeta">${r.totalTime ? `<span class="row" style="gap:4px">${icon('clock',16)}${r.totalTime} دقيقة</span>` : ''}<span>المصدر: ${esc(srcLabel(r))}</span></div>
+    ${r.sourceUrl ? `<a class="btn sec srcbtn" href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${icon('ext',18)}<span>فتح الوصفة الأصلية (<bdi>${esc(srcBtnLabel(r))}</bdi>)</span></a>` : ''}
     ${r.fav ? `<button class="favline" data-act="favr">${icon('heartf',15)}<span>${esc(r.favs.join('، '))}</span></button>` : ''}
     ${qtyWarnHtml(r, true)}
     ${r.needsReview ? `<div class="review"><span>راجع التصنيف وتأكد منه</span><button class="btn sm" data-act="reviewed">${icon('check',16)}حسناً</button></div>` : ''}
@@ -1879,13 +1888,13 @@ async function runImport(kind, payload){
   const seen = [];
   const t0 = now();
   let model = '';
-  const paint = (err, diag) => {
+  const paint = (err, diag, nk) => {
     if (!box.isConnected) return;
     const secs = Math.floor((now() - t0) / 1000);
     box.innerHTML = `<section class="proc" aria-live="polite">
       <div class="row between"><b style="font-size:15px">${err ? 'لم يكتمل الاستخراج' : 'جارٍ استخراج الوصفة…'}</b><span style="font-size:13px;opacity:.8">${secs} ث</span></div>
       ${seen.map((s, i) => `<div class="stp">${i < seen.length - 1 || err ? icon('check',16) : '<span class="spin"></span>'}${STEP_LABELS[s]}${s === 'ai' && model ? ` <span style="opacity:.6;font-size:12px">(${esc(model)})</span>` : ''}</div>`).join('')}
-      ${err ? `<div style="font-size:14px">${esc(err)}</div>${diag ? `<div class="diag">${esc(diag)}</div>` : ''}<div class="row" style="gap:8px"><button class="btn sm" style="background:var(--bg);color:var(--text)" data-act="addretry">إعادة المحاولة</button><button class="btn sm" style="background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)" data-act="addtext">لصق النص بدلاً منها</button></div>` : (secs >= 3 ? `<button class="btn sm" style="align-self:flex-start;background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)" data-act="addstop">إيقاف</button>` : '')}
+      ${err ? `<div style="font-size:14px">${esc(err)}</div>${diag ? `<div class="diag">${esc(diag)}</div>` : ''}<div class="row" style="gap:8px;flex-wrap:wrap">${nk && !Gemini.key() ? `<button class="btn sm" style="background:var(--bg);color:var(--text)" data-act="keyhow">كيف أحصل على المفتاح؟</button>` : `<button class="btn sm" style="background:var(--bg);color:var(--text)" data-act="addretry">إعادة المحاولة</button>`}<button class="btn sm" style="background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)" data-act="addtext">لصق النص بدلاً منها</button></div>` : (secs >= 3 ? `<button class="btn sm" style="align-self:flex-start;background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)" data-act="addstop">إيقاف</button>` : '')}
     </section>`;
   };
   const tick = setInterval(() => paint(), 1000);
@@ -1906,7 +1915,7 @@ async function runImport(kind, payload){
   } catch (e) {
     clearInterval(tick);
     if (ctl.signal.aborted) { if (box.isConnected) box.innerHTML = ''; return; }
-    paint(e.message || 'حدث خطأ', e.diag || '');
+    paint(e.message || 'حدث خطأ', e.diag || '', !!e.needKey);
   } finally { Gemini._onTry = null; }
 }
 function openPasteText(prefill){
@@ -2397,7 +2406,7 @@ function renderShop(v){
   shopPurge();
   const items = shopItems(), groups = shopGroups(items), todo = groups.filter(g => !g.done), done = groups.filter(g => g.done);
   const gone = shopGroups(shopItems(true).filter(x => x.del)).sort((a, b) => b.delAt - a.delAt);
-  const li = g => `<li class="${g.done ? 'done' : ''}" data-act="shtog" data-v="${g.gid}"><span class="bx">${g.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:14px">(${esc(g.q)})</span>` : ''}</span>${g.by ? `<span class="by">${shopByLabel(g.by)}</span>` : ''}${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span><button class="iconbtn" data-act="shedit" data-v="${g.gid}" aria-label="تعديل الاسم والكمية">${icon('edit',17)}</button>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="حذف">${icon('close',16)}</button></li>`;
+  const li = g => `<li class="${g.done ? 'done' : ''}"><button class="bxb" data-act="shtog" data-v="${g.gid}" role="checkbox" aria-checked="${g.done}" aria-label="تم الشراء"><span class="bx">${g.done ? icon('check',16) : ''}</span></button><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:14px">(${esc(g.q)})</span>` : ''}</span>${g.by ? `<span class="by">${shopByLabel(g.by)}</span>` : ''}${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span><button class="iconbtn" data-act="shedit" data-v="${g.gid}" aria-label="تعديل الاسم والكمية">${icon('edit',17)}</button>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="حذف">${icon('close',16)}</button></li>`;
   const liGone = g => `<li class="gone"><span class="tx"><span class="nm" dir="auto">${esc(g.ar)}</span><span class="by">${shopDelLabel(g.del)}</span></span><button class="btn sec sm" data-act="shback" data-v="${g.gid}">إرجاع</button></li>`;
   const goneHtml = gone.length ? `<div class="row between" style="margin-top:18px"><h2 class="sec-title" style="margin:0">محذوفة (${gone.length})</h2><button class="btn sec sm" data-act="shcleardel">مسح المحذوفة</button></div><p class="hint" style="font-size:13px;margin:4px 0 0">يمكن إرجاع الغرض، وتُمسح المحذوفة تلقائياً بعد 7 أيام.</p><ul class="shop">${gone.map(liGone).join('')}</ul>` : '';
   const todoHtml = SHOP_CATS.map(c => { const l = todo.filter(g => g.cat === c); return l.length ? `<li class="cathd">${esc(c)}</li>` + l.map(li).join('') : ''; }).join('');
@@ -2571,7 +2580,7 @@ function renderGuide(v){
       'اضغط على الوصفة في الخطة لتغيير عدد الأشخاص أو إزالتها أو فتحها.',
       '«أضف مكونات الأسبوع إلى المشتريات» يجمع مكونات وصفات الأسبوع، ويدمج المكوّن الواحد في سطر واحد باسمه فقط، فمثلاً عصير الليمون وبرشه يظهران «ليمون». الدمج يحتاج مفتاح Gemini.',
       'تظهر الأغراض مرتبة حسب أقسام السوبرماركت (لحوم، خضروات، ألبان...). زر القسم بجانب الغرض يغيّر قسمه، ويتذكّر التطبيق اختيارك.',
-      'في المشتريات: اضغط على الغرض عند شرائه، ويمكنك إضافة الأغراض يدوياً. زر X ينقل الغرض إلى قسم «محذوفة» في الأسفل، ومنه يمكن إرجاعه، وتُمسح المحذوفة تلقائياً بعد 7 أيام.',
+      'في المشتريات: اضغط على المربع بجانب الغرض عند شرائه، ويمكنك إضافة الأغراض يدوياً. زر X ينقل الغرض إلى قسم «محذوفة» في الأسفل، ومنه يمكن إرجاعه، وتُمسح المحذوفة تلقائياً بعد 7 أيام.',
       'زر «مشاركة» في المشتريات: اختر العربية أو الإنجليزية، ثم أرسل القائمة كنص، أو أرسل رابط صفحة يفتحها المشتري في المتصفح ويضع فيها علامة على ما اشتراه فتصلك في التطبيق. ويستطيع المشتري أيضاً إضافة غرض أو حذفه، وتظهر علامة «أضافه المشتري» أو «حذفه المشتري» عندك. الرابط واحد ثابت ويعرض قائمتك الحالية دائماً، ويمكنك إيقافه من الإعدادات.'])}
     ${sec('المشاركة', [
       'زر المشاركة في الوصفة: «أرسل لمستخدم مطبخي» تُضاف عنده كاملة. يضغط مطولاً على الرابط في واتساب، ثم مشاركة، ثم «احفظ في مطبخي»، أو ينسخه ويلصقه.',
@@ -2768,8 +2777,8 @@ async function renderShareView(id, lang, userMode){
 async function renderShopView(id, lang){
   const v = $('#view');
   const T = {
-    ar:{title:'قائمة المشتريات', load:'جارٍ فتح القائمة…', off:'تم إيقاف رابط هذه القائمة.', err:'تعذّر فتح القائمة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.', retry:'إعادة المحاولة', done:'تم شراؤها', empty:'القائمة فارغة.', all:'تم شراء كل الأغراض.', fail:'تعذّر الحفظ. تأكد من الاتصال بالإنترنت.', hint:'اضغط على الغرض عند شرائه، وستصل العلامة إلى صاحب القائمة. ويمكنك إضافة غرض أو حذفه.', ph:'أضف غرضاً', add:'أضف', added:'أُضيفت من هذه الصفحة', gone:'محذوفة', back:'إرجاع', del:'حذف', byK:'أضافه المشتري', byO:'أضافه صاحب القائمة', delK:'حذفه المشتري', delO:'حذفه صاحب القائمة'},
-    en:{title:'Shopping list', load:'Opening the list…', off:'This shopping list link has been turned off.', err:"Couldn't open the list. Check your internet connection and try again.", retry:'Try again', done:'Bought', empty:'The list is empty.', all:'Everything has been bought.', fail:"Couldn't save. Check your internet connection.", hint:'Tap an item when you buy it. The list owner will see it. You can also add or remove items.', ph:'Add an item', add:'Add', added:'Added from this page', gone:'Removed', back:'Restore', del:'Remove', byK:'Added by the shopper', byO:'Added by the list owner', delK:'Removed by the shopper', delO:'Removed by the list owner'}
+    ar:{title:'قائمة المشتريات', load:'جارٍ فتح القائمة…', off:'تم إيقاف رابط هذه القائمة.', err:'تعذّر فتح القائمة. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.', retry:'إعادة المحاولة', done:'تم شراؤها', empty:'القائمة فارغة.', all:'تم شراء كل الأغراض.', fail:'تعذّر الحفظ. تأكد من الاتصال بالإنترنت.', hint:'اضغط على المربع بجانب الغرض عند شرائه، وستصل العلامة إلى صاحب القائمة. ويمكنك إضافة غرض أو حذفه.', ph:'أضف غرضاً', add:'أضف', added:'أُضيفت من هذه الصفحة', gone:'محذوفة', back:'إرجاع', del:'حذف', byK:'أضافه المشتري', byO:'أضافه صاحب القائمة', delK:'حذفه المشتري', delO:'حذفه صاحب القائمة'},
+    en:{title:'Shopping list', load:'Opening the list…', off:'This shopping list link has been turned off.', err:"Couldn't open the list. Check your internet connection and try again.", retry:'Try again', done:'Bought', empty:'The list is empty.', all:'Everything has been bought.', fail:"Couldn't save. Check your internet connection.", hint:'Tap the box next to an item when you buy it. The list owner will see it. You can also add or remove items.', ph:'Add an item', add:'Add', added:'Added from this page', gone:'Removed', back:'Restore', del:'Remove', byK:'Added by the shopper', byO:'Added by the list owner', delK:'Removed by the shopper', delO:'Removed by the list owner'}
   };
   lang = lang === 'en' ? 'en' : 'ar';
   const base = `${dbUrl()}/l/${encodeURIComponent(id)}`;
@@ -2790,7 +2799,7 @@ async function renderShopView(id, lang){
     return out.sort((p, q) => p.x - q.x);
   };
   const ref = r => esc(r.kind + ':' + r.id);
-  const li = r => { const L = T[lang]; return `<li class="${r.d ? 'done' : ''}" data-bg="${ref(r)}"><span class="bx">${r.d ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(String(r.name))}${r.q ? ` <span class="hint" style="font-size:14px" dir="auto">(${esc(String(r.q))})</span>` : ''}</span>${r.by ? `<span class="by">${r.by === 'k' ? L.byK : L.byO}</span>` : ''}</span><button class="iconbtn" data-bd="${ref(r)}" aria-label="${L.del}">${icon('close',16)}</button></li>`; };
+  const li = r => { const L = T[lang]; return `<li class="${r.d ? 'done' : ''}"><button class="bxb" data-bg="${ref(r)}" role="checkbox" aria-checked="${!!r.d}" aria-label="${L.done}"><span class="bx">${r.d ? icon('check',16) : ''}</span></button><span class="tx"><span dir="auto">${esc(String(r.name))}${r.q ? ` <span class="hint" style="font-size:14px" dir="auto">(${esc(String(r.q))})</span>` : ''}</span>${r.by ? `<span class="by">${r.by === 'k' ? L.byK : L.byO}</span>` : ''}</span><button class="iconbtn" data-bd="${ref(r)}" aria-label="${L.del}">${icon('close',16)}</button></li>`; };
   const liGone = r => { const L = T[lang]; return `<li class="gone"><span class="tx"><span class="nm" dir="auto">${esc(String(r.name))}</span><span class="by">${r.rb === 'k' ? L.delK : L.delO}</span></span><button class="btn sec sm" data-bb="${ref(r)}">${L.back}</button></li>`; };
   const listHtml = () => {
     const L = T[lang], rs = rows();
