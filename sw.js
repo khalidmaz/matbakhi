@@ -1,4 +1,4 @@
-const CACHE = 'matbakhi-v17';
+const CACHE = 'matbakhi-v18';
 const FONT_CACHE = 'matbakhi-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
@@ -38,4 +38,26 @@ self.addEventListener('fetch', e => {
   }
 
   e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req)));
+});
+
+// التنبيهات (من 1.5.0): الوسيط يرسل {title, body, tag, url}، والتنبيه لازم ينعرض دائماً (شرط الآيفون)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) {}
+  const title = typeof d.title === 'string' && d.title ? d.title.slice(0, 60) : 'مطبخي';
+  const body = typeof d.body === 'string' ? d.body.slice(0, 200) : '';
+  const url = typeof d.url === 'string' && d.url.startsWith('./') ? d.url : './';
+  const opt = { body, icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl', data: { url } };
+  if (typeof d.tag === 'string' && d.tag) { opt.tag = d.tag.slice(0, 80); opt.renotify = true; }
+  e.waitUntil(self.registration.showNotification(title, opt));
+});
+
+// الضغط على التنبيه: يرجع للتطبيق المفتوح (وضع الطبخ يبقى مثل ما هو)، أو يفتحه على الصفحة المناسبة
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus();
+    return self.clients.openWindow(url);
+  }));
 });
