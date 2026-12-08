@@ -156,19 +156,21 @@ select.inp{appearance:none;-webkit-appearance:none}
 .stepper button.p{background:var(--primary);color:var(--on-primary)}
 .stepper .n{font-size:19px;font-weight:800;min-width:28px;text-align:center}
 .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:16px}
-.tabs button{padding:10px 0;border:0;border-bottom:3px solid transparent;background:transparent;font-size:16px;color:var(--muted)}
+.tabs button{padding:10px 0;border:0;border-bottom:3px solid transparent;background:transparent;font-size:18px;color:var(--muted)}
 .tabs button.on{border-bottom-color:var(--primary);color:var(--text);font-weight:800}
 .ings{list-style:none;margin:0;padding:0}
-.ings li{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--soft);font-size:16px;line-height:1.55;cursor:pointer}
-.ings li .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.ings li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:20px;font-weight:500;line-height:1.55;cursor:pointer}
+.ings li .bx{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
 .ings li.done .bx{background:var(--primary);border-color:var(--primary)}
 .ings li.done .tx{text-decoration:line-through;color:var(--muted)}
-.ings .grp{font-size:13px;font-weight:800;color:var(--paprika-text);padding:14px 0 4px;border:0;cursor:default}
+.ings .grp{font-size:16px;font-weight:800;color:var(--paprika-text);padding:14px 0 4px;border:0;cursor:default}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
-.steps li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:16px;line-height:1.7}
-.steps li .num{width:28px;height:28px;border-radius:14px;background:var(--sand);color:var(--sand-text);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin-top:2px}
-.steps li .tm{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--paprika-text);font-weight:700}
-.notes{white-space:pre-wrap;font-size:16px;line-height:1.8;padding:12px 0}
+.steps li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:19px;line-height:1.7}
+.steps li .num{width:34px;height:34px;border-radius:17px;background:var(--sand);color:var(--sand-text);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;margin-top:-1px}
+.steps.kh li{font-size:16px}
+.steps.kh li .num{width:28px;height:28px;border-radius:14px;font-size:14px;margin-top:2px}
+.steps li .tm{display:inline-flex;align-items:center;gap:4px;font-size:15px;color:var(--paprika-text);font-weight:700}
+.notes{white-space:pre-wrap;font-size:19px;line-height:1.8;padding:12px 0}
 .actbar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(14px + var(--safe-b));z-index:15}
 .actbar .in{display:flex;gap:8px;width:100%;max-width:760px}
 .actbar .grow{flex:1}
@@ -323,7 +325,7 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -1438,9 +1440,9 @@ function renderRecipe(v, id){
   let content = '';
   if (tab === 'ing') {
     let g = '';
-    content = (needsMetric(r) ? `<button class="chip" style="margin-top:12px;height:32px;font-size:13px" data-act="metric">${icon('refresh',14)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}" data-act="ingtog" data-i="${n}"><span class="bx">${done[n] ? icon('check',14) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">لا توجد مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
+    content = (needsMetric(r) ? `<button class="chip" style="margin-top:12px;height:32px;font-size:13px" data-act="metric">${icon('refresh',14)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}" data-act="ingtog" data-i="${n}"><span class="bx">${done[n] ? icon('check',18) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">لا توجد مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
   } else if (tab === 'steps') {
-    content = `<ol class="steps" dir="${dir}">${vw.steps.map((t, n) => `<li><span class="num">${n+1}</span><div>${esc(t)}${r.steps[n] && r.steps[n].min ? ` <span class="tm">${icon('clock',14)}${r.steps[n].min} د</span>` : ''}</div></li>`).join('') || '<li>لا توجد خطوات.</li>'}</ol>`;
+    content = `<ol class="steps" dir="${dir}">${vw.steps.map((t, n) => `<li><span class="num">${n+1}</span><div>${esc(t)}${r.steps[n] && r.steps[n].min ? ` <span class="tm">${icon('clock',16)}${r.steps[n].min} د</span>` : ''}</div></li>`).join('') || '<li>لا توجد خطوات.</li>'}</ol>`;
   } else {
     content = `<div class="notes" dir="${dir}">${esc(vw.notes || 'لا توجد ملاحظات.')}</div>${r.sourceUrl ? `<div class="hint" style="direction:ltr;text-align:left;word-break:break-all">${esc(r.sourceUrl)}</div>` : ''}`;
   }
@@ -1818,7 +1820,7 @@ async function sendText(text){
 function openShareApp(){ sendText(appShareText()); }
 function openKeyHow(){
   sheet(`<h3>مفتاح Gemini المجاني</h3>
-    <ol class="steps" style="margin-top:10px">
+    <ol class="steps kh" style="margin-top:10px">
       <li><span class="num">1</span><div>اضغط «افتح جوجل» في الأسفل، وسجّل الدخول بحساب Gmail.</div></li>
       <li><span class="num">2</span><div>وافق على الشروط إذا ظهرت لك، واضغط «Create API key» إذا لم يكن هناك مفتاح جاهز.</div></li>
       <li><span class="num">3</span><div>انسخ المفتاح، وارجع إلى مطبخي والصقه في خانة «مفتاح Gemini»، ثم اضغط «حفظ».</div></li>
@@ -2803,7 +2805,7 @@ document.addEventListener('click', async e => {
     case 'trsave': { const t = r.tr[S.ui.editTr.lang]; t.title = $('#t_title').value.trim(); $$('[data-ti]').forEach(inp => { const n = +inp.dataset.ti; t.ingredients[n] = Object.assign({}, t.ingredients[n] || {}, {u:'', n: inp.value.trim(), note:''}); }); $$('[data-ts]').forEach(ta => { t.steps[+ta.dataset.ts] = ta.value.trim(); }); t.notes = $('#t_notes').value.trim(); await saveRecipe(r); S.ui.editTr = null; toast('تم حفظ الترجمة'); go('#/r/' + r.id); break; }
     case 'serv': { const base = r.servings || 1; const cur = S.ui.serv[r.id] || base; const step = r.servings ? 1 : 0.5; S.ui.serv[r.id] = Math.max(step, Math.min(99, cur + step * Number(val))); rerender(); break; }
     case 'tab': S.ui.tab[r.id] = val; rerender(); break;
-    case 'ingtog': { const d = S.ui.done[r.id]; const n = b.dataset.i; d[n] = !d[n]; b.classList.toggle('done', !!d[n]); b.querySelector('.bx').innerHTML = d[n] ? icon('check',14) : ''; break; }
+    case 'ingtog': { const d = S.ui.done[r.id]; const n = b.dataset.i; d[n] = !d[n]; b.classList.toggle('done', !!d[n]); b.querySelector('.bx').innerHTML = d[n] ? icon('check',18) : ''; break; }
     case 'cook': startCook(r); break;
     case 'share': openShare(r); break;
     case 'del': if (await confirmBox('حذف الوصفة', 'ستُحذف من كل أجهزتك.', 'حذف', true)) { await deleteRecipe(r.id); toast('تم حذف الوصفة'); go('#/'); } break;
@@ -2930,9 +2932,9 @@ async function renderShareView(id, lang, userMode){
       <div class="hint" style="font-size:14px">${r.totalTime ? r.totalTime + ' ' + L.min : ''}</div>
       ${r.servings ? `<div class="stepper"><span style="font-size:15px;font-weight:700">${L.serv} ${serv} ${L.ppl}</span><div class="ctl"><button data-sv="-1" aria-label="-">−</button><button class="p" data-sv="1" aria-label="+">+</button></div></div>` : ''}
       <h2 class="sec-title" style="color:var(--paprika-text)">${L.ing}</h2>
-      <ul class="ings">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); return `<li class="${done[n] ? 'done' : ''}" data-si="${n}"><span class="bx">${done[n] ? icon('check',14) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul>
+      <ul class="ings">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); return `<li class="${done[n] ? 'done' : ''}" data-si="${n}"><span class="bx">${done[n] ? icon('check',18) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul>
       <h2 class="sec-title" style="color:var(--paprika-text)">${L.st}</h2>
-      <ol class="steps">${vw.steps.map((t, n) => `<li data-ss="${n}" style="cursor:pointer;${sdone[n] ? 'opacity:.45' : ''}"><span class="num">${sdone[n] ? icon('check',14) : n + 1}</span><div>${esc(t)}</div></li>`).join('')}</ol>
+      <ol class="steps">${vw.steps.map((t, n) => `<li data-ss="${n}" style="cursor:pointer;${sdone[n] ? 'opacity:.45' : ''}"><span class="num">${sdone[n] ? icon('check',16) : n + 1}</span><div>${esc(t)}</div></li>`).join('')}</ol>
       ${vw.notes ? `<h2 class="sec-title" style="color:var(--paprika-text)">${L.notes}</h2><div class="notes">${esc(vw.notes)}</div>` : ''}
     </div>`;
   };
