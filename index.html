@@ -233,18 +233,18 @@ select.inp{appearance:none;-webkit-appearance:none}
 .pick .lrow{padding:6px}
 .pick .lrow .th{width:48px;height:48px}
 .shop{list-style:none;margin:8px 0 0;padding:0}
-.shop li{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 0;border-bottom:1px solid var(--soft);font-size:18px;font-weight:500;color:var(--text);line-height:1.45}
-.shop li .bxb{width:44px;height:44px;margin-inline-start:-9px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.shop li .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.shop li{display:flex;align-items:center;gap:8px;min-height:60px;padding:4px 0;border-bottom:1px solid var(--soft);font-size:20px;font-weight:500;color:var(--text);line-height:1.45}
+.shop li .bxb{width:44px;height:44px;margin-inline-start:-8px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shop li .bx{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
 .shop li.done .bx{background:var(--primary);border-color:var(--primary)}
 .shop li .tx{flex:1;min-width:0;overflow-wrap:anywhere}
 .shop li .tx .hint{font-weight:400}
 .shop li.done .tx{text-decoration:line-through;color:var(--muted)}
-.shop li .fr{display:block;font-size:14px;font-weight:400;color:var(--muted);text-decoration:none}
+.shop li .fr{display:block;font-size:15px;font-weight:400;color:var(--muted);text-decoration:none}
 .shop li .iconbtn{border:0;color:var(--muted)}
 .shop li.gone .nm{text-decoration:line-through;color:var(--muted)}
-.shop li .by{display:block;font-size:14px;font-weight:400;color:var(--paprika-text)}
-.shop li.cathd{min-height:0;padding:16px 0 6px;font-size:15px;font-weight:800;color:var(--paprika-text);border-bottom:1px solid var(--line)}
+.shop li .by{display:block;font-size:15px;font-weight:400;color:var(--paprika-text)}
+.shop li.cathd{min-height:0;padding:16px 0 6px;font-size:16px;font-weight:800;color:var(--paprika-text);border-bottom:1px solid var(--line)}
 .srcbtn{width:100%;height:auto;min-height:50px;margin-top:12px;padding:10px 16px;text-align:center;overflow-wrap:anywhere}
 .diag{font-size:12px;line-height:1.6;opacity:.8;min-height:18px;direction:rtl;text-align:start;overflow-wrap:anywhere}
 @media (min-width:700px){.wrap{padding-inline:28px}.brand{font-size:36px}}
@@ -316,7 +316,7 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.4.2';
+const APP_VERSION = '1.4.3';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -422,6 +422,7 @@ function normalizeRecipe(r){
   r.fav = r.favs.length > 0; r.needsReview = !!r.needsReview; r.deleted = !!r.deleted; r.metricDone = !!r.metricDone; if (!r.metricDone) delete r.metricDone;
   r.qtyWarn = Math.max(0, parseInt(r.qtyWarn, 10) || 0); r.qtyNoDesc = !!r.qtyNoDesc;
   if (!r.qtyWarn) { delete r.qtyWarn; delete r.qtyNoDesc; }
+  if (r.ingWarn) r.ingWarn = 1; else delete r.ingWarn;
   return r;
 }
 function num(v){ if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) && n > 0 ? n : null; }
@@ -831,7 +832,17 @@ const Gemini = {
     rankModels(lsJSON(LS.models, [])).forEach(m => list.push(m));
     return Array.from(new Set(list));
   },
+  /* الاستخراج: إذا طلع كلام Gemini الداخلي في المكونات، يعيد الطلب مرة بمستوى تفكير أعلى، ولو تكرر ينظّف السطور */
   async call(parts, opts = {}){
+    const j = await this._call1(parts, opts);
+    if (opts.schema !== EXTRACT_SCHEMA || opts._leakRetry || !ingLeaky(j)) return j;
+    let j2 = null;
+    try { j2 = await this._call1(parts, Object.assign({}, opts, {_leakRetry: true, thinkMin: 1})); }
+    catch (e) { if (opts.signal && opts.signal.aborted) throw e; }
+    if (j2 && j2.found !== false && (j2.ingredients || []).length && !ingLeaky(j2)) return j2;
+    ingClean(j); j._leak = true; return j;
+  },
+  async _call1(parts, opts = {}){
     try { return await this._call(parts, opts); }
     catch (e) {
       if (!(e instanceof GeminiError) || !e.allMissing || opts._retried) throw e;
@@ -839,7 +850,7 @@ const Gemini = {
       return await this._call(parts, Object.assign({}, opts, {_retried: true, _only: rankModels(lsJSON(LS.models, []))}));
     }
   },
-  async _call(parts, {schema, system, timeout=20000, signal, onTry, _only} = {}){
+  async _call(parts, {schema, system, timeout=20000, signal, onTry, _only, thinkMin} = {}){
     const key = this.key();
     if (!key) throw new GeminiError('لا يوجد مفتاح Gemini. أضفه من الإعدادات.');
     const ok = lsJSON(LS.modelOk, {});
@@ -848,7 +859,7 @@ const Gemini = {
     let lastDiag = '', tried = 0, missing = 0;
     for (const model of (_only && _only.length ? _only : this.order())) {
       tried++;
-      let tStart = ok.think[model] != null ? ok.think[model] : 0;
+      let tStart = Math.max(ok.think[model] != null ? ok.think[model] : 0, thinkMin || 0);
       let useSchema = !!schema;
       for (let ti = tStart; ti < THINK_VARIANTS.length; ti++) {
         if (signal && signal.aborted) throw new GeminiError('تم الإيقاف');
@@ -875,7 +886,7 @@ const Gemini = {
             const text = (txt || []).map(p => p.text || '').join('');
             const json = parseJsonLoose(text);
             if (!json) { msg = 'رد غير مفهوم'; throw new Error('parse'); }
-            ok.last = model; ok.think[model] = ti; lsSet(LS.modelOk, JSON.stringify(ok));
+            ok.last = model; if (!thinkMin) ok.think[model] = ti; lsSet(LS.modelOk, JSON.stringify(ok));
             return json;
           }
           msg = (data.error && data.error.message) || '';
@@ -965,6 +976,27 @@ function scriptLang(t){
   if (!ar && !la) return '';
   return ar >= la ? 'ar' : 'latin';
 }
+/* كلام النموذج الداخلي داخل خانات المكوّن (مثل «Wait» و«q=2, mu='g»). الوحدة لازم تكون قصيرة، وبالعربي في الوصفة العربية */
+const LEAK_RE = /=|\?|\bwait\b|\bhmm+\b|\bactually\b|\blet me\b|\bas written\b|\binstead of\b/i;
+function ingFieldBad(v, isU, ar){ v = String(v || ''); if (!v) return false; if (LEAK_RE.test(v)) return true; return isU && (v.length > 20 || (ar && /[A-Za-z]{2,}/.test(v))); }
+function ingBad(i, ar){ return !!i && (ingFieldBad(i.u, true, ar) || ['n', 'note', 'g'].some(k => ingFieldBad(i[k], false, ar))); }
+function ingLeaky(j){ if (!j || !Array.isArray(j.ingredients)) return false; const ar = writtenLang(j) === 'ar' || /^ar/i.test(j.lang || ''); return j.ingredients.some(i => ingBad(i, ar)); }
+function leakStrip(t, ar){
+  let x = String(t || '').replace(/[A-Za-z_]+\s*=\s*('[^']*'?|"[^"]*"?|[^\s,;]*)/g, ' ');
+  x = ar ? x.replace(/[A-Za-z?='"`]+/g, ' ') : x.replace(/\b(wait|hmm+|actually|let me|as written|instead of)\b[\s\S]*$/i, ' ').replace(/[?='"`]+/g, ' ');
+  return x.replace(/\s+/g, ' ').replace(/^[\s,،.;:\-]+|[\s,،.;:\-]+$/g, '').trim();
+}
+function ingClean(j){
+  const ar = writtenLang(j) === 'ar' || /^ar/i.test(j.lang || '');
+  const units = UNITS.slice().sort((a, b) => b.length - a.length);
+  j.ingredients.forEach(i => {
+    if (!ingBad(i, ar)) return;
+    if (ingFieldBad(i.u, true, ar)) { const raw = String(i.u || ''); const low = raw.toLowerCase(); const hit = units.find(un => low.includes(un.toLowerCase()) && (!ar || /[؀-ۿ]/.test(un))); i.u = hit || ''; }
+    for (const k of ['n', 'note', 'g']) if (ingFieldBad(i[k], false, ar)) i[k] = leakStrip(i[k], ar);
+    if (!String(i.n || '').trim()) i.n = ar ? 'مكوّن غير واضح' : 'Unclear ingredient';
+  });
+  j.confident = false;
+}
 function writtenLang(j){ return scriptLang([j.title].concat((j.ingredients || []).map(i => (i.n || '') + ' ' + (i.note || ''))).concat((j.steps || []).map(x => x.t || '')).join(' ')); }
 function fromAI(j, base){
   const wl = writtenLang(j);
@@ -977,6 +1009,7 @@ function fromAI(j, base){
     needsReview: !j.confident, metricDone: true
   }));
   if (r.lang === 'tl') r.lang = 'fil';
+  if (j._leak) { r.ingWarn = 1; r.needsReview = true; }
   r.steps.forEach(st => { st.ing = st.ing.filter(i => i < r.ingredients.length); if (st.min == null) st.min = guessMinutes(st.t); });
   guessStepIngs(r);
   return r;
@@ -1379,7 +1412,9 @@ function openFavSheet(r){
     });
   });
 }
-function qtyWarnHtml(r, act){ if (!r.qtyWarn) return ''; return `<div class="review warn">${icon('info',16)}<span style="flex:1">${r.qtyWarn === 1 ? 'مكوّن واحد' : r.qtyWarn === 2 ? 'مكوّنان' : r.qtyWarn + ' مكونات'} بدون كمية. ${r.qtyNoDesc ? 'تعذّرت قراءة وصف الفيديو، ولم يذكر الفيديو الكمية.' : 'لم تُذكر الكمية في الوصف ولا في الفيديو.'} راجع الأصل وأكملها.</span>${act ? `<button class="btn sm sec" data-act="qtyok">حسناً</button>` : ''}</div>`; }
+function qtyWarnHtml(r, act){ return ingWarnHtml(r, act) + qtyWarnHtml1(r, act); }
+function ingWarnHtml(r, act){ if (!r.ingWarn) return ''; return `<div class="review warn">${icon('info',16)}<span style="flex:1">ظهر نص غير مفهوم في بعض المكونات وتم حذفه. راجع المكونات وصحّحها إذا لزم.</span>${act ? `<button class="btn sm sec" data-act="ingok">حسناً</button>` : ''}</div>`; }
+function qtyWarnHtml1(r, act){ if (!r.qtyWarn) return ''; return `<div class="review warn">${icon('info',16)}<span style="flex:1">${r.qtyWarn === 1 ? 'مكوّن واحد' : r.qtyWarn === 2 ? 'مكوّنان' : r.qtyWarn + ' مكونات'} بدون كمية. ${r.qtyNoDesc ? 'تعذّرت قراءة وصف الفيديو، ولم يذكر الفيديو الكمية.' : 'لم تُذكر الكمية في الوصف ولا في الفيديو.'} راجع الأصل وأكملها.</span>${act ? `<button class="btn sm sec" data-act="qtyok">حسناً</button>` : ''}</div>`; }
 function renderRecipe(v, id){
   const r = S.all[id];
   if (!r || r.deleted) { v.innerHTML = `<div class="wrap"><div class="empty"><div>الوصفة غير موجودة.</div><a class="btn sec sm" href="#/">العودة إلى المكتبة</a></div></div>`; return; }
@@ -2406,7 +2441,7 @@ function renderShop(v){
   shopPurge();
   const items = shopItems(), groups = shopGroups(items), todo = groups.filter(g => !g.done), done = groups.filter(g => g.done);
   const gone = shopGroups(shopItems(true).filter(x => x.del)).sort((a, b) => b.delAt - a.delAt);
-  const li = g => `<li class="${g.done ? 'done' : ''}"><button class="bxb" data-act="shtog" data-v="${g.gid}" role="checkbox" aria-checked="${g.done}" aria-label="تم الشراء"><span class="bx">${g.done ? icon('check',16) : ''}</span></button><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:14px">(${esc(g.q)})</span>` : ''}</span>${g.by ? `<span class="by">${shopByLabel(g.by)}</span>` : ''}${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span><button class="iconbtn" data-act="shedit" data-v="${g.gid}" aria-label="تعديل الاسم والكمية">${icon('edit',17)}</button>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="حذف">${icon('close',16)}</button></li>`;
+  const li = g => `<li class="${g.done ? 'done' : ''}"><button class="bxb" data-act="shtog" data-v="${g.gid}" role="checkbox" aria-checked="${g.done}" aria-label="تم الشراء"><span class="bx">${g.done ? icon('check',18) : ''}</span></button><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:15px">(${esc(g.q)})</span>` : ''}</span>${g.by ? `<span class="by">${shopByLabel(g.by)}</span>` : ''}${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span><button class="iconbtn" data-act="shedit" data-v="${g.gid}" aria-label="تعديل الاسم والكمية">${icon('edit',17)}</button>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="حذف">${icon('close',16)}</button></li>`;
   const liGone = g => `<li class="gone"><span class="tx"><span class="nm" dir="auto">${esc(g.ar)}</span><span class="by">${shopDelLabel(g.del)}</span></span><button class="btn sec sm" data-act="shback" data-v="${g.gid}">إرجاع</button></li>`;
   const goneHtml = gone.length ? `<div class="row between" style="margin-top:18px"><h2 class="sec-title" style="margin:0">محذوفة (${gone.length})</h2><button class="btn sec sm" data-act="shcleardel">مسح المحذوفة</button></div><p class="hint" style="font-size:13px;margin:4px 0 0">يمكن إرجاع الغرض، وتُمسح المحذوفة تلقائياً بعد 7 أيام.</p><ul class="shop">${gone.map(liGone).join('')}</ul>` : '';
   const todoHtml = SHOP_CATS.map(c => { const l = todo.filter(g => g.cat === c); return l.length ? `<li class="cathd">${esc(c)}</li>` + l.map(li).join('') : ''; }).join('');
@@ -2636,6 +2671,7 @@ document.addEventListener('click', async e => {
     case 'reviewed': r.needsReview = false; await saveRecipe(r); rerender(); break;
     case 'metric': { if (!Gemini.key()) { toast('تحتاج هذه الميزة إلى مفتاح Gemini من الإعدادات'); break; } toast('جارٍ حساب الأوزان…', 20000); try { await computeMetric(r); await saveRecipe(r); toast('تم حساب الأوزان'); rerender(); } catch (e) { toast(e.message || 'تعذر الحساب', 4000); } break; }
     case 'qtyok': r.qtyWarn = 0; await saveRecipe(r); rerender(); break;
+    case 'ingok': r.ingWarn = 0; await saveRecipe(r); rerender(); break;
     case 'edit': go('#/edit/' + r.id); break;
     case 'lang': setLang(r, val); break;
     case 'retr': if (await confirmBox('ترجمة من جديد', 'ستُحذف أي تعديلات أجريتها على هذه الترجمة.', 'ترجم')) setLang(r, curLang(r), true); break;
@@ -2799,7 +2835,7 @@ async function renderShopView(id, lang){
     return out.sort((p, q) => p.x - q.x);
   };
   const ref = r => esc(r.kind + ':' + r.id);
-  const li = r => { const L = T[lang]; return `<li class="${r.d ? 'done' : ''}"><button class="bxb" data-bg="${ref(r)}" role="checkbox" aria-checked="${!!r.d}" aria-label="${L.done}"><span class="bx">${r.d ? icon('check',16) : ''}</span></button><span class="tx"><span dir="auto">${esc(String(r.name))}${r.q ? ` <span class="hint" style="font-size:14px" dir="auto">(${esc(String(r.q))})</span>` : ''}</span>${r.by ? `<span class="by">${r.by === 'k' ? L.byK : L.byO}</span>` : ''}</span><button class="iconbtn" data-bd="${ref(r)}" aria-label="${L.del}">${icon('close',16)}</button></li>`; };
+  const li = r => { const L = T[lang]; return `<li class="${r.d ? 'done' : ''}"><button class="bxb" data-bg="${ref(r)}" role="checkbox" aria-checked="${!!r.d}" aria-label="${L.done}"><span class="bx">${r.d ? icon('check',18) : ''}</span></button><span class="tx"><span dir="auto">${esc(String(r.name))}${r.q ? ` <span class="hint" style="font-size:15px" dir="auto">(${esc(String(r.q))})</span>` : ''}</span>${r.by ? `<span class="by">${r.by === 'k' ? L.byK : L.byO}</span>` : ''}</span><button class="iconbtn" data-bd="${ref(r)}" aria-label="${L.del}">${icon('close',16)}</button></li>`; };
   const liGone = r => { const L = T[lang]; return `<li class="gone"><span class="tx"><span class="nm" dir="auto">${esc(String(r.name))}</span><span class="by">${r.rb === 'k' ? L.delK : L.delO}</span></span><button class="btn sec sm" data-bb="${ref(r)}">${L.back}</button></li>`; };
   const listHtml = () => {
     const L = T[lang], rs = rows();
