@@ -159,8 +159,9 @@ select.inp{appearance:none;-webkit-appearance:none}
 .tabs button{padding:10px 0;border:0;border-bottom:3px solid transparent;background:transparent;font-size:18px;color:var(--muted)}
 .tabs button.on{border-bottom-color:var(--primary);color:var(--text);font-weight:800}
 .ings{list-style:none;margin:0;padding:0}
-.ings li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:20px;font-weight:500;line-height:1.55;cursor:pointer}
-.ings li .bx{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.ings li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:20px;font-weight:500;line-height:1.55;cursor:default}
+.ings li .bxb{width:44px;height:44px;margin-block:-7px;margin-inline-start:-8px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ings li .bx{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
 .ings li.done .bx{background:var(--primary);border-color:var(--primary)}
 .ings li.done .tx{text-decoration:line-through;color:var(--muted)}
 .ings .grp{font-size:16px;font-weight:800;color:var(--paprika-text);padding:14px 0 4px;border:0;cursor:default}
@@ -325,7 +326,7 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -1440,7 +1441,7 @@ function renderRecipe(v, id){
   let content = '';
   if (tab === 'ing') {
     let g = '';
-    content = (needsMetric(r) ? `<button class="chip" style="margin-top:12px;height:32px;font-size:13px" data-act="metric">${icon('refresh',14)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}" data-act="ingtog" data-i="${n}"><span class="bx">${done[n] ? icon('check',18) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">لا توجد مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
+    content = (needsMetric(r) ? `<button class="chip" style="margin-top:12px;height:32px;font-size:13px" data-act="metric">${icon('refresh',14)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}"><button class="bxb" data-act="ingtog" data-i="${n}" role="checkbox" aria-checked="${!!done[n]}" aria-label="تم"><span class="bx">${done[n] ? icon('check',18) : ''}</span></button><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">لا توجد مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
   } else if (tab === 'steps') {
     content = `<ol class="steps" dir="${dir}">${vw.steps.map((t, n) => `<li><span class="num">${n+1}</span><div>${esc(t)}${r.steps[n] && r.steps[n].min ? ` <span class="tm">${icon('clock',16)}${r.steps[n].min} د</span>` : ''}</div></li>`).join('') || '<li>لا توجد خطوات.</li>'}</ol>`;
   } else {
@@ -1772,8 +1773,7 @@ function pushPanel(){
   else if (p === 'denied') body = `<p class="hint" style="margin-bottom:0">التنبيهات مرفوضة لهذا التطبيق في إعدادات الجهاز.${Push.isApple() ? ' فعّلها من الإعدادات ثم الإشعارات ثم مطبخي، وارجع إلى هنا.' : ' فعّلها من إعدادات الموقع أو التطبيق، وارجع إلى هنا.'}</p>`;
   else if (!on) body = `<button class="btn sm" data-act="pushon">${icon('bell',16)}تفعيل التنبيهات</button>`;
   else body = `<button class="tgl" data-act="pushtimer" role="switch" aria-checked="${s.timer !== false}"><span>تنبيه انتهاء المؤقت</span><i></i></button>
-      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sec sm" data-act="pushtest">إرسال تنبيه تجريبي</button><button class="btn sec sm" data-act="pushoff">إيقاف التنبيهات</button></div>
-      <div class="hint" style="margin-top:8px">الحالة: مفعّلة على هذا الجهاز. كل جهاز يُفعَّل وحده.</div>`;
+      <div class="hint" style="margin-top:4px">كل جهاز يُفعَّل وحده.</div>`;
   return `<div class="panel" id="pushp">${head}${body}</div>`;
 }
 
@@ -2634,6 +2634,7 @@ function renderSettings(v){
     <details class="panel adv" id="advd" ${S.ui.advOpen ? 'open' : ''}><summary><span class="row" style="gap:8px">${icon('gear')}<b style="font-size:16px;flex:1">إعدادات متقدمة</b></span></summary>
       ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (الأسرع المتاح)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
       <button class="btn sec sm" data-act="speed" style="margin-top:10px">اختبار السرعة</button><div id="speedres" class="hint" style="margin-top:8px"></div>` : `<p class="hint">يظهر النموذج واختبار السرعة بعد إضافة مفتاح Gemini.</p>`}
+      ${Push.on() ? `<div class="field" style="margin-top:14px"><label>تنبيه تجريبي</label><p class="hint" style="margin-top:0">يصل إلى هذا الجهاز بعد 10 ثوانٍ، للتأكد من أن التنبيهات تعمل.</p><button class="btn sec sm" data-act="pushtest">${icon('bell',16)}إرسال تنبيه تجريبي</button></div>` : ''}
       ${S.ui.dev ? `<div class="field" style="margin-top:14px"><label for="s_worker">الوسيط (Cloudflare)</label>
       <p class="hint" style="margin-top:0">يفتح روابط مواقع التواصل ومواقع الوصفات. مضبوط مسبقاً، فلا تغيّره.</p>
       <input class="inp" id="s_worker" dir="ltr" value="${esc(lsGet(LS.worker) || CONFIG.WORKER_URL)}" placeholder="https://matbakhi.name.workers.dev">
@@ -2805,7 +2806,7 @@ document.addEventListener('click', async e => {
     case 'trsave': { const t = r.tr[S.ui.editTr.lang]; t.title = $('#t_title').value.trim(); $$('[data-ti]').forEach(inp => { const n = +inp.dataset.ti; t.ingredients[n] = Object.assign({}, t.ingredients[n] || {}, {u:'', n: inp.value.trim(), note:''}); }); $$('[data-ts]').forEach(ta => { t.steps[+ta.dataset.ts] = ta.value.trim(); }); t.notes = $('#t_notes').value.trim(); await saveRecipe(r); S.ui.editTr = null; toast('تم حفظ الترجمة'); go('#/r/' + r.id); break; }
     case 'serv': { const base = r.servings || 1; const cur = S.ui.serv[r.id] || base; const step = r.servings ? 1 : 0.5; S.ui.serv[r.id] = Math.max(step, Math.min(99, cur + step * Number(val))); rerender(); break; }
     case 'tab': S.ui.tab[r.id] = val; rerender(); break;
-    case 'ingtog': { const d = S.ui.done[r.id]; const n = b.dataset.i; d[n] = !d[n]; b.classList.toggle('done', !!d[n]); b.querySelector('.bx').innerHTML = d[n] ? icon('check',18) : ''; break; }
+    case 'ingtog': { const d = S.ui.done[r.id]; const n = b.dataset.i; d[n] = !d[n]; const li = b.closest('li'); if (li) li.classList.toggle('done', !!d[n]); b.setAttribute('aria-checked', String(!!d[n])); b.querySelector('.bx').innerHTML = d[n] ? icon('check',18) : ''; break; }
     case 'cook': startCook(r); break;
     case 'share': openShare(r); break;
     case 'del': if (await confirmBox('حذف الوصفة', 'ستُحذف من كل أجهزتك.', 'حذف', true)) { await deleteRecipe(r.id); toast('تم حذف الوصفة'); go('#/'); } break;
@@ -2834,7 +2835,6 @@ document.addEventListener('click', async e => {
       else if (res === 'unsupported') toast('هذا الجهاز لا يدعم التنبيهات');
       rerender(); break;
     }
-    case 'pushoff': await Push.disable(); toast('توقفت التنبيهات على هذا الجهاز'); rerender(); break;
     case 'pushtimer': { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(v)); try { await Push.setTimer(v); } catch(err) { toast('تعذّر الحفظ في الوسيط، حاول مرة أخرى'); } break; }
     case 'pushtest': {
       b.disabled = true;
@@ -2932,7 +2932,7 @@ async function renderShareView(id, lang, userMode){
       <div class="hint" style="font-size:14px">${r.totalTime ? r.totalTime + ' ' + L.min : ''}</div>
       ${r.servings ? `<div class="stepper"><span style="font-size:15px;font-weight:700">${L.serv} ${serv} ${L.ppl}</span><div class="ctl"><button data-sv="-1" aria-label="-">−</button><button class="p" data-sv="1" aria-label="+">+</button></div></div>` : ''}
       <h2 class="sec-title" style="color:var(--paprika-text)">${L.ing}</h2>
-      <ul class="ings">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); return `<li class="${done[n] ? 'done' : ''}" data-si="${n}"><span class="bx">${done[n] ? icon('check',18) : ''}</span><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul>
+      <ul class="ings">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); return `<li class="${done[n] ? 'done' : ''}"><button class="bxb" data-si="${n}" role="checkbox" aria-checked="${!!done[n]}" aria-label="${lang === 'ar' ? 'تم' : 'Done'}"><span class="bx">${done[n] ? icon('check',18) : ''}</span></button><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul>
       <h2 class="sec-title" style="color:var(--paprika-text)">${L.st}</h2>
       <ol class="steps">${vw.steps.map((t, n) => `<li data-ss="${n}" style="cursor:pointer;${sdone[n] ? 'opacity:.45' : ''}"><span class="num">${sdone[n] ? icon('check',16) : n + 1}</span><div>${esc(t)}</div></li>`).join('')}</ol>
       ${vw.notes ? `<h2 class="sec-title" style="color:var(--paprika-text)">${L.notes}</h2><div class="notes">${esc(vw.notes)}</div>` : ''}
