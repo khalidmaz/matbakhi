@@ -245,7 +245,6 @@ select.inp{appearance:none;-webkit-appearance:none}
 .shop li .by{display:block;font-size:12px;color:var(--paprika-text)}
 .shop li.cathd{min-height:0;padding:16px 0 6px;font-size:13px;font-weight:800;color:var(--paprika-text);cursor:default;border-bottom:1px solid var(--line)}
 .diag{font-size:12px;line-height:1.6;opacity:.8;min-height:18px;direction:rtl;text-align:start;overflow-wrap:anywhere}
-.alarm .diag{max-width:min(92vw,520px);text-align:center;margin-top:6px}
 @media (min-width:700px){.wrap{padding-inline:28px}.brand{font-size:36px}}
 </style>
 </head>
@@ -315,7 +314,7 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
@@ -1326,7 +1325,7 @@ function renderLibrary(v){
     ${inbox}${failed}
     ${review && !f.review ? `<button class="banner" data-act="review"><span>${review === 1 ? 'وصفة واحدة' : review + ' وصفات'} بانتظار الترتيب</span><b>رتّبها</b></button>` : ''}
     ${f.review ? `<button class="banner" data-act="review"><span>عرض الوصفات التي بانتظار الترتيب</span><b>عرض الكل</b></button>` : ''}
-    ${all.length ? `<div id="libres">${libResults()}</div>` : `<div class="empty"><div class="big">${icon('bowl',32)}</div><div style="font-size:18px;font-weight:800;color:var(--text)">ابدأ مكتبة وصفاتك</div><div>الصق رابطاً من انستقرام أو تيك توك أو أي موقع، أو صوّر وصفة من كتاب.</div><a class="btn pap" href="#/add">${icon('plus')}إضافة أول وصفة</a></div>`}
+    ${all.length ? `<div id="libres">${libResults()}</div>` : `<div class="empty"><div class="big">${icon('bowl',32)}</div><div style="font-size:18px;font-weight:800;color:var(--text)">ابدأ مكتبة وصفاتك</div><div>الصق رابطاً من مواقع التواصل أو أي موقع وصفات، أو صوّر وصفة من كتاب.</div><a class="btn pap" href="#/add">${icon('plus')}إضافة أول وصفة</a></div>`}
   </div>
   ${all.length ? `<a class="fab" href="#/add">${icon('plus',18)}إضافة وصفة</a>` : ''}
   ${tabbar('lib')}`;
@@ -1566,22 +1565,11 @@ function openCook(r, startAt=0){
   /* مدى أوسع: أول رنة 0.01 وآخر رنة 1.0، بخطوات متساوية للأذن */
   function waVol(level){ return 0.01 * Math.pow(100, Math.min(1, Math.max(0, level))); }
   function beepWA(level){ const a = audio(); if (!a) return; try { const t0 = a.currentTime, vol = waVol(level); [0, .35, .7].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(vol, t0 + d); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .3); o.start(t0 + d); o.stop(t0 + d + .3); }); } catch(e){} }
-  /* تشخيص مؤقت للارتفاع التدريجي: سطر في شاشة التنبيه يتحدث مع كل رنة (لتجربة وحدة على المؤقت الحقيقي، وبعدها ينشال) */
-  let diagLine = '';
-  function diagSet(t){ diagLine = t; const b = alarmEl && $('.diag', alarmEl); if (b) b.textContent = t; }
-  function sessType(){ try { return navigator.audioSession ? String(navigator.audioSession.type) : 'غير مدعوم'; } catch(e){ return 'خطأ'; } }
-  function sayWA(lv, head, why){ diagSet(`${head} · Web Audio${why ? ' (' + why + ')' : ''} · القوة ${waVol(lv).toFixed(2)} · الحالة ${actx ? actx.state : 'غير متاح'} · وضع الصوت ${sessType()}`); }
-  function playFile(lv, head, why){
-    let idx = -1;
-    idx = Chime.play(lv, res => diagSet(`${head} · ملف الصوت احتياطاً (${why}) · ${res === true ? `الملف ${idx + 1} من 6 · قُبل التشغيل` : 'رُفض: ' + res} · وضع الصوت ${sessType()}`), true);
-    if (idx < 0) diagSet(`${head} · ${why} · ملف الصوت غير جاهز`);
-  }
   function beep(){
-    const lv = ringLevel(), head = `الثانية ${Math.round((now() - ringStart) / 1000)} · الدرجة ${Math.round(lv * 100)}%`;
-    const a = audio();
-    if (a && a.state === 'running') { beepWA(lv); sayWA(lv, head, ''); }
-    else if (a) Promise.resolve(a.resume()).then(() => { if (a.state === 'running') { beepWA(lv); sayWA(lv, head, 'بعد الاستئناف'); } else playFile(lv, head, 'Web Audio ' + a.state); }).catch(err => playFile(lv, head, 'Web Audio ' + ((err && err.name) || 'خطأ')));
-    else playFile(lv, head, 'Web Audio غير متاح');
+    const lv = ringLevel(), a = audio();
+    if (a && a.state === 'running') beepWA(lv);
+    else if (a) Promise.resolve(a.resume()).then(() => { if (a.state === 'running') beepWA(lv); else Chime.play(lv, null, true); }).catch(() => Chime.play(lv, null, true));
+    else Chime.play(lv, null, true); // ملف الصوت احتياطاً بس
     try { navigator.vibrate && navigator.vibrate([300,150,300,150,300]); } catch(e){}
   }
   function ring(n){
@@ -1589,7 +1577,7 @@ function openCook(r, startAt=0){
     if (!ringLoop) { ringStart = now(); audioMode('playback'); beep(); ringLoop = setInterval(() => { if (now() - ringStart >= 120000) { stopRing(); return; } beep(); }, 2000); }
     if (!alarmEl) { alarmEl = document.createElement('div'); alarmEl.className = 'alarm'; alarmEl.setAttribute('role', 'alertdialog'); document.body.appendChild(alarmEl); alarmEl.addEventListener('click', e => { if (e.target.closest('[data-stop]')) stopRing(); }); }
     const list = Array.from(ringing).sort((a, b) => a - b);
-    alarmEl.innerHTML = `${icon('clock',56)}<div class="big">${list.length === 1 ? `انتهى مؤقت الخطوة ${list[0] + 1}` : `انتهت مؤقتات الخطوات ${list.map(x => x + 1).join('، ')}`}</div><button data-stop>إيقاف</button><div class="diag">${esc(diagLine)}</div>`;
+    alarmEl.innerHTML = `${icon('clock',56)}<div class="big">${list.length === 1 ? `انتهى مؤقت الخطوة ${list[0] + 1}` : `انتهت مؤقتات الخطوات ${list.map(x => x + 1).join('، ')}`}</div><button data-stop>إيقاف</button>`;
   }
   /* الإيقاف (باليد أو بعد دقيقتين) يرجّع المؤقت اللي خلص لحالته الأولى: زر «ابدأ» والوقت الأصلي، وينشال من شريط المؤقتات */
   function stopRing(){
@@ -1628,7 +1616,7 @@ function appBaseUrl(){ return location.origin + location.pathname.replace(/index
 function appShareText(){
   const L = [
     '*مطبخي*',
-    'تطبيق تجمع فيه الوصفات التي تشاهدها في انستقرام ويوتيوب والمواقع، ويرتّبها ويصنّفها لك تلقائياً.',
+    'تطبيق تجمع فيه الوصفات التي تشاهدها في مواقع التواصل ومواقع الوصفات، ويرتّبها ويصنّفها لك تلقائياً.',
     '',
     '*أبرز المميزات:*',
     '• احفظ الوصفة من الرابط أو الصورة أو لقطة الشاشة، ويستخرج التطبيق المكونات والخطوات.',
@@ -1653,7 +1641,7 @@ function appShareText(){
     'في الإعدادات اكتب رمزاً سرياً خاصاً بك (6 خانات على الأقل فيها حرف ورقم ورمز، مثل Kh#2026@mt) واضغط «ربط»، ثم اكتب الرمز نفسه في أجهزتك الأخرى.',
     '',
     '*للآيفون (اختياري):*',
-    'اختصار يحفظ الوصفة من زر المشاركة في انستقرام ويوتيوب (يحتاج إلى المزامنة): ' + CONFIG.SC_SAVE,
+    'اختصار يحفظ الوصفة من زر المشاركة في مواقع التواصل والمتصفح (يحتاج إلى المزامنة): ' + CONFIG.SC_SAVE,
     'اختصار يضبط مؤقت الساعة من وضع الطبخ: ' + CONFIG.SC_TIMER
   ];
   return L.join('\n');
@@ -1867,18 +1855,18 @@ function renderAdd(v){
     <div class="topbar"><h1 class="brand" style="font-size:28px">إضافة وصفة</h1><a class="iconbtn" href="#/" aria-label="إغلاق">${icon('close',18)}</a></div>
     ${!keyOk ? `<div class="review" style="margin-top:12px;flex-wrap:wrap"><span style="flex:1;min-width:180px">لكي يقرأ التطبيق الروابط والصور يحتاج إلى مفتاح Gemini المجاني. وحتى تضيفه يمكنك كتابة الوصفة يدوياً.</span><button class="btn sm" data-act="keyhow">كيف أحصل على المفتاح؟</button></div>` : ''}
     <div class="field"><label for="a_url">رابط الوصفة</label>
-      <div class="row" style="gap:8px"><input class="inp" id="a_url" dir="ltr" inputmode="url" placeholder="https://www.instagram.com/reel/…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="paste">لصق</button></div>
-      <span class="hint">انستقرام، تيك توك، يوتيوب، فيسبوك، أو أي موقع وصفات</span>
+      <div class="row" style="gap:8px"><input class="inp" id="a_url" dir="ltr" inputmode="url" placeholder="https://…" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="paste">لصق</button></div>
+      <span class="hint">مواقع التواصل أو أي موقع وصفات</span>
       <button class="btn pap" data-act="addurl" style="margin-top:6px">${icon('download',18)}استخراج الوصفة</button>
     </div>
     <div class="opts">
       <button class="opt" data-act="addcam">${icon('camera')}تصوير بالكاميرا</button>
-      <button class="opt" data-act="addpic">${icon('image')}صورة أو لقطة شاشة</button>
+      <button class="opt" data-act="addpic">${icon('image')}صورة من الألبوم</button>
       <button class="opt" data-act="addtext">${icon('clip')}لصق نص</button>
       <button class="opt" data-act="addmanual">${icon('edit')}كتابة يدوية</button>
     </div>
     <div id="proc"></div>
-    <div class="panel" style="margin-top:16px;background:var(--sand);border:0;color:var(--sand-text)"><b>في الآيفون:</b> اختصار «احفظ في مطبخي» يحفظ الوصفة من زر المشاركة في انستقرام مباشرة (يحتاج إلى المزامنة). تجده في دليل الاستخدام.</div>
+    <div class="panel" style="margin-top:16px;background:var(--sand);border:0;color:var(--sand-text)"><b>في الآيفون:</b> اختصار «احفظ في مطبخي» يحفظ الوصفة من زر المشاركة في مواقع التواصل والمتصفح مباشرة (يحتاج إلى المزامنة). تجده في دليل الاستخدام.</div>
   </div>`;
   if (S.pendingAdd) { const u = S.pendingAdd; S.pendingAdd = null; $('#a_url').value = u; runImport('url', u); }
   else if (S.pendingText) { const t = S.pendingText; S.pendingText = null; openPasteText(t); }
@@ -2035,8 +2023,8 @@ function openToWeek(r){
 }
 /* المشتريات: كل غرض فيه at، والمحذوف يبقى {d:1} شوي عشان ينحذف من الأجهزة الثانية */
 function shopAll(){ const o = lsJSON(LS.shop, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
-/* del: محذوف ويظهر تحت «محذوفة» ('o' حذفه صاحب القائمة، 'k' حذفه المشتري). by: 'k' أضافه المشتري من الرابط. withDel: يشمل المحذوفة */
-function shopItems(withDel){ return Object.entries(shopAll()).filter(([, v]) => v && typeof v === 'object' && !v.d && typeof v.n === 'string' && (withDel || !v.del)).map(([id, v]) => ({id, n: v.n, u: String(v.u || ''), q: num(v.q), from: String(v.from || ''), done: !!v.done, auto: !!v.auto, o: Number(v.o) || 0, key: String(v.key || ''), cat: SHOP_CATS.includes(v.cat) ? v.cat : '', at: Number(v.at) || 0, del: v.del ? (v.del === 'k' ? 'k' : 'o') : '', delAt: Number(v.delAt) || 0, by: v.by === 'k' ? 'k' : '', ak: String(v.ak || '')})); }
+/* nm وqt: الاسم والكمية بعد تعديل صاحب القائمة (يتقدمون على اسم Gemini وكمية الوصفات). del: محذوف ويظهر تحت «محذوفة» ('o' حذفه صاحب القائمة، 'k' حذفه المشتري). by: 'k' أضافه المشتري من الرابط. withDel: يشمل المحذوفة */
+function shopItems(withDel){ return Object.entries(shopAll()).filter(([, v]) => v && typeof v === 'object' && !v.d && typeof v.n === 'string' && (withDel || !v.del)).map(([id, v]) => ({id, n: v.n, u: String(v.u || ''), q: num(v.q), from: String(v.from || ''), done: !!v.done, auto: !!v.auto, o: Number(v.o) || 0, key: String(v.key || ''), cat: SHOP_CATS.includes(v.cat) ? v.cat : '', at: Number(v.at) || 0, del: v.del ? (v.del === 'k' ? 'k' : 'o') : '', delAt: Number(v.delAt) || 0, by: v.by === 'k' ? 'k' : '', ak: String(v.ak || ''), nm: typeof v.nm === 'string' ? v.nm : '', qt: typeof v.qt === 'string' ? v.qt : ''})); }
 /* أقسام المشتريات بترتيب ممرات السوبرماركت. القسم ينحفظ مع كل غرض في shop بالحقل cat (اسم القسم بالعربي) عشان يقراه تطبيق ثاني */
 const SHOP_CATS = ['لحوم ودواجن','أسماك وبحريات','خضروات','فواكه','ألبان وأجبان وبيض','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','مشروبات','أخرى'];
 const SHOP_CATS_EN = ['Meat & poultry','Fish & seafood','Vegetables','Fruit','Dairy, cheese & eggs','Bakery','Rice, grains & legumes','Pasta & noodles','Sauces & canned food','Spices & seasonings','Oils & fats','Flour, sugar & baking','Drinks','Other'];
@@ -2118,10 +2106,13 @@ function shopGroups(items){
     const k0 = shopNameKey(x.n), nm = names[k0];
     const key = (x.del ? 'x|' : '') + (nm && nm.ar ? 'a:' + shopNameKey(nm.ar) : 'k:' + (k0 || x.id)); // المحذوف مجموعة منفصلة
     let g = map.get(key);
-    if (!g) { g = {gid: 'g' + shopHash(key), key, items: [], ids: [], ar: nm && nm.ar || '', en: nm && nm.en || '', cat: x.cat || 'أخرى', o: x.o, at: 0, from: [], qty: [], del: '', delAt: -1, hasK: false, hasO: false}; map.set(key, g); }
+    if (!g) { g = {gid: 'g' + shopHash(key), key, items: [], ids: [], ar: nm && nm.ar || '', en: nm && nm.en || '', cat: x.cat || 'أخرى', o: x.o, at: 0, from: [], qty: [], del: '', delAt: -1, hasK: false, hasO: false, nm: '', qt: '', aks: []}; map.set(key, g); }
     g.items.push(x); g.ids.push(x.id); g.at = Math.max(g.at, x.at);
     if (x.delAt >= g.delAt) { g.delAt = x.delAt; if (x.del) g.del = x.del; }
     if (x.by === 'k') g.hasK = true; else if (!x.auto) g.hasO = true;
+    if (x.nm && !g.nm) g.nm = x.nm;
+    if (x.qt && !g.qt) g.qt = x.qt;
+    if (x.ak && !g.aks.includes(x.ak)) g.aks.push(x.ak);
     if (!g.en && nm && nm.en) g.en = nm.en;
     for (const f of String(x.from || '').replace(/…$/, '').split('، ')) if (f && !g.from.includes(f)) g.from.push(f);
     if (!x.auto && (x.q != null || x.u)) g.qty.push([x.q != null ? fmtNum(x.q) : '', x.u].filter(Boolean).join(' '));
@@ -2130,9 +2121,10 @@ function shopGroups(items){
     const plain = g.items.map(x => x.n.replace(/\s*[(（].*$/, '').trim() || x.n).sort((a, b) => a.length - b.length)[0];
     if (!g.ar) g.ar = plain;
     if (!g.en) g.en = /[؀-ۿ]/.test(plain) ? g.ar : plain;
+    if (g.nm) { g.ar = g.nm; g.en = g.nm; } // اسم عدّله صاحب القائمة
     g.done = g.items.every(x => x.done);
     g.by = g.hasK ? 'k' : g.hasO ? 'o' : ''; // أغراض الوصفات بدون علامة
-    g.q = g.qty.join('، ');
+    g.q = g.qt || g.qty.join('، ');
     g.fromTxt = g.from.slice(0, 3).join('، ') + (g.from.length > 3 ? '…' : '');
     return g;
   });
@@ -2149,7 +2141,7 @@ const ShopLink = {
   active(){ const l = this.get(); return l && !l.off && dbUrl() ? l : null; },
   url(lang){ const l = this.active(); if (!l) return ''; const u = new URL(location.href); u.hash = ''; u.search = '?b=' + l.id + '&l=' + (lang === 'en' ? 'en' : 'ar'); return u.toString(); },
   /* s: من أضاف الغرض ('k' المشتري، 'o' صاحب القائمة، '' من الوصفات). o.r: محذوف، وo.by: مين حذفه */
-  payload(){ const out = {}; shopGroups(shopItems(true)).forEach((g, i) => { out[g.gid] = {ar: g.ar, en: g.en, cat: g.cat, x: i, q: g.q || '', s: g.by, o: {d: g.done, r: !!g.del, by: g.del || '', at: g.at}}; }); return out; },
+  payload(){ const out = {}; shopGroups(shopItems(true)).forEach((g, i) => { out[g.gid] = {ar: g.ar, en: g.en, cat: g.cat, x: i, q: g.q || '', s: g.by, a: g.aks.join(','), o: {d: g.done, r: !!g.del, by: g.del || '', at: g.at}}; }); return out; },
   async create(){
     if (!dbUrl()) throw new Error('رابط الصفحة يحتاج إعداد Firebase أولاً.');
     const id = uid(18), w = uid(24), t = now();
@@ -2174,7 +2166,7 @@ const ShopLink = {
   schedule(){ if (!this.active()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.sync(), 1500); },
   async sync(){
     const l = this.active(); if (!l || this.busy || !navigator.onLine) return;
-    this.busy = true; let changed = false, imported = false;
+    this.busy = true; let changed = false, imported = false; const newNames = [];
     try {
       shopPurge();
       const res = await fetch(`${dbUrl()}/l/${l.id}/c.json`); if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2199,13 +2191,15 @@ const ShopLink = {
         doneA.push(ak);
         if (!a || typeof a !== 'object' || typeof a.t !== 'string' || !a.t.trim() || have.has(ak)) continue;
         const extra = {by: 'k', ak, done: a.d === true}; if (a.r === true) { extra.del = 'k'; extra.delAt = t; }
-        all[uid()] = shopNewItem(a.t.replace(/\s+/g, ' ').trim().slice(0, 80), extra); have.add(ak); changed = true; imported = true;
+        const nt = a.t.replace(/\s+/g, ' ').trim().slice(0, 80);
+        all[uid()] = shopNewItem(nt, extra); have.add(ak); changed = true; imported = true;
+        if (a.r !== true) newNames.push(nt);
       }
       if (changed) { lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); }
       const mine = this.payload(), patch = {};
       for (const [gid, v] of Object.entries(mine)) {
         const rv = remote[gid] && typeof remote[gid] === 'object' ? remote[gid] : {};
-        for (const f of ['ar','en','cat','x','q','s']) if (rv[f] !== v[f]) patch[`c/i/${gid}/${f}`] = v[f];
+        for (const f of ['ar','en','cat','x','q','s','a']) if ((rv[f] == null ? '' : rv[f]) !== v[f]) patch[`c/i/${gid}/${f}`] = v[f];
         const ro = rv.o || {}; if (ro.d !== v.o.d || !!ro.r !== v.o.r || (ro.by || '') !== v.o.by || (Number(ro.at) || 0) < v.o.at) patch[`c/i/${gid}/o`] = v.o;
       }
       for (const gid of Object.keys(remote)) if (!mine[gid]) patch['c/i/' + gid] = null;
@@ -2218,9 +2212,16 @@ const ShopLink = {
     } catch (e) {}
     finally { this.busy = false; }
     if (imported) shopAskAI();
+    if (newNames.length) shopAddedNotice(newNames);
     if (changed && location.hash === '#/shop') softRerender();
   }
 };
+/* تنبيه داخل التطبيق لما توصل أغراض أضافها المشتري */
+function shopCountAr(n){ return n === 1 ? 'غرضاً' : n === 2 ? 'غرضين' : n <= 10 ? n + ' أغراض' : n + ' غرضاً'; }
+function shopAddedNotice(names){
+  const n = names.length, list = names.slice(0, 5).join('، ') + (n > 5 ? '…' : '');
+  toast(`أضاف المشتري ${shopCountAr(n)}: ${list}`, 7000);
+}
 /* نافذة المشاركة: اللغة، ثم رابط الصفحة أو النص */
 function openShopShare(){
   let lang = lsGet(LS.shopLang) === 'en' ? 'en' : 'ar';
@@ -2263,6 +2264,34 @@ function openShopShare(){
       } catch (err) { msg(err.message || 'حدث خطأ'); }
       $$('[data-x]', el).forEach(b => b.disabled = false);
     });
+  });
+}
+/* تعديل اسم الغرض وكميته: ينحفظ في كل أغراض السطر (nm وqt)، ويبقى لو انبنت القائمة من جديد، ويوصل لصفحة المشتري */
+function openShopEdit(gid){
+  const g = shopGroupById(gid); if (!g) return;
+  const edited = !!(g.nm || g.qt);
+  sheet(`<h3>تعديل الغرض</h3>
+    <label class="hint" for="se_n" style="display:block;margin-top:10px">الاسم</label>
+    <input class="inp" id="se_n" maxlength="60" dir="auto" autocomplete="off" value="${esc(g.ar)}">
+    <label class="hint" for="se_q" style="display:block;margin-top:10px">الكمية (اختياري)</label>
+    <input class="inp" id="se_q" maxlength="40" dir="auto" autocomplete="off" placeholder="مثل: 2 كيلو" value="${esc(g.q || '')}">
+    ${edited ? `<button class="linkbtn" data-x="orig" style="min-height:44px;margin-top:4px">إرجاع الاسم والكمية الأصلية</button>` : ''}
+    <div class="acts"><button class="btn sec" data-x="no">إلغاء</button><button class="btn" data-x="ok">حفظ</button></div>`, (el, close) => {
+    const save = mode => {
+      const all = shopAll(), t = now();
+      let nm = '', qt = '';
+      if (mode === 'ok') {
+        nm = $('#se_n', el).value.replace(/\s+/g, ' ').trim().slice(0, 60);
+        qt = $('#se_q', el).value.replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!nm) { toast('اكتب اسم الغرض'); $('#se_n', el).focus(); return; }
+        if (nm === g.ar && !g.nm) nm = ''; // الاسم ما تغيّر
+        if (qt === (g.q || '') && !g.qt) qt = '';
+      }
+      g.ids.forEach(id => { const v = all[id]; if (!v || v.d) return; const nv = Object.assign({}, v, {at: t}); delete nv.nm; delete nv.qt; if (nm) nv.nm = nm; if (qt) nv.qt = qt; all[id] = nv; });
+      shopSave(all); close(); rerender();
+    };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'no') { close(); return; } save(b.dataset.x); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('input')) { e.preventDefault(); save('ok'); } });
   });
 }
 function openShopCat(gid){
@@ -2339,9 +2368,9 @@ function weekToShop(){
   const list = weekIngredients(S.ui.weekOff || 0);
   if (!list.length) { toast('لا توجد مكونات في وصفات هذا الأسبوع'); return; }
   const all = shopAll(), t = now();
-  const doneKeys = new Set();
-  for (const [id, v] of Object.entries(all)) if (v && !v.d && v.auto) { if (v.done) doneKeys.add(String(v.key || '')); all[id] = {d: 1, at: t}; }
-  list.forEach((it, i) => { all[uid()] = {n: it.n, u: it.u, q: it.q, from: it.from, done: doneKeys.has(it.key), auto: true, o: t + i, key: it.key, cat: shopCatOf(it.n), at: t}; });
+  const doneKeys = new Set(), edits = new Map();
+  for (const [id, v] of Object.entries(all)) if (v && !v.d && v.auto) { const k = String(v.key || ''); if (v.done) doneKeys.add(k); if (v.nm || v.qt) edits.set(k, {nm: v.nm || '', qt: v.qt || ''}); all[id] = {d: 1, at: t}; }
+  list.forEach((it, i) => { const ed = edits.get(it.key); all[uid()] = Object.assign({n: it.n, u: it.u, q: it.q, from: it.from, done: doneKeys.has(it.key), auto: true, o: t + i, key: it.key, cat: shopCatOf(it.n), at: t}, ed && ed.nm ? {nm: ed.nm} : {}, ed && ed.qt ? {qt: ed.qt} : {}); });
   shopSave(all);
   toast(`أُضيفت الأغراض إلى قائمة المشتريات (${list.length})`);
   go('#/shop');
@@ -2368,7 +2397,7 @@ function renderShop(v){
   shopPurge();
   const items = shopItems(), groups = shopGroups(items), todo = groups.filter(g => !g.done), done = groups.filter(g => g.done);
   const gone = shopGroups(shopItems(true).filter(x => x.del)).sort((a, b) => b.delAt - a.delAt);
-  const li = g => `<li class="${g.done ? 'done' : ''}" data-act="shtog" data-v="${g.gid}"><span class="bx">${g.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:14px">(${esc(g.q)})</span>` : ''}</span>${g.by ? `<span class="by">${shopByLabel(g.by)}</span>` : ''}${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="حذف">${icon('close',16)}</button></li>`;
+  const li = g => `<li class="${g.done ? 'done' : ''}" data-act="shtog" data-v="${g.gid}"><span class="bx">${g.done ? icon('check',14) : ''}</span><span class="tx"><span dir="auto">${esc(g.ar)}${g.q ? ` <span class="hint" style="font-size:14px">(${esc(g.q)})</span>` : ''}</span>${g.by ? `<span class="by">${shopByLabel(g.by)}</span>` : ''}${g.fromTxt ? `<span class="fr" dir="auto">${esc(g.fromTxt)}</span>` : ''}</span><button class="iconbtn" data-act="shedit" data-v="${g.gid}" aria-label="تعديل الاسم والكمية">${icon('edit',17)}</button>${g.done ? '' : `<button class="iconbtn" data-act="shcat" data-v="${g.gid}" aria-label="تغيير القسم">${icon('tag',17)}</button>`}<button class="iconbtn" data-act="shdel" data-v="${g.gid}" aria-label="حذف">${icon('close',16)}</button></li>`;
   const liGone = g => `<li class="gone"><span class="tx"><span class="nm" dir="auto">${esc(g.ar)}</span><span class="by">${shopDelLabel(g.del)}</span></span><button class="btn sec sm" data-act="shback" data-v="${g.gid}">إرجاع</button></li>`;
   const goneHtml = gone.length ? `<div class="row between" style="margin-top:18px"><h2 class="sec-title" style="margin:0">محذوفة (${gone.length})</h2><button class="btn sec sm" data-act="shcleardel">مسح المحذوفة</button></div><p class="hint" style="font-size:13px;margin:4px 0 0">يمكن إرجاع الغرض، وتُمسح المحذوفة تلقائياً بعد 7 أيام.</p><ul class="shop">${gone.map(liGone).join('')}</ul>` : '';
   const todoHtml = SHOP_CATS.map(c => { const l = todo.filter(g => g.cat === c); return l.length ? `<li class="cathd">${esc(c)}</li>` + l.map(li).join('') : ''; }).join('');
@@ -2438,7 +2467,7 @@ function renderSettings(v){
       ${key ? `<div class="field"><label for="s_model">النموذج المفضّل</label><select class="inp" id="s_model"><option value="">تلقائي (الأسرع المتاح)</option>${Array.from(new Set(models.concat(DEFAULT_MODELS, pref ? [pref] : []))).map(m => `<option ${pref === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
       <button class="btn sec sm" data-act="speed" style="margin-top:10px">اختبار السرعة</button><div id="speedres" class="hint" style="margin-top:8px"></div>` : `<p class="hint">يظهر النموذج واختبار السرعة بعد إضافة مفتاح Gemini.</p>`}
       ${S.ui.dev ? `<div class="field" style="margin-top:14px"><label for="s_worker">الوسيط (Cloudflare)</label>
-      <p class="hint" style="margin-top:0">يفتح روابط انستقرام وتيك توك والمواقع. مضبوط مسبقاً، فلا تغيّره.</p>
+      <p class="hint" style="margin-top:0">يفتح روابط مواقع التواصل ومواقع الوصفات. مضبوط مسبقاً، فلا تغيّره.</p>
       <input class="inp" id="s_worker" dir="ltr" value="${esc(lsGet(LS.worker) || CONFIG.WORKER_URL)}" placeholder="https://matbakhi.name.workers.dev">
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="workersave">حفظ</button><button class="btn sec sm" data-act="workertest">اختبار</button><button class="btn sec sm" data-act="workerreset">استعادة الأصلي</button></div></div>` : ''}
     </details>
@@ -2496,7 +2525,7 @@ function renderStart(v){
   const st = (n, done, title, body) => `<div class="panel obs ${done ? 'ok' : ''}"><div class="row" style="gap:10px"><span class="obn">${done ? icon('check',16) : n}</span><b style="font-size:16px;flex:1">${title}</b></div>${body}</div>`;
   v.innerHTML = `<div class="wrap" style="max-width:640px">
     <div class="topbar"><h1 class="brand" style="font-size:28px">أهلاً في مطبخي</h1><button class="btn sec sm" data-act="obskip">${lsGet(LS.onboard) ? 'رجوع' : 'تخطي'}</button></div>
-    <p class="hint" style="margin-top:0">يحفظ الوصفات من انستقرام ويوتيوب والمواقع ويرتّبها لك. ثلاث خطوات للبدء.</p>
+    <p class="hint" style="margin-top:0">يحفظ الوصفات من مواقع التواصل ومواقع الوصفات ويرتّبها لك. ثلاث خطوات للبدء.</p>
     ${st(1, sa, 'أضف التطبيق إلى الشاشة الرئيسية', sa ? `<p class="hint">التطبيق مضاف إلى الشاشة الرئيسية.</p>` : `
       <p class="hint">${apple ? 'في سفاري: اضغط زر المشاركة في الأسفل، واختر «إضافة إلى الشاشة الرئيسية».' : 'في كروم: اضغط القائمة في الأعلى، واختر «الإضافة إلى الشاشة الرئيسية».'} ثم افتح مطبخي من الشاشة الرئيسية.</p>`)}
     ${st(2, !!own, 'مفتاح Gemini (مجاني)', own ? `<p class="hint">المفتاح محفوظ، ويمكن للتطبيق قراءة الوصفات.</p>` : `
@@ -2515,9 +2544,9 @@ function renderGuide(v){
   v.innerHTML = `<div class="wrap" style="max-width:700px">
     <div class="topbar"><h1 class="brand" style="font-size:28px">دليل الاستخدام</h1><button class="btn sec sm" data-act="guideback">رجوع</button></div>
     ${sec('إضافة وصفة', [
-      'انسخ رابط المنشور من انستقرام أو يوتيوب، واضغط «إضافة وصفة» في التطبيق، ثم «لصق» ثم «استخراج الوصفة».',
+      'انسخ رابط المنشور أو صفحة الوصفة، واضغط «إضافة وصفة» في التطبيق، ثم «لصق» ثم «استخراج الوصفة».',
       'يحتاج التطبيق إلى مفتاح Gemini المجاني لقراءة الروابط والصور. أضفه من الإعدادات: «كيف أحصل على المفتاح؟».',
-      'يمكنك الإضافة من صورة أو لقطة شاشة، أو لصق نص الوصفة، أو كتابتها يدوياً.',
+      'يمكنك الإضافة من صورة من الألبوم، أو لصق نص الوصفة، أو كتابتها يدوياً.',
       'يوتيوب: يقرأ التطبيق وصف الفيديو والفيديو معاً، وإذا كانت هناك كميات ناقصة يظهر لك تنبيه.'])}
     ${sec('المكتبة والفلاتر', [
       'في الأعلى: الكل، المفضلة، الوجبة، البروتين. تختار خياراً واحداً من كل قائمة، ويمكنك الجمع بينها (مثل عشاء + بحري).',
@@ -2549,7 +2578,7 @@ function renderGuide(v){
       'مع الطباخة: رابط بلغتها (الفلبينية أو الإنجليزية أو العربية) أو نص في واتساب. ويمكنك إيقاف الرابط في أي وقت.',
       'شارك التطبيق كاملاً من الإعدادات.'])}
     ${sec('اختصارات الآيفون (اختياري)', [
-      `«احفظ في مطبخي»: يحفظ الوصفة من زر المشاركة في انستقرام ويوتيوب دون فتح التطبيق، وتُضاف عند فتحه. يحتاج إلى تفعيل المزامنة، ويسألك عن رمز المزامنة عند إضافته. <a href="${CONFIG.SC_SAVE}" target="_blank" rel="noopener">أضف الاختصار</a>`,
+      `«احفظ في مطبخي»: يحفظ الوصفة من زر المشاركة في مواقع التواصل والمتصفح دون فتح التطبيق، وتُضاف عند فتحه. يحتاج إلى تفعيل المزامنة، ويسألك عن رمز المزامنة عند إضافته. <a href="${CONFIG.SC_SAVE}" target="_blank" rel="noopener">أضف الاختصار</a>`,
       `«مؤقت مطبخي»: زر «مؤقت الآيفون» في وضع الطبخ يضبط مؤقت الساعة. لا تغيّر اسمه بعد إضافته. <a href="${CONFIG.SC_TIMER}" target="_blank" rel="noopener">أضف الاختصار</a>`])}
     ${sec('المزامنة والأمان', [
       'المزامنة اختيارية: اكتب الرمز نفسه في الإعدادات في كل أجهزتك واضغط «ربط». ولإيقافها امسح الرمز واضغط «ربط».',
@@ -2659,6 +2688,7 @@ document.addEventListener('click', async e => {
     case 'shlinkcopy': { const u = ShopLink.url(lsGet(LS.shopLang) === 'en' ? 'en' : 'ar'); if (u) copyOrShow(u); break; }
     case 'shlinkstop': if (await confirmBox('إيقاف رابط المشتريات', 'لن يتمكن أحد من فتح قائمة المشتريات من الرابط الحالي.', 'إيقاف', true)) { try { await ShopLink.stop(); toast('تم الإيقاف'); } catch(err) { toast('تعذّر الإيقاف: ' + err.message); } rerender(); } break;
     case 'shcat': openShopCat(val); break;
+    case 'shedit': openShopEdit(val); break;
     case 'shcleardone': shopRemove(shopItems().filter(x => x.done).map(x => x.id)); toast('تم مسح الأغراض المشتراة'); rerender(); break;
     case 'shclear': if (await confirmBox('مسح القائمة', 'ستُحذف كل أغراض قائمة المشتريات.', 'مسح', true)) { shopRemove(shopItems(true).map(x => x.id)); rerender(); } break;
     case 'codegen': { const inp = $('#s_code'); if (!inp) break; inp.value = strongCode(); setCodeVisible(true); inp.focus(); toast('هذا رمز جديد. احفظه لديك لتكتبه في أجهزتك الأخرى، ثم اضغط «ربط».', 5000); break; }
@@ -2744,12 +2774,18 @@ async function renderShopView(id, lang){
   lang = lang === 'en' ? 'en' : 'ar';
   const base = `${dbUrl()}/l/${encodeURIComponent(id)}`;
   let c = null, state = 'load', note = '', busy = false, shell = '';
+  /* الأغراض اللي أضافها هذا الجهاز (أرقام الطلبات في c/a): تبقى تحت «أُضيفت من هذه الصفحة» حتى بعد ما يستلمها التطبيق */
+  const MK = 'mk_sv_mine';
+  const mineAll = () => { const o = lsJSON(MK, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; };
+  const mine = new Set(Array.isArray(mineAll()[id]) ? mineAll()[id].filter(x => typeof x === 'string') : []);
+  const mineAdd = ak => { mine.add(ak); const o = mineAll(); o[id] = Array.from(mine).slice(-300); lsSet(MK, JSON.stringify(o)); };
+  const isMine = g => typeof g.a === 'string' && g.a.split(',').some(k => mine.has(k));
   const setDir = () => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = T[lang].title; };
   /* الحالة الفعلية: علامة المشتري (k) إذا أحدث من حالة صاحب القائمة (o) */
   const effI = g => { const o = g.o || {}, k = g.k; return k && typeof k.d === 'boolean' && (Number(k.at) || 0) > (Number(o.at) || 0) ? {d: k.d, r: k.r === true, rb: 'k'} : {d: !!o.d, r: !!o.r, rb: o.by === 'k' ? 'k' : 'o'}; };
   const rows = () => {
     const out = [];
-    for (const [gid, g] of Object.entries(c && c.i && typeof c.i === 'object' ? c.i : {})) if (g && typeof g === 'object') out.push(Object.assign({kind: 'i', id: gid, name: (lang === 'en' ? g.en || g.ar : g.ar || g.en) || '', q: g.q || '', cat: SHOP_CATS.includes(g.cat) ? g.cat : 'أخرى', by: g.s === 'k' ? 'k' : g.s === 'o' ? 'o' : '', x: Number(g.x) || 0}, effI(g)));
+    for (const [gid, g] of Object.entries(c && c.i && typeof c.i === 'object' ? c.i : {})) if (g && typeof g === 'object') out.push(Object.assign({kind: 'i', id: gid, name: (lang === 'en' ? g.en || g.ar : g.ar || g.en) || '', q: g.q || '', cat: SHOP_CATS.includes(g.cat) ? g.cat : 'أخرى', by: g.s === 'k' ? 'k' : g.s === 'o' ? 'o' : '', x: Number(g.x) || 0, mine: isMine(g)}, effI(g)));
     for (const [ak, a] of Object.entries(c && c.a && typeof c.a === 'object' ? c.a : {})) if (a && typeof a === 'object' && typeof a.t === 'string' && a.t.trim()) out.push({kind: 'a', id: ak, name: a.t, q: '', cat: '', by: 'k', x: 1e15 + (Number(a.at) || 0), d: a.d === true, r: a.r === true, rb: 'k'});
     return out.sort((p, q) => p.x - q.x);
   };
@@ -2759,7 +2795,7 @@ async function renderShopView(id, lang){
   const listHtml = () => {
     const L = T[lang], rs = rows();
     if (!rs.length) return `<div class="empty">${L.empty}</div>`;
-    const live = rs.filter(r => !r.r), todo = live.filter(r => !r.d && r.kind === 'i'), pend = live.filter(r => !r.d && r.kind === 'a'), done = live.filter(r => r.d), gone = rs.filter(r => r.r);
+    const live = rs.filter(r => !r.r), todo = live.filter(r => !r.d && r.kind === 'i' && !r.mine), pend = live.filter(r => !r.d && (r.kind === 'a' || r.mine)), done = live.filter(r => r.d), gone = rs.filter(r => r.r);
     const todoHtml = SHOP_CATS.map(cat => { const l = todo.filter(r => r.cat === cat); return l.length ? `<li class="cathd">${esc(shopCatName(cat, lang))}</li>` + l.map(li).join('') : ''; }).join('');
     return `${todo.length || pend.length ? `<ul class="shop">${todoHtml}${pend.length ? `<li class="cathd">${L.added}</li>` + pend.map(li).join('') : ''}</ul>` : `<ul class="shop"><li style="cursor:default;color:var(--muted)">${live.length ? L.all : L.empty}</li></ul>`}
       ${done.length ? `<h2 class="sec-title" style="margin-top:18px">${L.done} (${done.length})</h2><ul class="shop">${done.map(li).join('')}</ul>` : ''}
@@ -2786,9 +2822,9 @@ async function renderShopView(id, lang){
     catch (e) { if (!c) state = 'err'; }
     paint();
   };
-  const save = async (url, method, body, undo) => {
+  const save = async (url, method, body, undo, onOk) => {
     note = ''; busy = true; paint();
-    try { const res = await fetch(url, {method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); if (!res.ok) throw new Error(); }
+    try { const res = await fetch(url, {method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); if (!res.ok) throw new Error(); if (onOk) { try { onOk(await res.json()); } catch(e){} } }
     catch (err) { note = T[lang].fail; if (undo) undo(); }
     busy = false; load();
   };
@@ -2813,7 +2849,7 @@ async function renderShopView(id, lang){
     const t = inp.value.replace(/\s+/g, ' ').trim().slice(0, 80); if (!t) { inp.focus(); return; }
     inp.value = ''; inp.focus();
     const tmp = 'tmp' + Date.now(); c.a = c.a && typeof c.a === 'object' ? c.a : {}; c.a[tmp] = {t, d: false, r: false, at: 9e14};
-    save(`${base}/c/a.json`, 'POST', {t, d: false, r: false, at: {'.sv': 'timestamp'}}, () => { if (c && c.a) delete c.a[tmp]; const n = $('#bnew'); if (n && !n.value) n.value = t; });
+    save(`${base}/c/a.json`, 'POST', {t, d: false, r: false, at: {'.sv': 'timestamp'}}, () => { if (c && c.a) delete c.a[tmp]; const n = $('#bnew'); if (n && !n.value) n.value = t; }, d => { if (d && typeof d.name === 'string') mineAdd(d.name); });
   };
   v.addEventListener('click', e => {
     const l = e.target.closest('[data-bl]'); if (l) { lang = l.dataset.bl; try { history.replaceState(null, '', location.pathname + '?b=' + encodeURIComponent(id) + '&l=' + lang); } catch(err){} paint(); return; }
