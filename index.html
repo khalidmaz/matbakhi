@@ -68,6 +68,12 @@ a{color:var(--paprika-text)}
 .obs .obn{width:28px;height:28px;border-radius:14px;background:var(--sand);color:var(--text);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
 .obs.ok .obn{background:var(--primary);color:var(--on-primary)}
 .obs.ok{opacity:.85}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 0;border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;text-align:start;cursor:pointer}
+.tgl i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:var(--line);transition:background .2s}
+.tgl i::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tgl[aria-checked="true"] i{background:var(--primary)}
+.tgl[aria-checked="true"] i::after{transform:translateX(20px)}
+[dir="rtl"] .tgl[aria-checked="true"] i::after{transform:translateX(-20px)}
 .linkbtn{border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;padding:0;text-decoration:underline;cursor:pointer}
 .gl{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;line-height:1.7;font-size:15px}
 .favline{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:14px;border:0;background:transparent;color:var(--paprika-text);font-size:13px;font-weight:700}
@@ -274,6 +280,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></g></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 14a5 5 0 0 1 3 5"/></g></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g></symbol>
@@ -316,14 +323,14 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.4.3';
+const APP_VERSION = '1.5.0';
 const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai', shopName:'mk_shop_name2', shopLink:'mk_shop_link', shopLang:'mk_shop_lang'};
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai', shopName:'mk_shop_name2', shopLink:'mk_shop_link', shopLang:'mk_shop_lang', push:'mk_push'};
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -1545,8 +1552,22 @@ function openCook(r, startAt=0){
   const st = {i: Math.max(0, Math.min(startAt || 0, r.steps.length - 1)), timers: {}};
   const el = document.createElement('div'); el.className = 'cook'; document.body.appendChild(el);
   Wake.on();
-  const close = () => { clearInterval(cookTick); stopRing(); try { actx && actx.close(); } catch(e){} Wake.off(); el.remove(); S.cookOpen = false; rerender(); };
+  const close = () => { pushClear(); clearInterval(cookTick); stopRing(); try { actx && actx.close(); } catch(e){} Wake.off(); el.remove(); S.cookOpen = false; rerender(); };
   const running = () => Object.entries(st.timers).filter(([, t]) => t.end || t.left > 0);
+  /* التنبيهات (1.5.0): كل مؤقت شغال ينضبط في الوسيط، والإيقاف والإعادة والخروج تلغيه.
+     المؤقت اللي خلص ما ينلغى (الوسيط يرسل تنبيهه). «مؤقت الآيفون» ما ينضبط (له منبه الساعة) */
+  const pushSent = {};
+  const ptid = n => r.id + '.' + n;
+  function pushSync(){
+    const t0 = now();
+    for (const [n, t] of Object.entries(st.timers)) {
+      const want = t.end && !t.phone && t.end > t0 ? t.end : 0;
+      if (want && pushSent[n] !== want) { pushSent[n] = want; Push.timerSet(ptid(n), want, +n + 1, r.id); }
+      else if (!want && pushSent[n]) { if (!(t.end && t.end <= t0)) Push.timerCancel(ptid(n)); delete pushSent[n]; }
+    }
+    for (const n of Object.keys(pushSent)) if (!st.timers[n]) { if (pushSent[n] > t0) Push.timerCancel(ptid(n)); delete pushSent[n]; }
+  }
+  function pushClear(){ const t0 = now(); for (const n of Object.keys(pushSent)) { if (pushSent[n] > t0) Push.timerCancel(ptid(n)); delete pushSent[n]; } }
   /* X بعد الخطوة الأولى (أو مع مؤقت شغال) يسأل قبل الخروج */
   const askClose = async () => {
     const live = running().some(([, t]) => (t.end && t.end > now()) || (!t.end && t.left > 0));
@@ -1559,7 +1580,7 @@ function openCook(r, startAt=0){
   const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function phoneTimer(n){
     const min = r.steps[n].min; if (!min) return;
-    if (!st.timers[n]) st.timers[n] = {end: now() + min * 60000};
+    if (!st.timers[n]) st.timers[n] = {end: now() + min * 60000, phone: true};
     paint();
     location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('مؤقت مطبخي'.normalize('NFD')) + '&input=text&text=' + encodeURIComponent(String(min));
   }
@@ -1591,6 +1612,7 @@ function openCook(r, startAt=0){
     <div class="nav"><button data-c="prev" style="border:1px solid rgba(247,243,234,.3);background:transparent;color:#F7F3EA" ${n === 0 ? 'disabled' : ''}>السابق</button>
       <button data-c="next" style="border:0;background:#EAD9C2;color:#2B2A24">${n === total - 1 ? 'تم' : 'التالي'}</button></div>`;
     Wake.paint();
+    pushSync();
   }
   /* التنبيه: يرن كل ثانيتين لين ينضغط «إيقاف»، ويعلى صوته بالتدريج لين أعلى صوت بعد 30 ثانية، ويوقف بروحه بعد دقيقتين.
      الرنة بـ Web Audio بس: ينفتح مع لمسة «ابدأ» مع وضع الصوت playback (navigator.audioSession).
@@ -1648,11 +1670,109 @@ function openCook(r, startAt=0){
     else if (c === 'phone') phoneTimer(n);
     else if (c === 'prev' && n > 0) { st.i--; paint(); }
     else if (c === 'next') { if (n === vw.steps.length - 1) { close(); cookSave(r.id, 0); toast('بالهناء والعافية'); } else { st.i++; paint(); } }
-    else if (c === 'ttog') { const t = st.timers[n]; if (!t) st.timers[n] = {end: now() + r.steps[n].min * 60000}; else if (t.end) { t.left = Math.max(0, t.end - now()); t.end = 0; } else { t.end = now() + (t.left > 0 ? t.left : r.steps[n].min * 60000); t.rung = false; } paint(); }
+    else if (c === 'ttog') { const t = st.timers[n]; if (!t) st.timers[n] = {end: now() + r.steps[n].min * 60000}; else if (t.end) { t.left = Math.max(0, t.end - now()); t.end = 0; } else { t.end = now() + (t.left > 0 ? t.left : r.steps[n].min * 60000); t.rung = false; t.phone = false; } paint(); }
     else if (c === 'treset') { delete st.timers[n]; paint(); }
     else if (c === 'all') sheet(`<h3>كل المكونات</h3><ul class="ings" dir="${dir}">${vw.ings.map(i => { const d = ingDisplay(i, k, vw.lang); return `<li style="cursor:default"><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('')}</ul><div class="acts"><button class="btn" data-x>إغلاق</button></div>`, (s, cl) => s.addEventListener('click', ev => { if (ev.target.closest('[data-x]')) cl(); }));
   });
   paint();
+}
+
+/* ===== التنبيهات (Web Push، من 1.5.0) =====
+   الجهاز يشترك عند خدمة التنبيهات (أبل أو غوغل)، والوسيط يحفظ الاشتراك في صندوق خاص بالمستخدم.
+   uid = sha256("matbakhi-push:" + رمز المزامنة)، فالوسيط ما يعرف مسار Firebase. نص التنبيه يكتبه الوسيط. */
+const Push = {
+  st(){ const o = lsJSON(LS.push, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; },
+  save(o){ lsSet(LS.push, JSON.stringify(o)); },
+  isApple(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  standalone(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); },
+  supported(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+  perm(){ try { return Notification.permission; } catch(e){ return 'default'; } },
+  on(){ const s = this.st(); return !!(s.on && s.uid && this.supported() && this.perm() === 'granted'); },
+  timerOn(){ return this.st().timer !== false; },
+  async uid(){ const c = Sync.code(); return c ? sha256hex('matbakhi-push:' + c) : ''; },
+  async api(op, body, ms = 10000){
+    const w = workerUrl(); if (!w) throw new Error('NOWORKER');
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = op === 'key' ? await fetch(w + '/push/key', {signal: ctl.signal}) : await fetch(w + '/push/' + op, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: ctl.signal});
+      let d = {}; try { d = await r.json(); } catch(e){}
+      if (!r.ok || !d.ok) throw new Error('HTTP ' + r.status + (d.error ? ' ' + d.error : ''));
+      return d;
+    } finally { clearTimeout(t); }
+  },
+  keyBytes(b64){ const s = b64.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(bin, c => c.charCodeAt(0)); },
+  async subscribe(){
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) { const k = await this.api('key'); sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: this.keyBytes(k.key)}); }
+    return sub;
+  },
+  async register(sub, uid){
+    await this.api('sub', {uid, sub: sub.toJSON(), types: {timer: this.timerOn()}});
+    const s = this.st(); this.save(Object.assign(s, {on: true, uid, ep: sub.endpoint, at: now()}));
+  },
+  /* زر «تفعيل التنبيهات»: طلب الموافقة لازم يكون أول شي داخل اللمسة (الآيفون يشترطها) */
+  async enable(){
+    if (!this.supported()) return 'unsupported';
+    let p = this.perm();
+    if (p !== 'granted') { try { p = await Notification.requestPermission(); } catch(e){ p = 'denied'; } }
+    if (p !== 'granted') return p === 'denied' ? 'denied' : 'dismissed';
+    const uid = await this.uid(); if (!uid) return 'nosync';
+    const sub = await this.subscribe();
+    await this.register(sub, uid);
+    return 'ok';
+  },
+  async disable(){
+    const s = this.st();
+    try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { if (s.uid) await this.api('unsub', {uid: s.uid, endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe().catch(() => {}); } } catch(e){}
+    this.save({on: false, timer: s.timer});
+  },
+  async setTimer(v){
+    const s = this.st(); s.timer = !!v; this.save(s);
+    if (!this.on()) return;
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    if (sub) await this.register(sub, s.uid);
+  },
+  async test(){
+    const s = this.st();
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    if (!sub) throw new Error('NOSUB');
+    if (sub.endpoint !== s.ep) await this.register(sub, s.uid);
+    return this.api('test', {uid: s.uid, endpoint: sub.endpoint});
+  },
+  /* عند الفتح وبعد تغيير رمز المزامنة: يتأكد إن الاشتراك مسجّل تحت الرمز الحالي */
+  async reconcile(){
+    const s = this.st(); if (!s.on) return;
+    if (!this.supported() || this.perm() !== 'granted') return;
+    const uid = await this.uid();
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!uid) { if (s.uid && sub) await this.api('unsub', {uid: s.uid, endpoint: sub.endpoint}).catch(() => {}); this.save({on: false, timer: s.timer}); return; }
+    if (!sub) { try { sub = await this.subscribe(); } catch(e) { this.save({on: false, timer: s.timer}); return; } }
+    if (s.uid !== uid || s.ep !== sub.endpoint || now() - (Number(s.at) || 0) > 7 * 86400000) {
+      if (s.uid && s.uid !== uid && s.ep) await this.api('unsub', {uid: s.uid, endpoint: s.ep}).catch(() => {});
+      await this.register(sub, uid);
+    }
+  },
+  /* مؤقتات وضع الطبخ: تنضبط في الوسيط ما دام التنبيه مفعّلاً في هذا الجهاز (والوسيط يرسل لكل جهاز فيه «تنبيه المؤقت») */
+  timerSet(id, at, step, rid){ const s = this.st(); if (!this.on()) return; this.api('timer', {uid: s.uid, id, at, step, rid}).catch(() => {}); },
+  timerCancel(id){ const s = this.st(); if (!s.on || !s.uid) return; this.api('cancel', {uid: s.uid, id}).catch(() => {}); }
+};
+function pushPanel(){
+  const s = Push.st(), on = Push.on(), p = Push.perm();
+  const head = `<div class="row" style="gap:8px">${icon('bell')}<b style="font-size:16px">التنبيهات</b></div>
+      <p class="hint">يصلك تنبيه عند انتهاء مؤقت الخطوة في وضع الطبخ، حتى لو كان التطبيق مغلقاً والجهاز مقفلاً.</p>`;
+  let body;
+  if (!Push.supported()) body = Push.isApple() && !Push.standalone()
+    ? `<p class="hint" style="margin-bottom:0">لتفعيل التنبيهات في الآيفون والآيباد: أضف التطبيق إلى الشاشة الرئيسية، ثم افتحه منها وارجع إلى هنا. يتطلب ذلك iOS 16.4 أو أحدث.</p>`
+    : `<p class="hint" style="margin-bottom:0">هذا المتصفح لا يدعم التنبيهات.${Push.isApple() ? ' يتطلب ذلك iOS 16.4 أو أحدث.' : ''}</p>`;
+  else if (!Sync.code()) body = `<p class="hint" style="margin-bottom:0">تحتاج التنبيهات إلى تشغيل المزامنة أولاً، لأنها تربط أجهزتك برمزك.</p>`;
+  else if (p === 'denied') body = `<p class="hint" style="margin-bottom:0">التنبيهات مرفوضة لهذا التطبيق في إعدادات الجهاز.${Push.isApple() ? ' فعّلها من الإعدادات ثم الإشعارات ثم مطبخي، وارجع إلى هنا.' : ' فعّلها من إعدادات الموقع أو التطبيق، وارجع إلى هنا.'}</p>`;
+  else if (!on) body = `<button class="btn sm" data-act="pushon">${icon('bell',16)}تفعيل التنبيهات</button>`;
+  else body = `<button class="tgl" data-act="pushtimer" role="switch" aria-checked="${s.timer !== false}"><span>تنبيه انتهاء المؤقت</span><i></i></button>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sec sm" data-act="pushtest">إرسال تنبيه تجريبي</button><button class="btn sec sm" data-act="pushoff">إيقاف التنبيهات</button></div>
+      <div class="hint" style="margin-top:8px">الحالة: مفعّلة على هذا الجهاز. كل جهاز يُفعَّل وحده.</div>`;
+  return `<div class="panel" id="pushp">${head}${body}</div>`;
 }
 
 /* ===== المشاركة ===== */
@@ -2483,6 +2603,8 @@ function renderSettings(v){
       <div class="hint" style="margin-top:8px">${key ? `الحالة: المفتاح محفوظ${code ? ' ويتزامن مع أجهزتك' : ''}. لحذفه امسح الخانة واضغط «حفظ».` : 'الحالة: لا يوجد مفتاح. يمكنك إضافة الوصفات يدوياً حتى تضيفه.'}</div>
     </div>
 
+    ${pushPanel()}
+
     <div class="panel"><div class="row" style="gap:8px">${icon('share')}<b style="font-size:16px">شارك التطبيق</b></div>
       <p class="hint">رسالة جاهزة فيها المميزات والرابط وطريقة التثبيت. ولكل مستخدم وصفاته المستقلة.</p>
       <button class="btn sm" data-act="shareapp">${icon('share',16)}شارك التطبيق</button>
@@ -2608,7 +2730,8 @@ function renderGuide(v){
       'يستمر المؤقت في العمل إذا انتقلت إلى خطوة أخرى، ويظهر في الأعلى في شريط المؤقتات.',
       'عند انتهاء المؤقت يرن كل ثانيتين ويرتفع الصوت تدريجياً حتى تضغط «إيقاف»، ويتوقف تلقائياً بعد دقيقتين. بعد الإيقاف يعود المؤقت إلى وقته الأصلي. يعمل فقط والتطبيق مفتوح.',
       'إذا خرجت من وضع الطبخ في منتصف الوصفة يحفظ التطبيق الخطوة 12 ساعة، وعند «ابدأ الطبخ» يسألك: المتابعة من الخطوة نفسها أو من البداية.',
-      'في الآيفون: زر «مؤقت الآيفون» يضبط مؤقت الساعة، ويرن حتى لو كان الجوال صامتاً أو مقفلاً.'])}
+      'في الآيفون: زر «مؤقت الآيفون» يضبط مؤقت الساعة، ويرن حتى لو كان الجوال صامتاً أو مقفلاً.',
+      'إذا فعّلت «التنبيهات» من الإعدادات، يصلك تنبيه عند انتهاء المؤقت حتى لو خرجت من التطبيق أو قفلت الجهاز، ويظهر في الساعة أيضاً. إيقاف المؤقت أو إعادته أو الخروج من وضع الطبخ يلغي التنبيه.'])}
     ${sec('الأسبوع والمشتريات', [
       'تبويب «الأسبوع» في الأسفل: سبعة أيام تبدأ من الأحد، وفي كل يوم فطور وغداء وعشاء. الأسهم تنقلك بين الأسابيع.',
       'اضغط + بجانب الوجبة واختر الوصفة، أو اضغط زر التقويم في صفحة الوصفة.',
@@ -2700,17 +2823,34 @@ document.addEventListener('click', async e => {
     case 'obskip': case 'obdone': lsSet(LS.onboard, '1'); location.hash = '#/'; break;
     case 'guideback': history.length > 1 ? history.back() : (location.hash = '#/settings'); break;
     case 'keyhow': openKeyHow(); break;
+    case 'pushon': {
+      b.disabled = true;
+      let res; try { res = await Push.enable(); } catch(err) { res = 'error'; toast('تعذّر تفعيل التنبيهات. تأكد من الاتصال وحاول مرة أخرى. (' + String(err && err.message || err).slice(0, 60) + ')', 6000); }
+      if (res === 'ok') toast('تم تفعيل التنبيهات على هذا الجهاز');
+      else if (res === 'denied') toast('رُفضت التنبيهات. يمكنك تفعيلها من إعدادات الجهاز.', 4500);
+      else if (res === 'nosync') toast('شغّل المزامنة أولاً');
+      else if (res === 'unsupported') toast('هذا الجهاز لا يدعم التنبيهات');
+      rerender(); break;
+    }
+    case 'pushoff': await Push.disable(); toast('توقفت التنبيهات على هذا الجهاز'); rerender(); break;
+    case 'pushtimer': { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(v)); try { await Push.setTimer(v); } catch(err) { toast('تعذّر الحفظ في الوسيط، حاول مرة أخرى'); } break; }
+    case 'pushtest': {
+      b.disabled = true;
+      try { await Push.test(); toast('سيصلك تنبيه تجريبي بعد 10 ثوانٍ. يمكنك قفل الجهاز الآن.', 5000); }
+      catch(err) { toast('تعذّر إرسال التنبيه التجريبي. (' + String(err && err.message || err).slice(0, 60) + ')', 6000); }
+      setTimeout(() => { b.disabled = false; }, 3000); break;
+    }
     case 'guide': openGuide(); break;
     case 'onboard': openOnboard(true); break;
     case 'codesave': {
       const c = latinDigits($('#s_code').value.trim());
-      if (!c) { if (Sync.code()) { lsSet(LS.code, ''); Sync.ready = false; Sync.lastError = ''; toast('توقفت المزامنة. الوصفات محفوظة على هذا الجهاز.', 3500); } rerender(); break; }
+      if (!c) { if (Sync.code()) { lsSet(LS.code, ''); Sync.ready = false; Sync.lastError = ''; toast('توقفت المزامنة. الوصفات محفوظة على هذا الجهاز.', 3500); Push.reconcile().catch(() => {}).then(() => rerender()); } rerender(); break; }
       if (c === Sync.code()) { toast('جارٍ المزامنة…'); await Sync.pull(); toast(Sync.lastError ? 'تعذّر الاتصال، حاول مرة أخرى بعد قليل' : 'تمت المزامنة'); rerender(); break; }
       if (isExampleCode(c)) { toast('هذا رمز المثال، وقد يستخدمه غيرك. اكتب رمزك الخاص أو اضغط «اقتراح رمز».', 5000); return; }
       if (!validCode(c)) { toast('يجب أن يتكون الرمز من 6 خانات على الأقل، فيها حرف ورقم ورمز. أو اضغط «اقتراح رمز».', 4500); return; }
       lsSet(LS.code, c); Sync.ready = false; Sync.remoteIdx = null; toast('جارٍ الربط…');
       await Sync.pull(); if (Gemini.own() && !Sync.lastError) await Sync.pushSecret().catch(() => {});
-      toast(Sync.lastError ? 'تعذّر الاتصال: ' + Sync.lastError : 'تم الربط والمزامنة', 3500); rerender(); break;
+      toast(Sync.lastError ? 'تعذّر الاتصال: ' + Sync.lastError : 'تم الربط والمزامنة', 3500); rerender(); Push.reconcile().catch(() => {}).then(() => rerender()); break;
     }
     case 'keysave': { const k = $('#s_key').value.trim(); if (k && !/^[\w.\-]{20,}$/.test(k)) { toast('صيغة المفتاح غير صحيحة'); return; } lsSet(LS.key, k); lsSet(LS.keyAt, now()); if (Sync.enabled()) Sync.pushSecret().catch(() => {}); toast(k ? 'تم حفظ المفتاح' : 'تم حذف المفتاح'); rerender(); if (k) Sync.processInbox(); break; }
     case 'eye': { const inp = $('#' + val); if (inp && EYE_LABELS[val]) setSecretVisible(val, inp.type === 'password'); break; }
@@ -2933,6 +3073,7 @@ async function boot(){
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.enabled()) Sync.pull(); if (document.visibilityState === 'visible') ShopLink.sync(); });
   window.addEventListener('online', () => { if (Sync.enabled()) Sync.pull(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  setTimeout(() => { Push.reconcile().catch(() => {}); }, 3000);
 }
 const _gcall = Gemini.call.bind(Gemini);
 Gemini.call = (parts, opts = {}) => _gcall(parts, Object.assign({}, opts, {onTry: m => { if (Gemini._onTry) Gemini._onTry(m); }}));
