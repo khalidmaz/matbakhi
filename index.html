@@ -216,7 +216,22 @@ select.inp{appearance:none;-webkit-appearance:none}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:10px;background:var(--soft)}
 .pill.ok{color:var(--primary);font-weight:700}
 .editlist{display:flex;flex-direction:column;gap:8px}
+.catl{margin-top:6px}
+.catrow{display:flex;align-items:center;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
+.catrow:last-child{border-bottom:0}
+.catrow .nm{flex:1;min-width:0;display:flex;flex-direction:column;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.catrow .nm small{font-size:12px;color:var(--muted);font-weight:400}
+.cb{width:44px;height:44px;flex-shrink:0;border:0;border-radius:12px;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.cb[disabled]{opacity:.25}
+.cb.del{color:var(--danger)}
+.obtn{height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--primary);background:transparent;color:var(--primary);font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.obtn.w{width:100%;margin-top:12px}
+.trrow{display:flex;gap:8px;margin-top:10px}
+.trrow .obtn{flex:1;min-width:0}
 .trst{display:flex;align-items:flex-start;gap:6px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:13px;color:var(--muted);line-height:1.5}
+.trkept{margin:4px 0 2px;padding-inline-start:18px}
+.trkept li{margin:2px 0;color:var(--text)}
+.trkh{display:block}
 .trst svg{flex-shrink:0;margin-top:2px}
 .trst.ok{color:var(--primary)}
 .trst.warn{background:rgba(168,90,28,.12);color:var(--paprika-text)}
@@ -342,11 +357,13 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.5.4';
+const APP_VERSION = '1.5.5';
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
-const SECTIONS = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
+const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
+const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
 const SEC_RULES = [['قهوة',/قهوه|قهوة|كوفي|لاتيه|كابتشينو|اسبريسو|موكا|coffee|latte|espresso|cappuccino|mocha/i],['كيك',/كيك|كعكه|كعكة|تشيز ?كيك|cake|cheesecake|cupcake|brownie|براوني/i],['خبز',/خبز|عيش|صمون|معجنات|فطاير|فطائر|بريوش|كرواسون|bread|bun|brioche|croissant|dough|pizza|بيتزا|focaccia/i],['سندويشات',/سندويش|ساندويتش|ساندوتش|برغر|برجر|sandwich|burger|wrap|راب|توست/i],['شوربات',/شوربه|شوربة|حساء|soup|stew/i],['صوصات',/صوص|صلصه|صلصة|تتبيله|تتبيلة|sauce|dip|dressing|غموس/i],['روبيان',/روبيان|ربيان|جمبري|shrimp|prawn/i],['سمك',/سمك|هامور|سلمون|تونه|تونة|زبيدي|fish|salmon|tuna|seafood|بحري/i],['دجاج',/دجاج|فراخ|chicken|turkey|ديك رومي/i],['لحم',/لحم|غنم|بقر|عجل|كفته|كفتة|ستيك|beef|lamb|mutton|steak|meat/i],['حلويات',/حلو|حلى|كوكيز|بسكويت|شوكولا|بودنق|dessert|sweet|cookie|pudding|chocolate/i],['صحي',/صحي|دايت|سلطه|سلطة|healthy|salad|diet/i]];
-function secGuess(r){
+function secGuess(r){ const g = secGuess0(r); return SECTIONS.includes(g) ? g : ''; }
+function secGuess0(r){
   const t = [r.title, r.main, r.meals.join(' '), r.tags.join(' ')].join(' ');
   if (r.meals.includes('شوربات')) return 'شوربات';
   for (const [k, re] of SEC_RULES) if (re.test(t)) return k;
@@ -354,13 +371,14 @@ function secGuess(r){
   if (r.meals.includes('حلويات')) return 'حلويات';
   return '';
 }
-const MEALS = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
+const MEAL_DEF = ['فطور','غداء','عشاء','سحور','مقبلات','سلطات','شوربات','حلويات','مخبوزات','مشروبات','سناك'];
+const MEALS = MEAL_DEF.slice(), MEAL_LOCK = ['فطور','غداء','عشاء'];
 const LANG_NAMES = {ar:'عربي', en:'English', fil:'Filipino'};
 const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'English', fil:'Filipino (Tagalog)'};
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai', shopName:'mk_shop_name2', shopLink:'mk_shop_link', shopLang:'mk_shop_lang', push:'mk_push'};
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai', shopName:'mk_shop_name2', shopLink:'mk_shop_link', shopLang:'mk_shop_lang', push:'mk_push', cats:'mk_cats'};
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -429,6 +447,32 @@ async function idbDel(id){ const d = await idb(); return new Promise((res, rej) 
 
 /* ===== نموذج الوصفة ===== */
 const FAV_KEYS = ['عامة'].concat(MEALS);
+/* الأقسام والوجبات (1.5.5): قائمة المستخدم في mk_cats = {v:{at, sec, meals}}، وتتزامن تحت cats */
+function catsClean(a, def, lock){ let x = Array.isArray(a) && a.length ? a.map(v => String(v || '').trim().slice(0, 30)).filter(Boolean) : def.slice(); x = x.filter((v, i) => x.indexOf(v) === i); lock.forEach(l => { if (!x.includes(l)) x.push(l); }); return x; }
+function applyCats(){
+  const v = (lsJSON(LS.cats, {}) || {}).v || {};
+  SECTIONS.splice(0, SECTIONS.length, ...catsClean(v.sec, SEC_DEF, SEC_LOCK));
+  MEALS.splice(0, MEALS.length, ...catsClean(v.meals, MEAL_DEF, MEAL_LOCK));
+  FAV_KEYS.splice(0, FAV_KEYS.length, 'عامة', ...MEALS);
+}
+function saveCats(){ lsSet(LS.cats, JSON.stringify({v: {at: now(), sec: SECTIONS.slice(), meals: MEALS.slice()}})); applyCats(); Sync.schedule(); }
+applyCats();
+/* تغيير الاسم أو الحذف في كل الوصفات. to = '' يعني حذف: القسم يصير «أخرى» والوجبة تنشال */
+async function catsApply(kind, from, to){
+  let n = 0;
+  for (const r of recipes()) {
+    let ch = false;
+    if (kind === 'sec' && r.sec === from) { r.sec = to || 'أخرى'; ch = true; }
+    if (kind === 'meal') {
+      if (r.meals.includes(from)) { r.meals = to ? r.meals.map(x => x === from ? to : x) : r.meals.filter(x => x !== from); ch = true; }
+      if (r.favs.includes(from)) { r.favs = to ? r.favs.map(x => x === from ? to : x) : r.favs.filter(x => x !== from); ch = true; }
+    }
+    if (ch) { await saveRecipe(r, {sync: false}); n++; }
+  }
+  const f = S.filter; f.secs = f.secs.filter(x => SECTIONS.includes(x)); f.meals = f.meals.filter(x => MEALS.includes(x)); f.favs = f.favs.filter(x => FAV_KEYS.includes(x)); if (f.fav && !f.favs.length) f.fav = false;
+  if (n) Sync.schedule();
+  return n;
+}
 const QUICK_MAINS = [
   {k:'لحم', re:/لحم|غنم|ضأن|ضان|بقر|عجل|ستيك|كفت|برغر|برجر|كبد|beef|lamb|mutton|steak/i},
   {k:'دجاج', re:/دجاج|فراخ|فرخ|ديك رومي|حبش|chicken|turkey/i},
@@ -440,8 +484,8 @@ function quickOf(r){ const t = r.main + ' ' + r.tags.join(' '); return QUICK_MAI
 function toggleIn(arr, v){ const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); return arr; }
 const S = { all: {}, filter: blankFilter(), view: lsGet(LS.view,'grid'), ui:{} };
 function normalizeRecipe(r){
-  r.sec = SECTIONS.includes(r.sec) ? r.sec : '';
   if (!r || typeof r !== 'object') return null;
+  r.sec = typeof r.sec === 'string' ? r.sec.trim().slice(0, 30) : '';
   r.title = String(r.title || 'بدون عنوان');
   r.ingredients = Array.isArray(r.ingredients) ? r.ingredients.filter(Boolean).map(i => { const o = {q: num(i.q), q2: num(i.q2), u: String(i.u||''), n: String(i.n||''), note: String(i.note||''), g: String(i.g||'')}; const mm = normMetric(i.m, i.mu); if (mm) { o.m = mm.m; o.mu = mm.mu; } return o; }) : [];
   r.steps = Array.isArray(r.steps) ? r.steps.filter(Boolean).map(s => typeof s === 'string' ? {t:s, ing:[], min:null} : {t:String(s.t||''), ing: Array.isArray(s.ing) ? s.ing.map(Number).filter(n => Number.isInteger(n) && n >= 0) : [], min: num(s.min), tm: s.tm}).map(s => setTm(s, Array.isArray(s.tm) && s.tm.length ? (Array.isArray(s.tm) ? s.tm : Object.values(s.tm)) : [s.min])) : [];
@@ -450,13 +494,13 @@ function normalizeRecipe(r){
   for (const k of Object.keys(r.tr)) { const t = r.tr[k]; if (!t || typeof t !== 'object') { delete r.tr[k]; continue; } t.ingredients = Array.isArray(t.ingredients) ? t.ingredients : []; t.steps = Array.isArray(t.steps) ? t.steps.map(String) : []; }
   r.servings = num(r.servings); r.totalTime = num(r.totalTime);
   r.notes = String(r.notes || ''); r.image = String(r.image || '');
-  r.meals = (Array.isArray(r.meals) ? r.meals.map(String) : (r.meal ? [String(r.meal)] : [])).concat(r.tags.filter(t => MEALS.includes(t))).filter(x => MEALS.includes(x)).filter((x, i, a) => a.indexOf(x) === i);
-  r.meals.sort((a, b) => MEALS.indexOf(a) - MEALS.indexOf(b));
+  r.meals = (Array.isArray(r.meals) ? r.meals.map(String) : (r.meal ? [String(r.meal)] : [])).map(x => x.trim().slice(0, 30)).filter(Boolean).concat(r.tags.filter(t => MEALS.includes(t))).filter((x, i, a) => a.indexOf(x) === i);
+  { const mi = x => { const i = MEALS.indexOf(x); return i < 0 ? 999 : i; }; r.meals.sort((a, b) => mi(a) - mi(b)); }
   r.tags = r.tags.filter(t => !MEALS.includes(t));
   r.meal = r.meals[0] || ''; r.cuisine = String(r.cuisine||''); r.main = String(r.main||'');
   r.lang = String(r.lang || 'ar'); r.sourceUrl = safeUrl(r.sourceUrl); r.sourcePlatform = String(r.sourcePlatform||'manual');
   r.updatedAt = Number(r.updatedAt) || now(); r.createdAt = Number(r.createdAt) || r.updatedAt;
-  r.favs = Array.isArray(r.favs) ? r.favs.map(String).filter(x => FAV_KEYS.includes(x)).filter((x, i, a) => a.indexOf(x) === i) : (r.fav ? ['عامة'] : []);
+  r.favs = Array.isArray(r.favs) ? r.favs.map(String).filter(x => x && x.length <= 30).filter((x, i, a) => a.indexOf(x) === i) : (r.fav ? ['عامة'] : []);
   r.fav = r.favs.length > 0; r.needsReview = !!r.needsReview; r.deleted = !!r.deleted; r.metricDone = !!r.metricDone; if (!r.metricDone) delete r.metricDone; if (!r.metricTry) delete r.metricTry;
   r.qtyWarn = Math.max(0, parseInt(r.qtyWarn, 10) || 0); r.qtyNoDesc = !!r.qtyNoDesc;
   if (!r.qtyWarn) { delete r.qtyWarn; delete r.qtyNoDesc; }
@@ -778,6 +822,7 @@ const Sync = {
         else { const copy = Object.assign({}, r); delete copy.id; await this.req('PUT', 'r/' + r.id, copy); patch[r.id] = {u: r.updatedAt}; }
       }
       if (Object.keys(patch).length) { await this.req('PATCH', 'idx', patch); this.remoteIdx = Object.assign({}, idx, patch); }
+      if (await this.syncColl('cats', LS.cats)) { applyCats(); collChanged = true; }
       const c1 = await this.syncColl('plan', LS.plan);
       const c2 = await this.syncColl('shop', LS.shop, true);
       if (c1 || c2) collChanged = true;
@@ -877,7 +922,7 @@ const Sync = {
 };
 
 /* ===== Gemini ===== */
-const SYS_EXTRACT = `You extract cooking recipes from social media captions, web pages, video transcripts or photos.
+function sysExtract(){ return `You extract cooking recipes from social media captions, web pages, video transcripts or photos.
 Return ONLY JSON matching the schema.
 - found=false if there is no real recipe in the input.
 - Keep title, ingredients, steps and notes in the ORIGINAL language of the recipe. Set "lang" to its ISO 639-1 code (use "fil" for Filipino/Tagalog).
@@ -887,7 +932,7 @@ Return ONLY JSON matching the schema.
 - servings and totalTime (minutes) when stated or obvious, else null.
 - Classification fields MUST be in Arabic: meals = one or more of [${MEALS.join('، ')}] (e.g. a dish good for both lunch and dinner gets both; use سحور only for clear suhoor dishes); meal = the main one of them; cuisine = short Arabic name (خليجي، إيطالي، هندي، لبناني، آسيوي، مكسيكي، عالمي...); main = main ingredient in Arabic (دجاج، لحم، بحري، أرز، باستا، خضار، بيض، شوكولاتة...; use بحري for any fish or seafood, باستا for any pasta or noodles, لحم for beef/lamb/mutton); tags = 2-6 short useful Arabic tags; sec = exactly one of [${SECTIONS.join('، ')}] - the folder this recipe belongs in (chicken dishes -> دجاج, beef or lamb -> لحم, fish -> سمك, shrimp -> روبيان, cakes and cheesecakes -> كيك, other sweets and cookies -> حلويات, bread, dough and pastries -> خبز, sauces and dips -> صوصات, coffee drinks -> قهوة, light diet dishes and salads -> صحي, Ramadan specialties -> أطباق رمضان, otherwise أخرى).
 - confident = true only if the classification is clear.
-- Ignore hashtags, promotions, emojis and unrelated chatter.`;
+- Ignore hashtags, promotions, emojis and unrelated chatter.`; }
 const EXTRACT_SCHEMA = {
   type:'OBJECT',
   properties:{
@@ -1102,7 +1147,7 @@ function fromAI(j, base){
   const r = newRecipe(Object.assign({}, base, {
     title: j.title, lang: (j.lang || 'ar').toLowerCase().slice(0,3), servings: j.servings, totalTime: j.totalTime,
     ingredients: j.ingredients || [], steps: (j.steps || []).map(x => Object.assign({}, x, {tm: Array.isArray(x.mins) && x.mins.length ? x.mins : (x.min ? [x.min] : [])})), notes: j.notes || '',
-    meals: (Array.isArray(j.meals) ? j.meals : []).concat(j.meal || []).filter(x => MEALS.includes(x)), cuisine: j.cuisine || '', main: j.main || '', tags: (j.tags || []).slice(0, 8), sec: j.sec || '',
+    meals: (Array.isArray(j.meals) ? j.meals : []).concat(j.meal || []).filter(x => MEALS.includes(x)), cuisine: j.cuisine || '', main: j.main || '', tags: (j.tags || []).slice(0, 8), sec: SECTIONS.includes(j.sec) ? j.sec : '',
     needsReview: !j.confident, metricDone: true
   }));
   if (r.lang === 'tl') r.lang = 'fil';
@@ -1162,7 +1207,7 @@ const Importer = {
     const mins = c.mins || {};
     const r = newRecipe({title: c.title, lang: c.lang, servings: c.servings, totalTime: c.totalTime, image: c.image || '',
       ingredients: c.ingredients || [], steps: (Array.isArray(c.steps) ? c.steps : Object.values(c.steps || {})).map((t, i) => (setTm({t}, String((c.tms || {})[i] || '').split(',').map(Number).filter(Boolean).length ? String((c.tms || {})[i]).split(',').map(Number) : [mins[i]]))),
-      notes: c.notes || '', tr: c.tr || {}, meals: c.meals || [], sec: c.sec || '', cuisine: c.cuisine || '', main: c.main || '', tags: c.tags || [],
+      notes: c.notes || '', tr: c.tr || {}, meals: (c.meals || []).filter(x => MEALS.includes(x)), sec: SECTIONS.includes(c.sec) ? c.sec : '', cuisine: c.cuisine || '', main: c.main || '', tags: c.tags || [],
       sourceUrl: c.src || url, sourcePlatform: c.plat || 'web', metricDone: !!c.metricDone, needsReview: false});
     guessStepIngs(r);
     return r;
@@ -1188,12 +1233,12 @@ const Importer = {
       step('ai');
       const text = meta ? [meta.title ? 'TITLE: ' + meta.title : '', ld ? 'STRUCTURED DATA: ' + JSON.stringify(ld).slice(0, 20000) : '', meta.text ? 'CONTENT:\n' + String(meta.text).slice(0, 30000) : ''].filter(Boolean).join('\n\n') : '';
       if (text.trim().length > 30) {
-        const j = await Gemini.call([{text}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal});
+        const j = await Gemini.call([{text}], {schema: EXTRACT_SCHEMA, system: sysExtract(), signal});
         if (j && j.found !== false && (j.ingredients || []).length) recipe = fromAI(j, base);
       }
       if (!recipe && platform === 'youtube') {
         step('video');
-        const j = await Gemini.call([{file_data:{file_uri: url}}, {text: 'Extract the recipe shown and spoken in this video.'}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000});
+        const j = await Gemini.call([{file_data:{file_uri: url}}, {text: 'Extract the recipe shown and spoken in this video.'}], {schema: EXTRACT_SCHEMA, system: sysExtract(), signal, timeout: 90000});
         if (j && j.found !== false && (j.ingredients || []).length) recipe = fromAI(j, base);
       }
     } else if (ld) {
@@ -1228,7 +1273,7 @@ const Importer = {
         ? 'LANGUAGE RULE: The description is in Arabic, so the ORIGINAL language of this recipe is Arabic. Write the title, every ingredient name and unit, every step and the notes in Arabic, and set lang to "ar". Ignore the language of any subtitles, on-screen captions or narration in the video; never translate into English. اكتب الوصفة كاملة بالعربي مثل الوصف.'
         : 'LANGUAGE RULE: The ORIGINAL language of this recipe is the language of the description. Write everything in that language and set lang to its code, even if the video has subtitles or narration in another language.';
       const prompt = head + langRule + '\n\nExtract the recipe from this cooking video. Below is the creator\'s own video description; it is the main source and usually lists the exact ingredient amounts. Take every ingredient, quantity and unit you can from the description, and use the video (what is shown and spoken) only for the steps and for any amount the description does not give. Never invent an amount: leave q null if it is stated nowhere.\n\n' + langRule + '\n\nVIDEO DESCRIPTION:\n' + desc.slice(0, 20000);
-      const call = text => Gemini.call([{file_data:{file_uri: watch}}, {text}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000});
+      const call = text => Gemini.call([{file_data:{file_uri: watch}}, {text}], {schema: EXTRACT_SCHEMA, system: sysExtract(), signal, timeout: 90000});
       try { j = await call(prompt); }
       catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
       if (j && dl === 'ar' && (j.ingredients || []).length && writtenLang(j) !== 'ar') {
@@ -1239,12 +1284,12 @@ const Importer = {
       }
       if (!(j && j.found !== false && (j.ingredients || []).length)) {
         step('ai');
-        try { j = await Gemini.call([{text: head + 'VIDEO DESCRIPTION:\n' + desc.slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal}); }
+        try { j = await Gemini.call([{text: head + 'VIDEO DESCRIPTION:\n' + desc.slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: sysExtract(), signal}); }
         catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
       }
     } else {
       step('video');
-      try { j = await Gemini.call([{file_data:{file_uri: watch}}, {text: head + 'Extract the recipe shown and spoken in this video. Write down every amount that is said or shown on screen.'}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 90000}); }
+      try { j = await Gemini.call([{file_data:{file_uri: watch}}, {text: head + 'Extract the recipe shown and spoken in this video. Write down every amount that is said or shown on screen.'}], {schema: EXTRACT_SCHEMA, system: sysExtract(), signal, timeout: 90000}); }
       catch (e) { if (signal && signal.aborted) throw e; lastErr = e; j = null; }
     }
     if (!(j && j.found !== false && (j.ingredients || []).length)) { if (lastErr) throw lastErr; throw new GeminiError('لم يتم العثور على وصفة واضحة في هذا الفيديو. جرّب لصق نص الوصف أو تصوير الوصفة.', meta && meta.debug ? 'Worker · ' + meta.debug : ''); }
@@ -1266,7 +1311,7 @@ const Importer = {
     }
     parts.push({text: files.length > 1 ? 'These photos are pages of ONE recipe. Merge them.' : 'Extract the recipe in this photo.'});
     step('ai');
-    const j = await Gemini.call(parts, {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal, timeout: 40000});
+    const j = await Gemini.call(parts, {schema: EXTRACT_SCHEMA, system: sysExtract(), signal, timeout: 40000});
     if (!j || j.found === false) throw new GeminiError('لم يتم العثور على وصفة في الصورة.');
     const r = fromAI(j, {sourcePlatform:'photo'});
     r.image = thumb;
@@ -1275,7 +1320,7 @@ const Importer = {
   async fromText(text, {signal, step=()=>{}} = {}){
     const url = extractUrl(text);
     step('ai');
-    const j = await Gemini.call([{text: String(text).slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: SYS_EXTRACT, signal});
+    const j = await Gemini.call([{text: String(text).slice(0, 30000)}], {schema: EXTRACT_SCHEMA, system: sysExtract(), signal});
     if (!j || j.found === false) throw new GeminiError('لم يتم العثور على وصفة في النص.');
     return fromAI(j, {sourcePlatform: url ? detectPlatform(url) : 'text', sourceUrl: url});
   }
@@ -1345,10 +1390,13 @@ async function translateRecipe(r, lang, signal){
 function trStatus(r, lang){
   const t = r.tr[lang]; if (!t) return '';
   const src = {title: r.title, ingredients: r.ingredients.map(i => ({u:i.u, n:i.n, note:i.note, g:i.g})), steps: r.steps.map(s => s.t), notes: r.notes};
-  const badNow = trCheckLocal(src, t, lang).length;
+  const same = (v, k, n, f) => String(trGet(t, k, n, f) || '').trim() === String(v || '').trim();
+  const kept = trLines(src).filter(([k, n, v, f]) => String(v || '').trim() && same(v, k, n, f) && trLineBad(v, v, lang, k));
+  const badNow = trCheckLocal(src, t, lang).filter(([k, n, v, f]) => !same(v, k, n, f)).length;
+  const keptHtml = kept.length ? `<ul class="trkept">${kept.slice(0, 5).map(([k, n, v]) => `<li><bdi>${esc(String(v).slice(0, 140))}</bdi></li>`).join('')}</ul><span class="trkh">لترجمته بنفسك اضغط «تعديل الترجمة».</span>` : '';
   if (badNow) return `<div class="trst warn">${icon('info',15)}<span>في هذه الترجمة ${badNow === 1 ? 'سطر فيه خلل' : badNow + ' أسطر فيها خلل'}. اضغط «ترجمة من جديد» لإصلاحها.</span></div>`;
-  if (!t.chk) return `<div class="trst">${icon('info',15)}<span>ترجمة قديمة لم تُراجع. يمكنك الضغط على «ترجمة من جديد» للتحقق منها.</span></div>`;
-  if (t.chk.fb) return `<div class="trst warn">${icon('info',15)}<span>${t.chk.fb === 1 ? 'سطر واحد بقي' : t.chk.fb + ' أسطر بقيت'} بلغته الأصلية لأن ترجمته لم تكن موثوقة.</span></div>`;
+  if (!t.chk && !kept.length) return `<div class="trst">${icon('info',15)}<span>ترجمة قديمة لم تُراجع. يمكنك الضغط على «ترجمة من جديد» للتحقق منها.</span></div>`;
+  if (kept.length) return `<div class="trst warn">${icon('info',15)}<span>${kept.length === 1 ? 'سطر واحد بقي' : kept.length + ' أسطر بقيت'} بلغته الأصلية لأن ترجمته لم تكن موثوقة:${keptHtml}</span></div>`;
   return `<div class="trst ok">${icon('check',15)}<span>${t.chk.rv ? 'تم التحقق من الترجمة' : 'تم الفحص الآلي للترجمة'}</span></div>`;
 }
 
@@ -1404,6 +1452,7 @@ function route(soft=false){
   else if (h === '/settings') renderSettings(v);
   else if (h === '/start') renderStart(v);
   else if (h === '/guide') renderGuide(v);
+  else if (h === '/cats') renderCats(v);
   else if (h === '/week') renderWeek(v);
   else if (h === '/shop') renderShop(v);
   else renderLibrary(v);
@@ -1592,7 +1641,7 @@ function renderRecipe(v, id){
   let content = '';
   if (tab === 'ing') {
     let g = '';
-    content = (needsMetric(r) ? `<button class="chip" style="margin-top:12px;height:32px;font-size:13px" data-act="metric">${icon('refresh',14)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}"><button class="bxb" data-act="ingtog" data-i="${n}" role="checkbox" aria-checked="${!!done[n]}" aria-label="تم"><span class="bx">${done[n] ? icon('check',18) : ''}</span></button><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">لا توجد مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
+    content = (needsMetric(r) ? `<button class="obtn w" data-act="metric">${icon('refresh',17)}احسب بالجرام</button>` : '') + `<ul class="ings" dir="${dir}">${vw.ings.map((i, n) => { const d = ingDisplay(i, k, vw.lang); let head = ''; if (i.g && i.g !== g) { g = i.g; head = `<li class="grp">${esc(g)}</li>`; } return head + `<li class="${done[n] ? 'done' : ''}"><button class="bxb" data-act="ingtog" data-i="${n}" role="checkbox" aria-checked="${!!done[n]}" aria-label="تم"><span class="bx">${done[n] ? icon('check',18) : ''}</span></button><span class="tx">${d.q ? `<b>${esc(d.q)}</b> ` : ''}${esc(d.rest)}</span></li>`; }).join('') || '<li class="grp">لا توجد مكونات. عدّل الوصفة وأضفها.</li>'}</ul>`;
   } else if (tab === 'steps') {
     content = `<ol class="steps" dir="${dir}">${vw.steps.map((t, n) => `<li><span class="num">${n+1}</span><div>${esc(t)}${stepTm(r.steps[n]).length ? ` <span class="tm">${icon('clock',16)}${stepTm(r.steps[n]).map(fmtMinAr).join(' + ')}</span>` : ''}</div></li>`).join('') || '<li>لا توجد خطوات.</li>'}</ol>`;
   } else {
@@ -1610,7 +1659,7 @@ function renderRecipe(v, id){
     ${r.needsReview ? `<div class="review"><span>راجع التصنيف وتأكد منه</span><button class="btn sm" data-act="reviewed">${icon('check',16)}حسناً</button></div>` : ''}
     <div class="tags">${(r.sec ? [r.sec] : []).concat(r.meals).concat([r.cuisine, r.main]).filter(Boolean).concat(r.tags).filter((x, i, a) => a.indexOf(x) === i).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<button class="chip" style="height:28px;font-size:12px;border-style:dashed" data-act="edit">${icon('edit',13)}تعديل التصنيف</button></div>
     <div class="langs" role="group" aria-label="لغة الوصفة">${langOpts.map(o => `<button class="${lang === o.k ? 'on' : ''}" data-act="lang" data-v="${o.k}">${o.l}</button>`).join('')}</div>
-    ${lang !== 'orig' ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="chip" style="height:30px;font-size:12px" data-act="edittr">${icon('edit',13)}تعديل الترجمة</button><button class="chip" style="height:30px;font-size:12px" data-act="retr">${icon('refresh',13)}ترجمة من جديد</button></div>${trStatus(r, lang)}` : ''}
+    ${lang !== 'orig' ? `<div class="trrow"><button class="obtn" data-act="edittr">${icon('edit',17)}تعديل الترجمة</button><button class="obtn" data-act="retr">${icon('refresh',17)}ترجمة من جديد</button></div>${trStatus(r, lang)}` : ''}
     <div class="stepper"><span style="font-size:15px;font-weight:700">${r.servings ? 'عدد الأشخاص' : 'مضاعفة الكمية'}</span>
       <div class="ctl"><button data-act="serv" data-v="-1" aria-label="أقل">−</button><span class="n">${r.servings ? serv : '×' + fmtNum(serv)}</span><button class="p" data-act="serv" data-v="1" aria-label="أكثر">+</button></div></div>
     <div class="tabs" role="tablist"><button class="${tab==='ing'?'on':''}" data-act="tab" data-v="ing">المكونات</button><button class="${tab==='steps'?'on':''}" data-act="tab" data-v="steps">الطريقة</button><button class="${tab==='notes'?'on':''}" data-act="tab" data-v="notes">ملاحظات</button></div>
@@ -2158,8 +2207,8 @@ function renderEdit(v, id){
     <div class="field"><label for="e_title">اسم الوصفة</label><input class="inp" id="e_title" value="${esc(r.title)}"></div>
     <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="e_serv">عدد الأشخاص</label><input class="inp" id="e_serv" inputmode="numeric" value="${r.servings || ''}"></div><div class="field" style="flex:1"><label for="e_time">الوقت (دقيقة)</label><input class="inp" id="e_time" inputmode="numeric" value="${r.totalTime || ''}"></div></div>
     <div class="panel"><div class="lbl">التصنيف</div>
-      <div class="field" style="margin-top:8px"><label>نوع الوجبة <span class="hint" style="display:inline">(يمكنك اختيار أكثر من واحدة)</span></label><div class="tags" id="e_meals" style="margin-top:4px">${MEALS.map(m => `<button type="button" class="chip ${r.meals.includes(m) ? 'on' : ''}" data-em="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
-      <div class="field"><label>القسم</label><div class="tags" id="e_sec" style="margin-top:4px">${SECTIONS.map(m => `<button type="button" class="chip ${r.sec === m ? 'on' : ''}" data-es="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
+      <div class="field" style="margin-top:8px"><label>نوع الوجبة <span class="hint" style="display:inline">(يمكنك اختيار أكثر من واحدة)</span></label><div class="tags" id="e_meals" style="margin-top:4px">${MEALS.concat(r.meals.filter(x => !MEALS.includes(x))).map(m => `<button type="button" class="chip ${r.meals.includes(m) ? 'on' : ''}" data-em="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
+      <div class="field"><label>القسم</label><div class="tags" id="e_sec" style="margin-top:4px">${SECTIONS.concat(r.sec && !SECTIONS.includes(r.sec) ? [r.sec] : []).map(m => `<button type="button" class="chip ${r.sec === m ? 'on' : ''}" data-es="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
       <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="e_cui">المطبخ</label><input class="inp" id="e_cui" value="${esc(r.cuisine)}" placeholder="خليجي"></div><div class="field" style="flex:1"><label for="e_main">المكوّن الرئيسي</label><input class="inp" id="e_main" value="${esc(r.main)}" placeholder="دجاج"></div></div>
       <div class="field"><label for="e_tags">الوسوم</label><input class="inp" id="e_tags" value="${esc(r.tags.join('، '))}" placeholder="سريع، عزايم، صحي"><span class="hint">افصل بينها بفاصلة</span></div>
     </div>
@@ -2886,6 +2935,11 @@ function renderSettings(v){
       <button class="btn sm" data-act="shareapp">${icon('share',16)}شارك التطبيق</button>
     </div>
 
+    <div class="panel"><div class="row" style="gap:8px">${icon('tag')}<b style="font-size:16px">الأقسام والوجبات</b></div>
+      <p class="hint">أضف قسماً أو وجبة، أو غيّر الاسم أو الترتيب، أو احذف ما لا تحتاجه.</p>
+      <a class="btn sec sm" href="#/cats">${icon('edit',16)}تعديل الأقسام والوجبات</a>
+    </div>
+
     <div class="panel"><div class="row" style="gap:8px">${icon('book')}<b style="font-size:16px">دليل الاستخدام</b></div>
       <p class="hint">شرح كل ميزة في التطبيق.</p>
       <button class="btn sec sm" data-act="guide">افتح الدليل</button>
@@ -2982,6 +3036,54 @@ function renderStart(v){
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-act="obdone">ابدأ</button><button class="btn sec" data-act="guide">دليل الاستخدام</button></div>
   </div>`;
 }
+function renderCats(v){
+  const cnt = (k, x) => recipes().filter(r => k === 'sec' ? r.sec === x : r.meals.includes(x)).length;
+  const panel = (k, title, hint, list, lock) => `<div class="panel"><b style="font-size:16px">${title}</b><p class="hint">${hint}</p>
+    <div class="catl">${list.map((x, i) => { const n = cnt(k, x), lk = lock.includes(x); return `<div class="catrow"><span class="nm"><bdi>${esc(x)}</bdi><small>${n ? n + ' وصفة' : 'لا توجد وصفات'}${lk ? ' · ثابت' : ''}</small></span>
+      <button class="cb" data-act="catmv" data-k="${k}" data-i="${i}" data-v="-1" aria-label="إلى الأعلى" ${i ? '' : 'disabled'}><span style="display:inline-flex;transform:rotate(180deg)">${icon('down',18)}</span></button>
+      <button class="cb" data-act="catmv" data-k="${k}" data-i="${i}" data-v="1" aria-label="إلى الأسفل" ${i < list.length - 1 ? '' : 'disabled'}>${icon('down',18)}</button>
+      ${lk ? '<span class="cb"></span><span class="cb"></span>' : `<button class="cb" data-act="catren" data-k="${k}" data-i="${i}" aria-label="تغيير الاسم">${icon('edit',18)}</button><button class="cb del" data-act="catdel" data-k="${k}" data-i="${i}" aria-label="حذف">${icon('trash',18)}</button>`}</div>`; }).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:12px"><input class="inp" id="cat_${k}" maxlength="30" autocomplete="off" placeholder="${k === 'sec' ? 'اسم قسم جديد' : 'اسم وجبة جديدة'}"><button class="btn sm" style="height:50px" data-act="catadd" data-k="${k}">${icon('plus',16)}إضافة</button></div></div>`;
+  v.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="topbar"><h1 class="brand" style="font-size:26px">الأقسام والوجبات</h1><button class="btn sec sm" data-act="catsback">رجوع</button></div>
+    ${panel('sec', 'الأقسام', 'لكل وصفة قسم واحد. عند حذف قسم تنتقل وصفاته إلى «أخرى».', SECTIONS, SEC_LOCK)}
+    ${panel('meal', 'الوجبات', 'للوصفة وجبة أو أكثر. فطور وغداء وعشاء ثابتة لأنها مرتبطة بخطة الأسبوع.', MEALS, MEAL_LOCK)}
+    <p class="hint" style="text-align:center">الترتيب هنا هو ترتيب القوائم في المكتبة، والتغييرات تتزامن مع أجهزتك.</p>
+  </div>${tabbar('set')}`;
+}
+function catName(k, cur){
+  return new Promise(res => {
+    sheet(`<h3>${cur ? 'تغيير الاسم' : 'إضافة'}</h3><input class="inp" id="cat_nm" maxlength="30" autocomplete="off" value="${esc(cur || '')}" style="margin-top:12px">
+      <p class="hint" style="margin-top:8px">${cur ? 'يتغيّر الاسم في كل الوصفات.' : ''}</p>
+      <div class="acts"><button class="btn sec" data-x="no">إلغاء</button><button class="btn" data-x="ok">حفظ</button></div>`, (sh, cl) => {
+      const inp = $('#cat_nm', sh); setTimeout(() => { try { inp.focus(); inp.select(); } catch(e){} }, 60);
+      sh.addEventListener('click', ev => { const x = ev.target.closest('[data-x]'); if (!x) return; cl(); res(x.dataset.x === 'ok' ? inp.value.trim().replace(/\s+/g, ' ').slice(0, 30) : null); });
+    });
+  });
+}
+async function catAct(a, k, i, dir){
+  const list = k === 'sec' ? SECTIONS : MEALS, lock = k === 'sec' ? SEC_LOCK : MEAL_LOCK, word = k === 'sec' ? 'القسم' : 'الوجبة';
+  const taken = nm => list.includes(nm) || (k === 'meal' && nm === 'عامة');
+  if (a === 'catmv') { const j = i + dir; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; saveCats(); softRerender(); return; }
+  if (a === 'catadd') {
+    const inp = $('#cat_' + k); const nm = (inp ? inp.value : '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (!nm) { toast('اكتب الاسم أولاً.'); if (inp) inp.focus(); return; }
+    if (taken(nm)) { toast('هذا الاسم موجود.'); return; }
+    list.push(nm); saveCats(); softRerender(); toast('تمت إضافة ' + word + ': ' + nm); return;
+  }
+  const cur = list[i]; if (!cur || lock.includes(cur)) return;
+  if (a === 'catren') {
+    const nm = await catName(k, cur); if (!nm || nm === cur) return;
+    if (taken(nm)) { toast('هذا الاسم موجود.'); return; }
+    list[i] = nm; saveCats(); const n = await catsApply(k, cur, nm); softRerender(); toast(n ? 'تم تغيير الاسم في ' + n + ' وصفة.' : 'تم تغيير الاسم.'); return;
+  }
+  if (a === 'catdel') {
+    const n = recipes().filter(r => k === 'sec' ? r.sec === cur : r.meals.includes(cur)).length;
+    const body = n ? (k === 'sec' ? `فيه ${n} وصفة، وستنتقل إلى «أخرى». الوصفات نفسها لن تُحذف.` : `ستُزال هذه الوجبة من ${n} وصفة. الوصفات نفسها لن تُحذف.`) : 'لا توجد وصفات فيه.';
+    if (!await confirmBox('حذف ' + word + ' «' + cur + '»', body, 'حذف', true)) return;
+    list.splice(i, 1); saveCats(); await catsApply(k, cur, ''); softRerender(); toast('تم الحذف.');
+  }
+}
 function renderGuide(v){
   const sec = (t, items) => `<div class="panel"><b style="font-size:16px">${t}</b><ul class="gl">${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
   v.innerHTML = `<div class="wrap" style="max-width:700px">
@@ -2994,6 +3096,7 @@ function renderGuide(v){
     ${sec('المكتبة والفلاتر', [
       'في الأعلى: الكل، المفضلة، الوجبة، القسم. تختار خياراً واحداً من كل قائمة، ويمكنك الجمع بينها (مثل عشاء + دجاج).',
       'القسم: لكل وصفة قسم واحد، مثل دجاج ولحم وسمك وروبيان وكيك وحلويات وخبز وقهوة. يختاره التطبيق تلقائياً، ويمكنك تغييره من التعديل.',
+      'لإضافة قسم أو وجبة، أو تغيير الاسم أو الترتيب، أو الحذف: الإعدادات ← «الأقسام والوجبات». تغيير الاسم يطبَّق على كل الوصفات، والوصفات في القسم المحذوف تنتقل إلى «أخرى». فطور وغداء وعشاء ثابتة.',
       'الوسوم: كلمات تضعها على الوصفة، مثل «عزايم» أو «سريع» أو «جربتها». اكتبها في التعديل في خانة «الوسوم» وافصل بينها بفاصلة، ثم ابحث عنها أو اخترها من زر الفلتر.',
       'زر الفلتر (الخطوط الثلاثة): تختار أكثر من خيار معاً، مثل لحم + دجاج، ومعها القسم والمطبخ والمكوّن والوسوم.',
       'البحث بالاسم أو المكوّن أو الوسم، وزر X يمسحه.'])}
@@ -3001,7 +3104,7 @@ function renderGuide(v){
       'مضاعفة الكمية تغيّر كل الأرقام، ومعها الأوزان بالغرام.',
       'يظهر الوزن بالغرام بجانب الملاعق والأكواب، والحرارة بالمئوي بجانب الفهرنهايت. تُحسب الأوزان تلقائياً عند إضافة الوصفة، وإذا بقيت مكونات بلا وزن يظهر زر «احسب بالجرام».',
       'أزرار اللغة: الأصل والعربية والإنجليزية والفلبينية.',
-      'كل ترجمة تُفحص سطراً سطراً وتراجعها مرة ثانية، وتظهر تحتها «تم التحقق من الترجمة». السطر الذي لا تكون ترجمته موثوقة يبقى بلغته الأصلية مع تنبيه. وإذا ظهر تنبيه بخلل في ترجمة قديمة اضغط «ترجمة من جديد».',
+      'كل ترجمة تُفحص سطراً سطراً وتراجعها مرة ثانية، وتظهر تحتها «تم التحقق من الترجمة». السطر الذي لا تكون ترجمته موثوقة يبقى بلغته الأصلية، ويظهر نصه في التنبيه، ويمكنك ترجمته بنفسك من «تعديل الترجمة». وإذا ظهر تنبيه بخلل في ترجمة قديمة اضغط «ترجمة من جديد».',
       'القلب: مفضلة عامة أو لوجبة معينة، ويمكنك اختيار أكثر من واحدة.',
       'التعديل: الاسم والقسم والتصنيف (أكثر من وجبة) والمكونات والخطوات.',
       'مدة مؤقت كل خطوة تجدها في التعديل تحت الخطوات في «مؤقتات الخطوات (بالدقائق)». اكتب المدة، أو امسحها إذا كانت الخطوة لا تحتاج إلى مؤقت. لمؤقت ثانٍ في الخطوة نفسها اضغط +.',
@@ -3107,6 +3210,8 @@ document.addEventListener('click', async e => {
     case 'addmanual': { const nr = newRecipe({title:'', sourcePlatform:'manual'}); nr.title = ''; S.draft = nr; go('#/edit/' + nr.id); break; }
     case 'shareapp': openShareApp(); break;
     case 'obskip': case 'obdone': lsSet(LS.onboard, '1'); location.hash = '#/'; break;
+    case 'catsback': history.length > 1 ? history.back() : (location.hash = '#/settings'); break;
+    case 'catmv': case 'catadd': case 'catren': case 'catdel': catAct(a, b.dataset.k, Number(b.dataset.i), Number(val)); break;
     case 'guideback': history.length > 1 ? history.back() : (location.hash = '#/settings'); break;
     case 'keyhow': openKeyHow(); break;
     case 'pushon': {
