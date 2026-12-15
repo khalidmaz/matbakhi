@@ -1,9 +1,9 @@
-const CACHE = 'matbakhi-v23';
+const CACHE = 'matbakhi-v24'; // لازم يطابق CACHE_NO في index.html
 const FONT_CACHE = 'matbakhi-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'no-cache'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -28,10 +28,14 @@ self.addEventListener('fetch', e => {
   // أي طلب لخدمة خارجية (Firebase، Gemini، الوسيط) يروح للشبكة مباشرة
   if (url.origin !== self.location.origin) return;
 
+  // فحص الإصدار الجديد (?u=...) يروح للشبكة دايماً
+  if (url.searchParams.has('u')) return;
+
   // فتح الصفحة (حتى مع ?s= أو ?add=) يرجع ملف التطبيق
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); } return res; })
+      // no-cache: يتجاوز نسخة المتصفح (GitHub يخليها 10 دقايق) عشان التحديث يوصل على طول
+      fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); } return res; })
         .catch(() => caches.match('index.html'))
     );
     return;
