@@ -1,4 +1,4 @@
-const CACHE = 'matbakhi-v24'; // لازم يطابق CACHE_NO في index.html
+const CACHE = 'matbakhi-v25'; // لازم يطابق CACHE_NO في index.html
 const FONT_CACHE = 'matbakhi-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
