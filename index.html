@@ -414,9 +414,9 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 /* رقم الكاش في sw.js (matbakhi-vN). لازم يتطابقون في كل تسليم: شريط «يتوفر إصدار جديد» يقارن بينهم */
-const CACHE_NO = 24;
+const CACHE_NO = 25;
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
 const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
 const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
@@ -437,7 +437,7 @@ const LANG_FULL = {ar:'Arabic (Modern Standard, Gulf-friendly wording)', en:'Eng
 const PLATFORM_NAMES = {instagram:'انستقرام', tiktok:'تيك توك', youtube:'يوتيوب', facebook:'فيسبوك', pinterest:'بنترست', web:'موقع', photo:'صورة', text:'نص', manual:'يدوي'};
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK_VARIANTS = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai', shopName:'mk_shop_name2', shopLink:'mk_shop_link', shopLang:'mk_shop_lang', push:'mk_push', cats:'mk_cats', inst:'mk_inst', have:'mk_have'};
+const LS = {code:'mk_sync_code', key:'mk_gemini_key', keyAt:'mk_gemini_key_at', worker:'mk_worker', view:'mk_view', model:'mk_model_pref', modelOk:'mk_model_ok', shares:'mk_shares', onboard:'mk_onboard', lastPull:'mk_last_pull', models:'mk_models', plan:'mk_plan', shop:'mk_shop', cook:'mk_cook', shopCat:'mk_shop_cat', shopCatAI:'mk_shop_cat_ai2', shopName:'mk_shop_name3', shopLink:'mk_shop_link', shopLang:'mk_shop_lang', push:'mk_push', cats:'mk_cats', inst:'mk_inst', have:'mk_have'};
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -2634,19 +2634,19 @@ const SHOP_CATS_EN = ['Meat & poultry','Fish & seafood','Vegetables','Fruit','Da
 function shopCatName(c, lang){ const i = SHOP_CATS.indexOf(c); return lang === 'en' ? SHOP_CATS_EN[i < 0 ? SHOP_CATS.length - 1 : i] : (i < 0 ? 'أخرى' : c); }
 /* كلمات التصنيف (بدون نت). أطول كلمة مطابقة تفوز، و«=» في آخر الكلمة معناها لازم تطابق الكلمة كاملة */
 const SHOP_KW = {
-  'زيوت ودهون': 'زيت|زيت زيتون|olive oil|زيوت|سمن|مارجرين|زبدة نباتية|oil|ghee|shortening|margarine',
-  'صلصات ومعلبات': 'صلصة|زيتون|مخلل|olive|pickle|صوص|معجون|كاتشب|كتشب|مايونيز|مسطردة|خردل|صويا|خل=|دبس رمان|طحينة|مرق|مرقة|ماجي|مكعب|معلب|معلبة|حليب جوز الهند|كريمة جوز الهند|زبدة فول سوداني|مرق دجاج|مرقة دجاج|sauce|paste|ketchup|mayo|mustard|soy|vinegar|stock|broth|bouillon|canned|tahini|peanut butter|coconut milk|sriracha|pesto|salsa|chicken stock|chicken broth|beef stock',
-  'بهارات وتوابل': 'ملح|بهار|بهارات|كمون|كركم|قرفة|هيل|قرنفل|زعفران|بابريكا|شطة|زعتر|سماق|اوريجانو|زنجبيل مطحون|زنجبيل بودرة|ثوم بودرة|بودرة ثوم|بصل بودرة|كزبرة ناشفة|كزبرة مطحونة|ورق غار|ورق لاوري|جوزة الطيب|يانسون|شمر|حبة سوداء|حبة البركة|سمسم|لومي|ليمون اسود|ليمون مجفف|كاري|ماسالا|نعناع ناشف|فلفل اسود|فلفل ابيض|فلفل احمر مطحون|فلفل حار مطحون|ملح وفلفل|salt|black pepper|white pepper|cumin|turmeric|cinnamon|cardamom|clove|saffron|paprika|chili powder|chilli powder|chili flakes|chilli flakes|oregano|thyme|sumac|nutmeg|bay lea|curry|garam masala|sesame|seasoning|spice|cayenne|allspice|ground ginger|garlic powder|onion powder|ground coriander|coriander seed|fennel|anise|salt and pepper',
-  'دقيق وسكر وأغراض الخبز': 'طحين|دقيق|سكر|بيكنج باودر|بيكنغ باودر|باكينج باودر|بيكربونات|خميرة|نشا|نشاء|فانيلا|فانيليا|كاكاو|شوكولاتة|شوكولا|جيلاتين|سميد|عسل|ماء ورد|ماء زهر|حليب مكثف|حليب بودرة|مكسرات|لوز|فستق|جوز=|كاجو|بندق|صنوبر|جوز هند مبشور|فول سوداني|peanut|flour|sugar|baking powder|baking soda|yeast|cornstarch|corn starch|starch|vanilla|cocoa|chocolate|gelatin|semolina|honey|syrup|condensed milk|icing|sprinkles|food coloring|nuts|almond|pistachio|walnut|cashew|hazelnut|pine nut',
-  'باستا ونودلز': 'باستا|معكرونة|مكرونة|اسباجيتي|سباغيتي|سباجيتي|نودلز|اندومي|شعيرية|لازانيا|بيني|فوتشيني|pasta|spaghetti|penne|noodle|macaroni|lasagna|lasagne|fettuccine|vermicelli|ramen|orzo',
-  'أرز وحبوب وبقوليات': 'رز|ارز|عيش=|برغل|جريش|شوفان|كينوا|عدس|حمص|فاصوليا|فول|لوبيا|ماش|هريس|شعير|فريكة|كسكس|rice|basmati|oat|quinoa|lentil|chickpea|bean|bulgur|barley|freekeh|couscous',
-  'مخبوزات': 'خبز|صمون|تورتيلا|تورتيا|توست|كرواسون|بقسماط|فتات خبز|رقاق|عجينة جاهزة|باف باستري|بف باستري|عجينة فيلو|bread|toast|tortilla|bun|pita|croissant|breadcrumb|panko|puff pastry|phyllo|filo',
-  'ألبان وأجبان وبيض': 'حليب|لبن|روب|زبادي|يوغرت|لبنة|جبن|جبنة|حلوم|حلومي|قشطة|كريمة|كريمة طبخ|زبدة|بيض|بيضة|milk|yogurt|yoghurt|cheese|parmesan|mozzarella|cheddar|feta|ricotta|cream|cream cheese|butter|egg',
-  'أسماك وبحريات': 'سمك|اسماك|روبيان|ربيان|جمبري|سلمون|تونة|هامور|زبيدي|سبيطي|كاليماري|حبار|محار|سلطعون|قبقب|لوبستر|بلح البحر|شعري|سردين|انشوجة|fish|seafood|shrimp|prawn|salmon|tuna|squid|calamari|crab|lobster|mussel|clam|cod|anchov|sardine',
-  'لحوم ودواجن': 'لحم|لحمة|غنم|ضان|بقر|عجل|ستيك|كفتة|برغر|برجر|كبد|دجاج|دجاجة|فراخ|صدور دجاج|افخاذ|ديك رومي|حبش|نقانق|سجق|مرتديلا|بسطرمة|كباب|شاورما|مفروم|beef|lamb|mutton|steak|chicken|turkey|sausage|mince|veal|meat|wings|thigh',
-  'فواكه': 'تفاح|موز|برتقال|ليمون|ليم=|فراولة|عنب|مانجو|مانجا|اناناس|خوخ|مشمش|رمان|تمر|تين|كيوي|بطيخ|شمام|توت|افوكادو|جوز الهند|زبيب|كرز|كمثرى|apple|banana|orange|lemon|lime|strawberr|grape|mango|pineapple|peach|apricot|pomegranate|date|fig|kiwi|melon|berr|avocado|raisin|cherr|pear|coconut',
-  'خضروات': 'طماطم|طماط|بندورة|بصل|ثوم|بطاطس|بطاطا|جزر|خيار|خس|كوسا|باذنجان|بادنجان|فلفل|بقدونس|كزبرة|نعناع|شبت|ريحان|سبانخ|ملفوف|كرنب|قرنبيط|زهرة|بروكلي|فطر|مشروم|فاصوليا خضراء|بازلاء|بزاليا|ذرة|بامية|شمندر|فجل|كرفس|كراث|بصل اخضر|زنجبيل|ورق عنب|هالبينو|جرجير|onion|garlic|tomato|potato|carrot|cucumber|lettuce|zucchini|eggplant|aubergine|pepper|capsicum|parsley|cilantro|coriander|mint|dill|basil|spinach|cabbage|cauliflower|broccoli|mushroom|peas|corn|okra|celery|leek|scallion|spring onion|green onion|ginger|chili|chilli|jalapeno|kale|beet|radish|green beans|arugula',
-  'مشروبات': 'ماء=|مويه|مياه|عصير|قهوة|شاي|مشروب|صودا|water|juice|coffee|tea=|soda'
+  'زيوت ودهون': 'زيت|زيت زيتون|olive oil|زيوت|سمن|مارجرين|زبدة نباتية|oil|ghee|shortening|margarine|سمنة|زيت دوار الشمس|cooking spray|lard',
+  'صلصات ومعلبات': 'صلصة|زيتون|مخلل|olive|pickle|صوص|معجون|كاتشب|كتشب|مايونيز|مسطردة|خردل|صويا|خل=|دبس رمان|طحينة|مرق|مرقة|ماجي|مكعب|معلب|معلبة|حليب جوز الهند|كريمة جوز الهند|زبدة فول سوداني|مرق دجاج|مرقة دجاج|sauce|paste|ketchup|mayo|mustard|soy|vinegar|stock|broth|bouillon|canned|tahini|peanut butter|coconut milk|sriracha|pesto|salsa|chicken stock|chicken broth|beef stock|كبر=|شطة سائلة|هريسة=|tomato puree|soup|شوربة|كابري|تونة معلبة|canned tuna|caper|marinara|crushed tomato|diced tomato|stewed tomato|whole peeled tomato|sun dried tomato|passata|زبدة الفول السوداني|حمص معلب|دبس=|رب طماطم|dressing|miso|tabasco|حمر=|تمر هندي|tamarind|gravy|jam=|مربى',
+  'بهارات وتوابل': 'ملح|بهار|بهارات|كمون|كركم|قرفة|هيل|قرنفل|زعفران|بابريكا|شطة|زعتر|سماق|اوريجانو|زنجبيل مطحون|زنجبيل بودرة|ثوم بودرة|بودرة ثوم|بصل بودرة|كزبرة ناشفة|كزبرة مطحونة|ورق غار|ورق لاوري|جوزة الطيب|يانسون|شمر|حبة سوداء|حبة البركة|سمسم|لومي|ليمون اسود|ليمون مجفف|كاري|ماسالا|نعناع ناشف|فلفل اسود|فلفل ابيض|فلفل احمر مطحون|فلفل حار مطحون|ملح وفلفل|salt|black pepper|white pepper|cumin|turmeric|cinnamon|cardamom|clove|saffron|paprika|chili powder|chilli powder|chili flakes|chilli flakes|oregano|thyme|sumac|nutmeg|bay lea|curry|garam masala|sesame|seasoning|spice|cayenne|allspice|ground ginger|garlic powder|onion powder|ground coriander|coriander seed|fennel|anise|salt and pepper|فلفل احمر مجروش|فلفل مطحون|فلفل حب|فلفل اسمر|جوز الطيب|garlic granule|اوراق غار|خلطة تاكو|red pepper flake|crushed red pepper|peppercorn|mustard seed|garlic salt|onion salt|حبهان|دارسين|كبابة|بزار|زنجبيل ناشف|مستكة|محلب|حلبة|fenugreek|marjoram|مردقوش|sage=|herbes|italian herb|star anise|caraway|poppy seed|onion flake|سبع بهارات|msg=|حامض ستريك|ملح الليمون|ليمون عماني|dry lime|black lime',
+  'دقيق وسكر وأغراض الخبز': 'طحين|دقيق|سكر|بيكنج باودر|بيكنغ باودر|باكينج باودر|بيكربونات|خميرة|نشا|نشاء|فانيلا|فانيليا|كاكاو|شوكولاتة|شوكولا|جيلاتين|سميد|عسل|ماء ورد|ماء زهر|حليب مكثف|حليب بودرة|مكسرات|لوز|فستق|جوز=|كاجو|بندق|صنوبر|جوز هند مبشور|فول سوداني|peanut|flour|sugar|baking powder|baking soda|yeast|cornstarch|corn starch|starch|vanilla|cocoa|chocolate|gelatin|semolina|honey|syrup|condensed milk|icing|sprinkles|food coloring|nuts|almond|pistachio|walnut|cashew|hazelnut|pine nut|عين الجمل|قيقب|نوتيلا|كراميل|كرامل|كاسترد|تارتار|cream of tartar|milk powder|powdered milk|evaporated milk|حليب مبخر|shredded coconut|desiccated coconut|coconut flake|coconut flour|molasse|pecan|marshmallow|مارشميلو|nutella|pumpkin puree|caramel|custard|macadamia|flaxseed|بذور الكتان|بيكن باودر|باكنج بودر|بيكنج بودر|بيكنغ صودا|بيكنغ بودر|باكنج صودا|butterscotch|باكنج باودر|بيكنق باودر|بيكينج باودر|بيكينغ باودر|صودا الخبز|بيكنج صودا|بيكينج صودا|صوديوم|دبس تمر|date syrup|chocolate chip|agave|stevia|ستيفيا|sweetener|محلي=|صبغة|ملون طعام|food color|ماء الورد|ماء الزهر|rose water|rosewater|orange blossom water|coconut sugar|lotus spread|cake mix|خليط كيك|pudding|بودنج|jello|almond extract|extract',
+  'باستا ونودلز': 'باستا|معكرونة|مكرونة|اسباجيتي|سباغيتي|سباجيتي|نودلز|اندومي|شعيرية|لازانيا|بيني|فوتشيني|pasta|spaghetti|penne|noodle|macaroni|lasagna|lasagne|fettuccine|vermicelli|ramen|orzo|linguine|rigatoni|fusilli|farfalle|ditalini|gnocchi|tagliatelle|udon|soba|كانيلوني|cannelloni|فيتوتشيني|فوسيلي|رافيولي|ravioli|tortellini|لسان العصفور',
+  'أرز وحبوب وبقوليات': 'رز|ارز|عيش=|برغل|جريش|شوفان|كينوا|عدس|حمص|فاصوليا|فول|لوبيا|ماش|هريس|شعير|فريكة|كسكس|rice|basmati|oat|quinoa|lentil|chickpea|bean|bulgur|barley|freekeh|couscous|شيا=|split pea|بذور الشيا|chia|حب الهريس|قمح|wheat berr|cornmeal|polenta|granola|جرانولا|كورن فليكس|cornflake|corn flake|دخن|millet|bean',
+  'مخبوزات': 'خبز|صمون|تورتيلا|تورتيا|توست|كرواسون|بقسماط|فتات خبز|رقاق|عجينة جاهزة|باف باستري|بف باستري|عجينة فيلو|bread|toast|tortilla|bun|pita|croissant|breadcrumb|panko|puff pastry|phyllo|filo|بسكويت|بسكوت|بسكوف|biscoff|عجينة بيتزا|عجينة|crescent|graham|cracker|oreo|اوريو|cookie|biscuit|pizza dough|crouton|naan|نان=|ladyfinger|ليدي فنجر|baguette|باجيت|brioche|بريوش|bagel|sourdough|crumb|فتات|خبز برجر|خبز برغر|hamburger bun|burger bun|hot dog bun|pie crust|wonton|سمبوسة|سمبوسك|spring roll wrapper|flatbread|focaccia|قرص العقيلي|كيك=|muffin',
+  'ألبان وأجبان وبيض': 'حليب|لبن|روب|زبادي|يوغرت|لبنة|جبن|جبنة|حلوم|حلومي|قشطة|كريمة|كريمة طبخ|زبدة|بيض|بيضة|milk|yogurt|yoghurt|cheese|parmesan|mozzarella|cheddar|feta|ricotta|cream|cream cheese|butter|egg|موزاريلا|موتزاريلا|موزريلا|بارميزان|بارميجان|برمجان|فيتا|شيدر|ماسكاربوني|ريكوتا|halloumi|gruyere|half and half|mascarpone|paneer|buttermilk|creme fraiche|gouda|جودة=|brie=|provolone|swiss=|monterey jack|colby|pecorino|كيري=|فيلادلفيا|ice cream|ايس كريم|ايسكريم|whipped topping|كريم شانتيه|كريم شانتي|كريم خفق|دريم ويب|صفار|ghee butter',
+  'أسماك وبحريات': 'سمك|اسماك|روبيان|ربيان|جمبري|سلمون|تونة|هامور|زبيدي|سبيطي|كاليماري|حبار|محار|سلطعون|قبقب|لوبستر|بلح البحر|شعري|سردين|انشوجة|fish|seafood|shrimp|prawn|salmon|tuna|squid|calamari|crab|lobster|mussel|clam|cod|anchov|sardine|كنعد|ميد=|نقرور|بلطي|قد=|tilapia|scallop|halibut|sea bass|seabass|trout|mackerel|snapper|octopus|اخطبوط|اسقلوب|شريب|قاروص|سيباس|باسا=|caviar|كافيار|grouper|catfish|haddock|ماكريل',
+  'لحوم ودواجن': 'لحم|لحمة|غنم|ضان|بقر|عجل|ستيك|كفتة|برغر|برجر|كبد|دجاج|دجاجة|فراخ|صدور دجاج|افخاذ|ديك رومي|حبش|نقانق|سجق|مرتديلا|بسطرمة|كباب|شاورما|مفروم|beef|lamb|mutton|steak|chicken|turkey|sausage|mince|veal|meat|wings|thigh|موزات|بط=|bacon|ham=|ribeye|rib eye|rib=|ribs|brisket|duck|pork|pepperoni|ببروني|بيبروني|بيكون|برجر لحم|lean ground|sirloin|tenderloin|filet mignon|chuck|prosciutto|salami|سلامي|hot dog|هوت دوج|hamburger|اوصال|كوارع|كرشة|سمان=|quail|ارنب|rabbit|liver|meatball|drumstick|حاشي|عظم|bone=|bones|chorizo',
+  'فواكه': 'تفاح|موز|برتقال|ليمون|ليم=|فراولة|عنب|مانجو|مانجا|اناناس|خوخ|مشمش|رمان|تمر|تين|كيوي|بطيخ|شمام|توت|افوكادو|جوز الهند|زبيب|كرز|كمثرى|apple|banana|orange|lemon|lime|strawberr|grape|mango|pineapple|peach|apricot|pomegranate|date|fig|kiwi|melon|berr|avocado|raisin|cherr|pear|coconut|لايم|lime juice|lemon juice|عصير ليمون|جوافة|بابايا|papaya|guava|blueberr|raspberr|cranberr|blackberr|plum=|plums|برقوق|بخارى|dried fruit|فواكه|currant|nectarine|lychee|ليتشي|passion fruit|باشن|dragon fruit|زرشك|barberr|watermelon|جريب فروت|grapefruit|يوسفي|tangerine|clementine|حامض=|prune|pear=',
+  'خضروات': 'طماطم|طماط|بندورة|بصل|ثوم|بطاطس|بطاطا|جزر|خيار|خس|كوسا|باذنجان|بادنجان|فلفل|بقدونس|كزبرة|نعناع|شبت|ريحان|سبانخ|ملفوف|كرنب|قرنبيط|زهرة|بروكلي|فطر|مشروم|فاصوليا خضراء|بازلاء|بزاليا|ذرة|بامية|شمندر|فجل|كرفس|كراث|بصل اخضر|زنجبيل|ورق عنب|هالبينو|جرجير|onion|garlic|tomato|potato|carrot|cucumber|lettuce|zucchini|eggplant|aubergine|pepper|capsicum|parsley|cilantro|coriander|mint|dill|basil|spinach|cabbage|cauliflower|broccoli|mushroom|peas|corn|okra|celery|leek|scallion|spring onion|green onion|ginger|chili|chilli|jalapeno|kale|beet|radish|green beans|arugula|فليفلة|كوسة|bell pepper|orange bell pepper|قرع|يقطين|هليون|ملوخية|لفت|خرشوف|ارضي شوكي|روزماري|اكليل الجبل|shallot|rosemary|romaine|asparagus|pumpkin|squash|butternut squash|brussels sprout|bean sprout|sprout|chive|lemongrass|lemon grass|عشب الليمون|artichoke|turnip|ماشروم|watercress|fennel bulb|endive|radicchio|bok choy|edamame|snow pea|serrano|poblano|habanero|سلق|chard|كرات=|خضار|خضروات|vegetables|salad greens|mixed greens|spring mix|ميكس سلطة|بقلة|سيلانترو|قلقاس|قنبيط|herbs|parsnip|yam=|رشاد|شوندر|بنجر|شيلي=|curry leaves|ورق كاري|tarragon|lettuce',
+  'مشروبات': 'ماء=|مويه|مياه|عصير|قهوة|شاي|مشروب|صودا|water|juice|coffee|tea=|soda|ثلج|اسبريسو|ice=|ice cube|espresso|coconut water|sparkling|club soda|matcha|ماتشا|cola|كولا|بيبسي|سفن اب|سبرايت|sprite|ginger ale|lemonade|فيمتو|نسكافيه|شراب توت'
 };
 function shopNameKey(n){ return normAr(String(n || '').replace(/[(（].*$/, '')).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean).map(w => w.replace(/^(وال|بال|لل|ال)(?=..)/, '')).join(' ').trim(); }
 let _shopKw = null;
@@ -2656,36 +2656,70 @@ function shopKw(){
   for (const [cat, s] of Object.entries(SHOP_KW)) for (const raw of s.split('|')) { const w = raw.trim(); if (!w) continue; const whole = w.endsWith('='); const k = shopNameKey(whole ? w.slice(0, -1) : w); if (k) _shopKw.push({cat, k, whole}); }
   return _shopKw;
 }
-function shopCatGuess(n){ const s = ' ' + shopNameKey(n) + ' '; let best = '', bl = 0; for (const x of shopKw()) { const hit = x.whole ? s.includes(' ' + x.k + ' ') : s.includes(' ' + x.k); if (hit && x.k.length > bl) { best = x.cat; bl = x.k.length; } } return best; }
+/* قواعد عامة قبل الكلمات (1.6.1): نوع الغرض يتقدم على مكوّنه، مثل زيت السمسم وصلصة الطماطم وخل التفاح. النص بعد normAr */
+const SHOP_FORMS = [
+  ['ألبان وأجبان وبيض', /^ (جبن|جبنه|حليب|زبادي|روب|لبن|كريمه|قشطه) (?!.*(جوز هند|مكثف|بودره|مبخر|لوز|شوفان|صويا))/],
+  ['مخبوزات', /^ (خبز|عجينه|بسكويت|توست|بقسماط|صمون|تورتيلا|كيك) | (bread|buns?|tortillas?|crackers?|cookies|breadcrumbs|crumbs|dough|crust) (?!flour)/],
+  ['دقيق وسكر وأغراض الخبز', /^ (دقيق|طحين|سكر|نشا|كاكاو|شوكولاته|صلصه (شوكولاته|كراميل)) | (flour|sugar|extract) |(chocolate|caramel) (sauce|syrup)/],
+  ['زيوت ودهون', /^ زيت | oil $| oil (?!in )(?!.*(tuna|sardine|anchov))/],
+  ['صلصات ومعلبات', /^ (صلصه|صوص|معجون (?!تمر|لوز|فستق|فانيلا)|خل |مرق |مرقه |مكعبات? (مرق|ماجي)|مخلل)| (معلب|معلبه|معلبات|canned|tinned) | (sauce|vinegar|broth|stock|bouillon|paste|ketchup|relish|soup) $/],
+  ['ألبان وأجبان وبيض', / (yogurt|yoghurt|cheese|ice cream) $/],
+  ['مشروبات', /^ (ماء|مويه) (?!ورد|زهر)|^(?!.*(rose|blossom) water ).* water $|^ (عصير|شراب) (?!.*(ليمون|لايم|حامض|قيقب|ذره))|^(?!.* (lemon|lime) juice ).* juice $/]
+];
+const SHOP_DRY = / (مجفف|مجففه|ناشف|ناشفه|يابس|يابسه|بودره|مطحون|مطحونه|مجروش|مجروشه|dried|powder|powdered|ground|flakes) /, SHOP_FRESH = / (طازج|طازجه|اخضر|خضراء|fresh|اوراق|leaves|sprigs?) /;
+function shopCatGuess(n){ const s = ' ' + shopNameKey(n) + ' '; for (const [c, re] of SHOP_FORMS) if (re.test(s)) return /vanilla|almond|date|فانيل/.test(s) && c === 'صلصات ومعلبات' ? 'دقيق وسكر وأغراض الخبز' : c;
+  if (s === ' pepper ') return 'بهارات وتوابل';
+  const s2 = s.replace(/ (مفروم|مفرومه|مكعب|مكعبات|شرائح|قطع)(?= )/g, ''), b = (s2.trim() && shopCatWord(s2)) || shopCatWord(s); // طريقة التقطيع ما تحدد القسم
+  if (b === 'خضروات' && SHOP_DRY.test(s) && !/طماط|بندوره|فطر|مشروم|ذره|بازلاء|بطاط|tomato|mushroom|corn|pea|potato/.test(s)) return 'بهارات وتوابل';
+  if (b === 'بهارات وتوابل' && SHOP_FRESH.test(s) && !SHOP_DRY.test(s) && /زعتر|اوريجانو|thyme|oregano|sage|marjoram|fennel|شمر/.test(s)) return 'خضروات';
+  return b; }
+function shopCatWord(s){ let best = '', bl = 0; for (const x of shopKw()) { const hit = x.whole ? s.includes(' ' + x.k + ' ') : s.includes(' ' + x.k); if (hit && x.k.length > bl) { best = x.cat; bl = x.k.length; } } return best; }
 function shopCatMem(k){ const o = lsJSON(k, {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
 /* اختيار المستخدم أول، بعدها الكلمات، بعدها جواب Gemini المحفوظ، وإلا «أخرى» */
 function shopCatOf(n){ const key = shopNameKey(n); if (!key) return 'أخرى'; const u = shopCatMem(LS.shopCat)[key]; if (SHOP_CATS.includes(u)) return u; const g = shopCatGuess(n); if (g) return g; const a = shopCatMem(LS.shopCatAI)[key]; return SHOP_CATS.includes(a) ? a : 'أخرى'; }
 function shopCatKnown(n){ const key = shopNameKey(n); return !key || !!(shopCatMem(LS.shopCat)[key] || shopCatGuess(n) || shopCatMem(LS.shopCatAI)[key]); }
 /* Gemini مرة وحدة لكل غرض جديد: القسم، واسم المكوّن الأساسي بالعربي والإنجليزي (ليمون / Lemons) عشان الدمج والمشاركة. الجواب ينحفظ في الجهاز */
 let shopAIBusy = null, shopAIFailAt = 0;
+const shopAITried = new Set(); // أسماء ما انحلت في هذي الفتحة: ما ينسأل عنها كل مرة
 function shopNames(){ return shopCatMem(LS.shopName); }
 /* extra: مكونات في نافذة «ما الذي تحتاجه؟» قبل ما تنضاف للقائمة */
 function shopAskAI(extra){
   if (shopAIBusy) return shopAIBusy;
   if (!Gemini.key() || !navigator.onLine || now() - shopAIFailAt < 600000) return Promise.resolve();
   const names = shopNames(), seen = new Set(), list = [];
-  for (const x of shopItems(true).concat(extra || [])) { const key = shopNameKey(x.n); if (!key || seen.has(key) || (names[key] && names[key].ar)) continue; seen.add(key); list.push({key, n: x.n.replace(/\s*[(（].*$/, '')}); }
+  for (const x of shopItems(true).concat(extra || [])) { const key = shopNameKey(x.n); if (!key || seen.has(key) || shopAITried.has(key) || (names[key] && names[key].ar)) continue; seen.add(key); list.push({key, n: x.n.replace(/\s*[(（].*$/, '')}); }
   if (!list.length) return Promise.resolve();
   shopAIBusy = (async () => {
     let more = false;
     try {
-      const part = list.slice(0, 60); more = list.length > 60;
-      const sys = `You prepare a grocery shopping list from recipe ingredients. For each item return:
+      const part = list.slice(0, 40); more = list.length > 40;
+      const sys = `You prepare a grocery shopping list from recipe ingredients. The input is a list of items, each with a number i and a text n. For each item return:
+- i and n: the item's own number and its text, copied exactly from the input. Every other field must describe that same n.
 - cat: its supermarket section, using one of these exact Arabic names: ${SHOP_CATS.join(' | ')}. Use أخرى only if no section fits.
 - ar: the short Arabic name of the product a shopper buys, without quantity, preparation, form or adjectives like fresh. Different forms of the same product share one name: "fresh lemon juice", "lemon zest" and "عصير ليمونة" are all "ليمون"; "1 tsp ground cumin" and "كمون مطحون" are "كمون"; "3 أعواد بصل أخضر" is "بصل أخضر". Keep different products apart: "tomato paste" is "معجون طماطم", not "طماطم"; "coconut milk" is "حليب جوز الهند".
 - Meat, poultry and fish are different: keep the cut in the name, because each cut is bought separately. "chicken breasts" is "صدور دجاج"; "chicken thighs" is "أفخاذ دجاج"; "chicken quarters" and "أرباع دجاج" are "أرباع دجاج"; "chicken wings" is "أجنحة دجاج"; "1 whole chicken" is "دجاج كامل"; "ground beef" and "لحم مفروم" are "لحم مفروم"; "beef cubes" and "لحم مكعبات" are "لحم مكعبات"; "fish fillet" is "فيليه سمك". Only the same cut shares a name. If no cut is given, use the plain name, like "دجاج" or "لحم".
 - en: the same product's short English shopping name, for example "Lemons", "Cumin", "Spring onions", "Chicken breasts", "Chicken quarters", "Minced meat", "Tomato paste".
 - Write ar with Arabic letters and spaces only, and en with English letters and spaces only. No symbols, emoji, numbers or brackets.
-Items that are the same product must get exactly the same ar and en. Return the items in the same order as the input.`;
-      const j = await Gemini.call([{text: JSON.stringify(part.map(x => x.n))}], {schema: {type:'OBJECT', properties:{items:{type:'ARRAY', items:{type:'OBJECT', properties:{cat:{type:'STRING', enum: SHOP_CATS}, ar:{type:'STRING'}, en:{type:'STRING'}}, required:['cat','ar','en']}}}, required:['items']}, system: sys, timeout: 20000});
-      if (!j || !Array.isArray(j.items)) throw new Error('bad');
+Items that are the same product must get exactly the same ar and en. Return every input item exactly once, even if two items share a name. Never skip or merge items.`;
+      /* الاسم ما ينقبل إلا إذا رجع بنفس رقم الغرض ونصه (قبل 1.6.1 كان بالترتيب، فيتبدل إذا نقص سطر).
+         والاسم اللي قسمه غير قسم الغرض الأصلي مشكوك فيه. الناقص والمشكوك فيه ينسأل عنه مرة ثانية */
+      const ask = async (idx, last) => {
+        const j = await Gemini.call([{text: JSON.stringify(idx.map(i => ({i, n: part[i].n})))}], {schema: {type:'OBJECT', properties:{items:{type:'ARRAY', items:{type:'OBJECT', properties:{i:{type:'INTEGER'}, n:{type:'STRING'}, cat:{type:'STRING', enum: SHOP_CATS}, ar:{type:'STRING'}, en:{type:'STRING'}}, required:['i','n','cat','ar','en'], propertyOrdering:['i','n','cat','ar','en']}}}, required:['items']}, system: sys, timeout: 20000});
+        if (!j || !Array.isArray(j.items)) throw new Error('bad');
+        for (const i of idx) {
+          const l = j.items.filter(o => o && typeof o === 'object' && Number(o.i) === i && shopNameKey(o.n) === part[i].key); if (!l.length) continue;
+          const o = l[0], ar = shopCleanAr(o.ar), en = shopCleanEn(o.en); if (!ar || l.some(y => shopCleanAr(y.ar) !== ar)) continue;
+          const g = shopCatGuess(part[i].n), ga = shopCatGuess(ar), odd = !!(g && ga && g !== ga);
+          if (odd && !(last && doubt.get(i) === ar)) { doubt.set(i, ar); continue; } // نفس الجواب مرتين ينقبل
+          got.set(i, {cat: o.cat, ar, en});
+        }
+      };
+      const got = new Map(), doubt = new Map();
+      await ask(part.map((x, i) => i), false);
+      const left = part.map((x, i) => i).filter(i => !got.has(i));
+      if (left.length) { try { await ask(left, true); } catch (e) {} }
       const mem = shopCatMem(LS.shopCatAI), nm = shopNames();
-      part.forEach((x, i) => { const o = j.items[i]; if (!o || typeof o !== 'object') return; if (SHOP_CATS.includes(o.cat)) mem[x.key] = o.cat; const ar = shopCleanAr(o.ar), en = shopCleanEn(o.en); if (ar) nm[x.key] = {ar, en}; });
+      part.forEach((x, i) => { const o = got.get(i); if (!o) { shopAITried.add(x.key); return; } if (SHOP_CATS.includes(o.cat)) mem[x.key] = o.cat; nm[x.key] = {ar: o.ar, en: o.en}; });
       lsSet(LS.shopCatAI, JSON.stringify(mem)); lsSet(LS.shopName, JSON.stringify(nm));
       const all = shopAll(), t = now(); let ch = false;
       for (const [id, v] of Object.entries(all)) { if (!v || v.d || typeof v.n !== 'string' || (v.cat && v.cat !== 'أخرى')) continue; const nc = shopCatOf(v.n); if (nc !== 'أخرى') { all[id] = Object.assign({}, v, {cat: nc, at: t}); ch = true; } }
@@ -2732,6 +2766,18 @@ function shopGroups(items){
     g.fromTxt = g.from.slice(0, 3).join('، ') + (g.from.length > 3 ? '…' : '');
     return g;
   });
+}
+/* مرة وحدة لكل جهاز (1.6.1): الأسماء المحفوظة من قبل ممكن تكون متبدلة، فتنمسح وتنبني من جديد، والأغراض الموجودة تتصنف من جديد.
+   قبلها تنقرا علامات المشتري بالأسماء القديمة عشان ما تضيع. اختيارات المستخدم (shopCat وnm وqt) ما تنلمس */
+async function shopUpgrade(){
+  const OLD = 'mk_shop_name2', old = lsGet(OLD); if (old == null || old === '') return;
+  lsSet(LS.shopName, old);
+  await Promise.race([ShopLink.sync(), new Promise(r => setTimeout(r, 6000))]);
+  lsSet(LS.shopName, '{}'); try { localStorage.removeItem(OLD); localStorage.removeItem('mk_shop_cat_ai'); } catch (e) {}
+  const all = shopAll(), t = now();
+  for (const [id, v] of Object.entries(all)) if (v && !v.d && typeof v.n === 'string') { const c = shopCatOf(v.n); if (c !== v.cat && c !== 'أخرى') all[id] = Object.assign({}, v, {cat: c, at: t}); }
+  shopSave(all);
+  if (location.hash === '#/shop') softRerender(); else shopAskAI();
 }
 function shopGroupName(g, lang){ return lang === 'en' ? (g.en || g.ar) : (g.ar || g.en); }
 function shopGroupById(gid){ return shopGroups(shopItems(true)).find(g => g.gid === gid) || null; }
@@ -2861,8 +2907,7 @@ function openShopShare(){
           if (!ShopLink.active()) { msg('جارٍ إنشاء الرابط…'); await ShopLink.create(); }
           else { msg('جارٍ تحديث الصفحة…'); await ShopLink.sync(); }
           const url = ShopLink.url(lang); msg('');
-          const text = (lang === 'en' ? 'Shopping list: ' : 'قائمة المشتريات: ') + url;
-          if (await sendText(text)) close();
+          if (await sendText(url)) close(); // الرابط لحاله عشان ينفتح لما ينلصق
           return;
         }
       } catch (err) { msg(err.message || 'حدث خطأ'); }
@@ -3778,7 +3823,7 @@ async function boot(){
   if (Sync.enabled()) Sync.pull(); else setTimeout(secBackfill, 3000);
   setInterval(() => { if (document.visibilityState === 'visible' && Sync.enabled() && !S.cookOpen) Sync.pull(); }, 30000);
   setInterval(() => { if (document.visibilityState === 'visible' && !S.cookOpen) ShopLink.sync(); }, 20000);
-  ShopLink.sync();
+  shopUpgrade().catch(() => {}).then(() => ShopLink.sync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.enabled()) Sync.pull(); if (document.visibilityState === 'visible') ShopLink.sync(); });
   window.addEventListener('online', () => { if (Sync.enabled()) Sync.pull(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
