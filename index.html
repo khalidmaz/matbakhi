@@ -13,10 +13,17 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* خط Tajawal داخل التطبيق (1.6.3): الملفات في مجلد fonts ومحفوظة في كاش sw.js، فيطلع الخط بدون إنترنت من أول فتح */
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tajawal-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tajawal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/tajawal-500-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/tajawal-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/tajawal-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/tajawal-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/tajawal-800-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/tajawal-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --bg:#F7F3EA;--surface:#FFFDF8;--sand:#EAD9C2;--sand-text:#2B2A24;--primary:#5B6B3A;--on-primary:#F7F3EA;
   --paprika:#A85A1C;--on-paprika:#F7F3EA;--paprika-text:#8A4614;--text:#2B2A24;--muted:#6B675C;
@@ -110,9 +117,14 @@ a{color:var(--paprika-text)}
 .empty .big{width:64px;height:64px;border-radius:32px;background:var(--sand);color:var(--primary);display:flex;align-items:center;justify-content:center}
 .fab{text-decoration:none;position:fixed;inset-inline-end:max(18px,calc((100vw - 1100px)/2 + 18px));bottom:calc(88px + var(--safe-b));height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--paprika);color:var(--on-paprika);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;box-shadow:var(--shadow);z-index:20}
 .tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--nav);display:flex;justify-content:center;padding-bottom:var(--safe-b);z-index:19}
-.tabbar .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:520px;height:68px}
-.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--on-nav);opacity:.6;text-decoration:none;font-size:12px}
-.tabbar a.on{opacity:1;font-weight:700}
+.tabbar .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:560px;height:68px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--on-nav);text-decoration:none;font-size:12px;min-width:0}
+.tabbar a .tl{opacity:.65;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tabbar a .ti{position:relative;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 16px;border-radius:15px;opacity:.65;transition:background-color .15s}
+.tabbar a.on .tl{opacity:1;font-weight:700}
+.tabbar a.on .ti{opacity:1;background:var(--sand);color:var(--sand-text)}
+.tabbar a:active .ti{transform:scale(.94)}
+.tabbar .tb{position:absolute;top:-5px;inset-inline-end:2px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--paprika);color:var(--on-paprika);border:2px solid var(--nav);font-size:11px;font-weight:700;line-height:15px;text-align:center;direction:ltr}
 .btn{height:50px;padding:0 20px;border-radius:15px;border:0;background:var(--primary);color:var(--on-primary);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.sec{background:var(--soft);color:var(--text)}
 .btn.dark{background:var(--text);color:var(--bg)}
@@ -208,8 +220,19 @@ select.inp{appearance:none;-webkit-appearance:none}
 .sheet h3{margin:0 0 6px;font-size:19px;font-weight:800}
 .sheet .acts{display:flex;gap:8px;margin-top:18px}
 .sheet .acts .btn{flex:1}
-.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + var(--safe-b));background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;z-index:80;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + var(--safe-b));background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;z-index:80;opacity:0;transition:.25s;width:max-content;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.act{display:flex;align-items:center;gap:10px;padding:4px 16px 4px 6px}
+.toast.show.act{pointer-events:auto}
+.toast .tact{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--sand);font:inherit;font-weight:700;flex-shrink:0}
+.toast .tact:active{transform:scale(.97);background:rgba(255,255,255,.12)}
+/* السحب والإفلات (1.6.3) */
+.hdl{width:44px;height:44px;border-radius:12px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.dg-ready{background:var(--soft)!important;outline:2px solid var(--primary);outline-offset:-2px;border-radius:12px}
+.dg-up{position:relative;z-index:30;box-shadow:0 10px 28px rgba(0,0,0,.25);background:var(--surface)!important;border-radius:12px;cursor:grabbing;transition:none!important}
+.dg-anim{transition:transform .16s ease}
+.dhint{font-size:13px;color:var(--muted);margin:2px 2px 4px}
+.guide [hidden]{display:none!important}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--soft);font-size:14px}
 .srow:last-child{border-bottom:0}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:10px;background:var(--soft)}
@@ -387,6 +410,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></g></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></g></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></g></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></g></symbol>
@@ -420,9 +444,9 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.6.3';
 /* رقم الكاش في sw.js (matbakhi-vN). لازم يتطابقون في كل تسليم: شريط «يتوفر إصدار جديد» يقارن بينهم */
-const CACHE_NO = 26;
+const CACHE_NO = 27;
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
 const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
 const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
@@ -475,7 +499,11 @@ function dbUrl(){ return (CONFIG.DB_URL || '').replace(/\/+$/,''); }
 function workerUrl(){ return (lsGet(LS.worker) || CONFIG.WORKER_URL || '').replace(/\/+$/,''); }
 function isRtl(lang){ return lang === 'ar' || lang === 'fa' || lang === 'ur'; }
 let toastTimer;
-function toast(msg, ms=2600){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms); }
+function toast(msg, ms=2600, act){
+  const t = $('#toast'); t.textContent = msg; t.classList.toggle('act', !!act);
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = act.label; b.onclick = () => { t.classList.remove('show'); act.fn(); }; t.appendChild(b); }
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), act ? Math.max(ms, 5000) : ms);
+}
 
 function sheet(html, onMount, onClose){
   const sc = document.createElement('div');
@@ -895,7 +923,7 @@ const Sync = {
       this.lastError = '';
     } catch (e) { this.lastError = String(e.message || e); }
     finally { this.pushing = false; }
-    if (collChanged) softRerender();
+    if (collChanged) { softRerender(); refreshTabbar(); }
   },
   /* خطة الأسبوع والمشتريات: كل عنصر فيه at (وقت آخر تعديل)، والأحدث يفوز */
   async syncColl(name, key, prune){
@@ -1498,7 +1526,7 @@ function ingDisplay(i, k, lang){ const q = fmtQty(i, k); const sep = lang && !is
 /* ===== الواجهة: التوجيه ===== */
 function go(h){ if (location.hash === h) route(); else location.hash = h; }
 /* صفحة التعديل ما تنعاد وهي مفتوحة (1.5.4): المزامنة وصندوق الاختصار كانوا يمسحون اللي ينكتب */
-function rerender(){ if (S.cookOpen) return; const h = location.hash.replace(/^#/, '') || '/'; if (/^\/(edit\/|add$|install$)/.test(h) && h === lastRoute) return; route(true); if (setUI) setUI.re(); }
+function rerender(){ if (S.cookOpen) return; if (Drag.on) { Drag.pending = true; return; } const h = location.hash.replace(/^#/, '') || '/'; if (/^\/(edit\/|add$|install$)/.test(h) && h === lastRoute) return; route(true); if (setUI) setUI.re(); }
 /* تحديث الشاشة بعد المزامنة، إلا إذا المستخدم يكتب في خانة */
 function softRerender(){ const a = document.activeElement; if (a && a.closest && a.closest('#view') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; rerender(); }
 let lastRoute = '';
@@ -1528,12 +1556,23 @@ function route(soft=false){
   if (soft) window.scrollTo(0, keepScroll); else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => route());
+/* الشريط السفلي (1.6.3): أربعة تبويبات، والمشتريات عليها عدد الأغراض الباقية */
 function tabbar(active){
+  let n = 0; try { n = shopGroups(shopItems()).filter(g => !g.done).length; } catch(e){}
+  const t = (k, h, ic, l, extra) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}${extra || ''}><span class="ti">${icon(ic,22)}${k === 'shop' && n ? `<span class="tb" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</span><span class="tl">${l}</span></a>`;
   return `<nav class="tabbar" aria-label="التنقل"><div class="in">
-    <a href="#/" class="${active==='lib'?'on':''}">${icon('book',22)}المكتبة</a>
-    <a href="#/week" class="${active==='week'?'on':''}">${icon('cal',22)}الأسبوع</a>
-    <a href="#/settings" class="${active==='set'?'on':''}">${icon('gear',22)}الإعدادات</a>
+    ${t('lib', '#/', 'book', 'المكتبة')}
+    ${t('week', '#/week', 'cal', 'الأسبوع')}
+    ${t('shop', '#/shop', 'cart', 'المشتريات', n ? ` aria-label="المشتريات، الباقي ${n}"` : '')}
+    ${t('set', '#/settings', 'gear', 'الإعدادات')}
   </div></nav>`;
+}
+/* تحديث رقم المشتريات في الشريط بدون إعادة رسم الصفحة (لما تتغير القائمة وأنت في صفحة ثانية) */
+function refreshTabbar(){
+  const nav = $('#view .tabbar'); if (!nav) return;
+  const on = nav.querySelector('a.on'), h = on ? on.getAttribute('href') : '';
+  const k = {'#/': 'lib', '#/week': 'week', '#/shop': 'shop', '#/settings': 'set'}[h] || '';
+  const tmp = document.createElement('div'); tmp.innerHTML = tabbar(k); nav.replaceWith(tmp.firstElementChild);
 }
 
 /* ===== المكتبة ===== */
@@ -2851,7 +2890,7 @@ const ShopLink = {
         all[uid()] = shopNewItem(nt, extra); have.add(ak); changed = true; imported = true;
         if (a.r !== true) newNames.push(nt);
       }
-      if (changed) { lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); }
+      if (changed) { lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); refreshTabbar(); }
       const mine = this.payload(), patch = {};
       for (const [gid, v] of Object.entries(mine)) {
         const rv = remote[gid] && typeof remote[gid] === 'object' ? remote[gid] : {};
@@ -2972,7 +3011,7 @@ function shopShareText(groups, lang){
   for (const c of SHOP_CATS) { const l = groups.filter(g => g.cat === c); if (!l.length) continue; out.push('', '*' + shopCatName(c, lang) + '*'); l.forEach(g => out.push('- ' + shopGroupName(g, lang) + (g.q ? ' (' + g.q + ')' : ''))); }
   return out.join('\n');
 }
-function shopSave(all){ lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); ShopLink.schedule(); }
+function shopSave(all){ lsSet(LS.shop, JSON.stringify(all)); Sync.schedule(); ShopLink.schedule(); refreshTabbar(); }
 function shopUpdate(id, fn){ const all = shopAll(); const v = all[id]; if (!v || v.d) return; all[id] = Object.assign({}, v, fn(v), {at: now()}); shopSave(all); }
 function shopRemove(ids){ if (!ids.length) return; const all = shopAll(); const t = now(); ids.forEach(id => { all[id] = {d: 1, at: t}; }); shopSave(all); }
 /* الحذف من التطبيق أو الرابط: الغرض ينزل لقسم «محذوفة» ويقدر يرجع. by: 'o' صاحب القائمة أو 'k' المشتري */
@@ -3116,15 +3155,15 @@ function renderShop(v){
   setTimeout(() => shopAskAI(), 0);
   setTimeout(() => ShopLink.sync(), 0);
   v.innerHTML = `<div class="wrap" style="max-width:760px">
-    <div class="topbar"><div class="row" style="gap:8px;min-width:0"><a class="iconbtn" href="#/week" aria-label="العودة إلى الأسبوع">${icon('back')}</a><h1 class="brand" style="font-size:28px">المشتريات</h1></div>${todo.length || ShopLink.active() ? `<button class="btn sec sm" data-act="shshare">${icon('share',16)}مشاركة</button>` : ''}</div>
+    <div class="topbar"><h1 class="brand" style="font-size:28px">المشتريات</h1>${todo.length || ShopLink.active() ? `<button class="btn sec sm" data-act="shshare">${icon('share',16)}مشاركة</button>` : ''}</div>
     <div class="row" style="gap:8px;margin-top:12px"><input class="inp" id="shnew" placeholder="أضف غرضاً، مثل: 2 كيلو طماطم" aria-label="غرض جديد" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0"><button class="btn sm" style="height:50px" data-act="shadd">${icon('plus',16)}أضف</button></div>
     ${chipsHtml}
     ${items.length || gone.length ? `${items.length ? `<ul class="shop">${todoHtml || `<li style="cursor:default;color:var(--muted)">${R.rf ? 'تم شراء كل أغراض هذا الاختيار.' : 'تم شراء كل الأغراض.'}</li>`}</ul>` : '<p class="hint" style="margin-top:14px">لا توجد أغراض في القائمة.</p>'}
     ${done.length ? `<div class="row between" style="margin-top:18px"><h2 class="sec-title" style="margin:0">تم شراؤها (${done.length})</h2><button class="btn sec sm" data-act="shcleardone">مسحها</button></div><ul class="shop">${done.map(li).join('')}</ul>` : ''}
     ${goneHtml}
     <div style="margin-top:24px"><button class="btn danger sm" data-act="shclear">${icon('trash',16)}مسح القائمة كلها</button></div>`
-    : `<div class="empty"><div class="big">${icon('cart',30)}</div><div>القائمة فارغة.</div><div>رتّب وصفات الأسبوع واضغط «أضف مكونات الأسبوع إلى المشتريات»، أو أضف الأغراض يدوياً.</div><a class="btn sec sm" href="#/week">العودة إلى الأسبوع</a></div>`}
-  </div>${tabbar('week')}`;
+    : `<div class="empty"><div class="big">${icon('cart',30)}</div><div>القائمة فارغة.</div><div>رتّب وصفات الأسبوع واضغط «أضف مكونات الأسبوع إلى المشتريات»، أو أضف الأغراض يدوياً.</div><a class="btn sec sm" href="#/week">الانتقال إلى الأسبوع</a></div>`}
+  </div>${tabbar('shop')}`;
   const inp = $('#shnew'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); shopAddManual(); } });
 }
 
@@ -3293,9 +3332,7 @@ function renderStart(v){
 function renderCats(v){
   const cnt = (k, x) => recipes().filter(r => k === 'sec' ? r.sec === x : r.meals.includes(x)).length;
   const panel = (k, title, hint, list, lock) => `<div class="panel"><b style="font-size:16px">${title}</b><p class="hint">${hint}</p>
-    <div class="catl">${list.map((x, i) => { const n = cnt(k, x), lk = lock.includes(x); return `<div class="catrow"><span class="nm"><bdi>${esc(x)}</bdi><small>${n ? n + ' وصفة' : 'لا توجد وصفات'}${lk ? ' · ثابت' : ''}</small></span>
-      <button class="cb" data-act="catmv" data-k="${k}" data-i="${i}" data-v="-1" aria-label="إلى الأعلى" ${i ? '' : 'disabled'}><span style="display:inline-flex;transform:rotate(180deg)">${icon('down',18)}</span></button>
-      <button class="cb" data-act="catmv" data-k="${k}" data-i="${i}" data-v="1" aria-label="إلى الأسفل" ${i < list.length - 1 ? '' : 'disabled'}>${icon('down',18)}</button>
+    ${list.length > 1 ? '<p class="dhint">ثبّت إصبعك على ≡ لحظة ثم اسحب لإعادة الترتيب.</p>' : ''}<div class="catl" data-k="${k}">${list.map((x, i) => { const n = cnt(k, x), lk = lock.includes(x); return `<div class="catrow" data-key="${esc(x)}">${list.length > 1 ? '<span class="hdl" role="img" aria-label="اسحب للترتيب">' + icon('grip',20) + '</span>' : ''}<span class="nm"><bdi>${esc(x)}</bdi><small>${n ? n + ' وصفة' : 'لا توجد وصفات'}${lk ? ' · ثابت' : ''}</small></span>
       ${lk ? '<span class="cb"></span><span class="cb"></span>' : `<button class="cb" data-act="catren" data-k="${k}" data-i="${i}" aria-label="تغيير الاسم">${icon('edit',18)}</button><button class="cb del" data-act="catdel" data-k="${k}" data-i="${i}" aria-label="حذف">${icon('trash',18)}</button>`}</div>`; }).join('')}</div>
     <div class="row" style="gap:8px;margin-top:12px"><input class="inp" id="cat_${k}" maxlength="30" autocomplete="off" placeholder="${k === 'sec' ? 'اسم قسم جديد' : 'اسم وجبة جديدة'}"><button class="btn sm" style="height:50px" data-act="catadd" data-k="${k}">${icon('plus',16)}إضافة</button></div></div>`;
   v.innerHTML = `<div class="wrap" style="max-width:760px">
@@ -3304,6 +3341,85 @@ function renderCats(v){
     ${panel('meal', 'الوجبات', 'للوصفة وجبة أو أكثر. فطور وغداء وعشاء ثابتة لأنها مرتبطة بخطة الأسبوع.', MEALS, MEAL_LOCK)}
     <p class="hint" style="text-align:center">الترتيب هنا هو ترتيب القوائم في المكتبة، والتغييرات تتزامن مع أجهزتك.</p>
   </div>${tabbar('set')}`;
+  $$('.catl', v).forEach(box => sortable(box, (keys, before, key) => {
+    const k = box.dataset.k, list = k === 'sec' ? SECTIONS : MEALS;
+    const setOrder = o => { if (o.length !== list.length || o.some(x => !list.includes(x))) return false; list.splice(0, list.length, ...o); saveCats(); return true; };
+    if (!setOrder(keys)) { rerender(); return; }
+    rerender();
+    toast(`تم نقل «${key}»`, 5000, {label: 'تراجع', fn: () => { if (setOrder(before)) { rerender(); toast('تم التراجع عن النقل'); } }});
+  }));
+}
+/* إعادة الترتيب بالسحب والإفلات (1.6.3، نفس طريقة جمعيتي): السحب من المقبض ≡ بس، بعد تثبيت 300ms للمس و120ms للفأرة */
+var Drag = {on: false, pending: false};
+function sortable(box, onDrop){
+  if (!box) return;
+  box.addEventListener('contextmenu', e => { if (e.target.closest('.hdl')) e.preventDefault(); });
+  box.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.hdl'); if (!h || Drag.on || e.button > 0) return;
+    const item = h.closest('[data-key]'); if (!item || item.parentElement !== box) return;
+    e.preventDefault();
+    const pid = e.pointerId, touch = e.pointerType !== 'mouse';
+    try { h.setPointerCapture(pid); } catch (x) {}
+    const kids = () => Array.from(box.children).filter(c => c.dataset && c.dataset.key);
+    const beforeEls = kids(), before = beforeEls.map(c => c.dataset.key);
+    let y = e.clientY; const x0 = e.clientX, y0 = e.clientY; let started = false, raf = 0;
+    let sY = 0, sScroll = 0, sTop = 0;
+    item.classList.add('dg-ready');
+    const dragTop = () => sTop + (y - sY) + (scrollY - sScroll);
+    const follow = () => { item.style.transform = `translateY(${dragTop() - item.offsetTop}px) scale(1.02)`; };
+    const place = () => {
+      const sibs = kids().filter(c => c !== item), mid = dragTop() + item.offsetHeight / 2; let tgt = null;
+      for (const c of sibs) { if (mid < c.offsetTop + c.offsetHeight / 2) { tgt = c; break; } }
+      const moved = tgt ? item.nextElementSibling !== tgt : (sibs.length && sibs[sibs.length - 1].nextElementSibling !== item);
+      if (moved) {
+        const old = new Map(sibs.map(c => [c, c.offsetTop]));
+        if (tgt) box.insertBefore(item, tgt); else sibs[sibs.length - 1].after(item);
+        for (const c of sibs) {
+          const d = old.get(c) - c.offsetTop; if (!d) continue;
+          c.classList.remove('dg-anim'); c.style.transform = `translateY(${d}px)`;
+          void c.offsetHeight; c.classList.add('dg-anim'); c.style.transform = '';
+        }
+      }
+      follow();
+    };
+    const loop = () => { raf = requestAnimationFrame(() => {
+      if (!started) return;
+      const H = innerHeight, m = 56; let v = 0;
+      if (y < m) v = -Math.min(18, 2 + (m - y) / m * 16); else if (y > H - m) v = Math.min(18, 2 + (y - (H - m)) / m * 16);
+      if (v) { const b2 = scrollY; window.scrollBy(0, v); if (scrollY !== b2) place(); }
+      loop();
+    }); };
+    const start = () => {
+      started = true; Drag.on = true; item.classList.remove('dg-ready'); item.classList.add('dg-up');
+      sY = y; sScroll = scrollY; sTop = item.offsetTop; follow();
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
+      toast('اسحب لتغيير الترتيب', 1500); loop();
+    };
+    const tm = setTimeout(start, touch ? 300 : 120);
+    const move = ev => {
+      if (ev.pointerId !== pid) return; y = ev.clientY;
+      if (!started) { if (Math.abs(ev.clientY - y0) > 10 || Math.abs(ev.clientX - x0) > 10) end(false); return; }
+      ev.preventDefault(); place();
+    };
+    const up = ev => { if (ev.pointerId === pid) end(true); };
+    const cancel = ev => { if (ev.pointerId === pid) end(false); };
+    const esc2 = ev => { if (ev.key === 'Escape') { ev.preventDefault(); end(false); } };
+    function end(ok){
+      clearTimeout(tm); cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', cancel, true); window.removeEventListener('keydown', esc2, true);
+      try { h.releasePointerCapture(pid); } catch (x) {}
+      item.classList.remove('dg-ready', 'dg-up'); item.style.transform = '';
+      for (const c of kids()) { c.classList.remove('dg-anim'); c.style.transform = ''; }
+      const was = started; started = false; Drag.on = false;
+      const pend = Drag.pending; Drag.pending = false;
+      if (!was) { if (pend) rerender(); return; }
+      const after = kids().map(c => c.dataset.key);
+      if (!ok) { for (const c of beforeEls) box.appendChild(c); rerender(); return; }
+      if (after.join('\n') !== before.join('\n')) onDrop(after, before, item.dataset.key); else rerender();
+    }
+    /* المستمعين على window: نقل الصف في الصفحة يلغي التقاط المؤشر (pointer capture) */
+    window.addEventListener('pointermove', move, {capture: true, passive: false}); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', cancel, true); window.addEventListener('keydown', esc2, true);
+  });
 }
 function catName(k, cur){
   return new Promise(res => {
@@ -3318,7 +3434,6 @@ function catName(k, cur){
 async function catAct(a, k, i, dir){
   const list = k === 'sec' ? SECTIONS : MEALS, lock = k === 'sec' ? SEC_LOCK : MEAL_LOCK, word = k === 'sec' ? 'القسم' : 'الوجبة';
   const taken = nm => list.includes(nm) || (k === 'meal' && nm === 'عامة');
-  if (a === 'catmv') { const j = i + dir; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; saveCats(); softRerender(); return; }
   if (a === 'catadd') {
     const inp = $('#cat_' + k); const nm = (inp ? inp.value : '').trim().replace(/\s+/g, ' ').slice(0, 30);
     if (!nm) { toast('اكتب الاسم أولاً.'); if (inp) inp.focus(); return; }
@@ -3342,6 +3457,9 @@ function renderGuide(v){
   const sec = (t, items) => `<div class="panel"><b style="font-size:16px">${t}</b><ul class="gl">${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
   v.innerHTML = `<div class="wrap" style="max-width:700px">
     <div class="topbar"><h1 class="brand" style="font-size:28px">دليل الاستخدام</h1><button class="btn sec sm" data-act="guideback">رجوع</button></div>
+    <label class="search">${icon('search',18)}<input id="g-q" type="search" placeholder="ابحث في الدليل" aria-label="ابحث في الدليل" maxlength="40" enterkeyhint="search" autocomplete="off"><button type="button" class="sclear hidden" id="g-qx" aria-label="مسح النص">${icon('close',16)}</button></label>
+    <p class="hint hidden" id="g-none" style="text-align:center;margin-top:18px">لا توجد نتائج. جرّب كلمة أخرى.</p>
+    <div class="guide">
     ${sec('إضافة وصفة', [
       'انسخ رابط المنشور أو صفحة الوصفة، واضغط «إضافة وصفة» في التطبيق، ثم «لصق» ثم «استخراج الوصفة».',
       'يحتاج التطبيق إلى مفتاح Gemini المجاني لقراءة الروابط والصور. أضفه من الإعدادات: «كيف أحصل على المفتاح؟».',
@@ -3351,7 +3469,7 @@ function renderGuide(v){
     ${sec('المكتبة والفلاتر', [
       'في الأعلى: الكل، المفضلة، الوجبة، القسم. تختار خياراً واحداً من كل قائمة، ويمكنك الجمع بينها (مثل عشاء + دجاج).',
       'القسم: لكل وصفة قسم واحد، مثل دجاج ولحم وسمك وروبيان وكيك وحلويات وخبز وقهوة. يختاره التطبيق تلقائياً، ويمكنك تغييره من التعديل.',
-      'لإضافة قسم أو وجبة، أو تغيير الاسم أو الترتيب، أو الحذف: الإعدادات ← «الأقسام والوجبات». تغيير الاسم يطبَّق على كل الوصفات، والوصفات في القسم المحذوف تنتقل إلى «أخرى». فطور وغداء وعشاء ثابتة.',
+      'لإضافة قسم أو وجبة، أو تغيير الاسم أو الترتيب، أو الحذف: الإعدادات ← «الأقسام والوجبات». لتغيير الترتيب ثبّت إصبعك على زر الخطوط الثلاثة (≡) بجانب الاسم لحظة ثم اسحبه إلى مكانه، وزر «تراجع» في الرسالة يعيده كما كان. تغيير الاسم يطبَّق على كل الوصفات، والوصفات في القسم المحذوف تنتقل إلى «أخرى». فطور وغداء وعشاء ثابتة.',
       'الوسوم: كلمات تضعها على الوصفة، مثل «عزايم» أو «سريع» أو «جربتها». اكتبها في التعديل في خانة «الوسوم» وافصل بينها بفاصلة، ثم ابحث عنها أو اخترها من زر الفلتر.',
       'زر الفلتر (الخطوط الثلاثة): تختار أكثر من خيار معاً، مثل لحم + دجاج، ومعها القسم والمطبخ والمكوّن والوسوم.',
       'البحث بالاسم أو المكوّن أو الوسم، وزر X يمسحه.'])}
@@ -3382,6 +3500,7 @@ function renderGuide(v){
       '«أضف مكونات الأسبوع إلى المشتريات» يجمع مكونات وصفات الأسبوع، ويدمج المكوّن الواحد في سطر واحد باسمه فقط، فمثلاً عصير الليمون وبرشه يظهران «ليمون». الدمج يحتاج مفتاح Gemini.',
       'إذا كانت القائمة من أكثر من وصفة، تظهر فوقها أزرار بأسماء الوصفات. اضغط على وصفة لترى أغراضها فقط، مرتبة حسب الأقسام، و«الكل» يعرض القائمة كاملة. الغرض المشترك يُكتب تحته «أيضاً في» مع اسم الوصفة الأخرى، و«أغراض أخرى» تعرض ما أضفته يدوياً أو أضافه المشتري.',
       'تظهر الأغراض مرتبة حسب أقسام السوبرماركت (لحوم، خضروات، ألبان...). زر القسم بجانب الغرض يغيّر قسمه، ويتذكّر التطبيق اختيارك.',
+      'تبويب «المشتريات» في الأسفل يفتح قائمة المشتريات مباشرة، والرقم على أيقونته عدد الأغراض الباقية، ويختفي عند شرائها كلها. ويبقى زر «المشتريات» في صفحة الأسبوع أيضاً.',
       'في المشتريات: اضغط على المربع بجانب الغرض عند شرائه، ويمكنك إضافة الأغراض يدوياً. زر X ينقل الغرض إلى قسم «محذوفة» في الأسفل، ومنه يمكن إرجاعه، وتُمسح المحذوفة تلقائياً بعد 7 أيام.',
       'زر «مشاركة» في المشتريات: اختر العربية أو الإنجليزية، ثم أرسل القائمة كنص، أو أرسل رابط صفحة يفتحها المشتري في المتصفح ويضع فيها علامة على ما اشتراه فتصلك في التطبيق. ويستطيع المشتري أيضاً إضافة غرض أو حذفه، وتظهر علامة «أضافه المشتري» أو «حذفه المشتري» عندك. الرابط واحد ثابت ويعرض قائمتك الحالية دائماً، ويمكنك إيقافه من الإعدادات ← «روابط المشاركة».'])}
     ${sec('المشاركة', [
@@ -3396,22 +3515,49 @@ function renderGuide(v){
       'المزامنة اختيارية: الإعدادات ← «المزامنة بين الأجهزة»، واكتب الرمز نفسه في كل أجهزتك واضغط «ربط». ولإيقافها امسح الرمز واضغط «ربط».',
       'لا تعطِ رمزك لأحد: من يعرف رمزك يرى وصفاتك ويعدّلها.',
       'تتزامن خطة الأسبوع وقائمة المشتريات أيضاً بين أجهزتك.',
-      'النسخة الاحتياطية من الإعدادات: ملف فيه كل الوصفات والصور.',
+      'النسخة الاحتياطية من الإعدادات: ملف فيه كل الوصفات والصور، وفي اسمه تاريخ النسخ ووقته حتى لا تُحفظ نسخة فوق أخرى.',
       'إذا توقف التطبيق عن الاستجابة: «إصلاح التطبيق» في الإعدادات، ولا يحذف وصفاتك.'])}
     ${sec('الإعدادات والتحديث', [
       'كل بند في الإعدادات سطر واحد تظهر حالته بجانبه، مثل «مربوطة» أو «محفوظ». اضغط على السطر لفتح تفاصيله.',
       '«إعدادات متقدمة»: النموذج المفضّل، واختبار السرعة، والتنبيه التجريبي.',
       'عند توفر إصدار جديد يظهر شريط «يتوفر إصدار جديد». اضغط «تحديث» ولن تتأثر وصفاتك.',
       '«طريقة تثبيت التطبيق»: خطوات بالرسومات لإضافة مطبخي إلى الشاشة الرئيسية حسب جهازك.'])}
+    </div>
   </div>${tabbar('set')}`;
+  Guide.bind(v);
 }
+/* البحث في دليل الاستخدام (1.6.3، مثل جمعيتي): القسم اللي عنوانه فيه الكلمة يظهر كاملاً، وإلا السطور اللي فيها الكلمة بس. النص يبقى بعد إعادة الرسم */
+const Guide = {
+  q: '',
+  norm(s){ return String(s || '').toLowerCase().replace(/[\u064B-\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim(); },
+  apply(v){
+    const g = $('.guide', v); if (!g) return;
+    const words = this.norm(this.q).split(' ').filter(Boolean), hit = t => words.every(w => this.norm(t).includes(w));
+    let any = false;
+    $$('.panel', g).forEach(p => {
+      const t = p.querySelector('b'), lis = $$('li', p);
+      if (!words.length || hit(t ? t.textContent : '')) { p.hidden = false; lis.forEach(li => { li.hidden = false; }); any = true; return; }
+      let n = 0; lis.forEach(li => { li.hidden = !hit(li.textContent); if (!li.hidden) n++; });
+      p.hidden = !n; if (n) any = true;
+    });
+    $('#g-none', v).classList.toggle('hidden', any);
+    $('#g-qx', v).classList.toggle('hidden', !this.q);
+  },
+  bind(v){
+    const inp = $('#g-q', v); if (!inp) return;
+    inp.value = this.q; this.apply(v);
+    inp.addEventListener('input', () => { this.q = inp.value; this.apply(v); });
+    $('#g-qx', v).addEventListener('click', e => { e.preventDefault(); this.q = ''; inp.value = ''; this.apply(v); inp.focus(); });
+  }
+};
 const EXAMPLE_CODE = 'Kh#2026@mt';
 function isExampleCode(c){ return String(c).trim().toLowerCase() === EXAMPLE_CODE.toLowerCase(); }
 function validCode(c){ return c.length >= 6 && /[a-zA-Z؀-ۿ]/.test(c) && /\d/.test(c) && /[^a-zA-Z0-9؀-ۿ\s]/.test(c); }
 async function exportBackup(){
   const data = {app:'matbakhi', v:1, at: now(), recipes: recipes()};
   const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
-  const name = `matbakhi-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  const name = `matbakhi-backup-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}_${p2(d.getHours())}-${p2(d.getMinutes())}.json`; // التاريخ والوقت بتوقيت الجهاز، عشان النسخ ما تنحفظ فوق بعض
   const file = new File([blob], name, {type:'application/json'});
   if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file]}); return; } catch(e){ if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -3484,7 +3630,7 @@ document.addEventListener('click', async e => {
     case 'shareapp': openShareApp(); break;
     case 'obskip': case 'obdone': lsSet(LS.onboard, '1'); location.hash = '#/'; break;
     case 'catsback': history.length > 1 ? history.back() : (location.hash = '#/settings'); break;
-    case 'catmv': case 'catadd': case 'catren': case 'catdel': catAct(a, b.dataset.k, Number(b.dataset.i), Number(val)); break;
+    case 'catadd': case 'catren': case 'catdel': catAct(a, b.dataset.k, Number(b.dataset.i), Number(val)); break;
     case 'guideback': history.length > 1 ? history.back() : (location.hash = '#/settings'); break;
     case 'keyhow': openKeyHow(); break;
     case 'pushon': {
