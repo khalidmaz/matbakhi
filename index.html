@@ -63,7 +63,6 @@ a{color:var(--paprika-text)}
 .gfield input.ghosting{color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--text)}
 .gghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;font-size:16px;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text);font-weight:700}
 .gghost .gr{color:var(--muted);opacity:.5;pointer-events:auto;cursor:pointer}
-.gdbg{margin:6px 4px 0;font-size:11px;line-height:1.5;color:var(--muted);direction:ltr;text-align:left;word-break:break-all} /* تشخيص مؤقت (1.6.6) للنص الباهت على الآيفون، ينشال بعد التأكد */
 .sclear{width:44px;height:44px;margin-inline-end:-12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:22px}
 .sclear .ic{background:var(--line);border-radius:50%;padding:3px;box-sizing:content-box}
 .drops{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 2px}
@@ -226,6 +225,8 @@ select.inp{appearance:none;-webkit-appearance:none}
 .sheet h3{margin:0 0 6px;font-size:19px;font-weight:800}
 .sheet .acts{display:flex;gap:8px;margin-top:18px}
 .sheet .acts .btn{flex:1}
+.sheet .dupacts{flex-direction:column}
+.sheet .dupacts .btn{flex:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(96px + var(--safe-b));background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;z-index:80;opacity:0;transition:.25s;width:max-content;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.act{display:flex;align-items:center;gap:10px;padding:4px 16px 4px 6px}
@@ -451,9 +452,9 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.6.6';
+const APP_VERSION = '1.6.7';
 /* رقم الكاش في sw.js (matbakhi-vN). لازم يتطابقون في كل تسليم: شريط «يتوفر إصدار جديد» يقارن بينهم */
-const CACHE_NO = 30;
+const CACHE_NO = 31;
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
 const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
 const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
@@ -1005,6 +1006,12 @@ const Sync = {
       const got = await this.claimInbox(k);
       if (!got) { S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); rerender(); continue; }
       if (got.fail >= 2) { S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); continue; }
+      const dup = dupByUrl(String(v.url));
+      if (dup) { // رابط موجود: ما ينستورد مرة ثانية ولا يصرف من Gemini (1.6.7)
+        try { await this.req('DELETE', 'inbox/' + k); } catch(_){}
+        toast(`وصلت وصفة موجودة لديك: «${dup.title}»، ولم تُضف مرة أخرى.`, 5000);
+        S.inboxPending = Math.max(0, (S.inboxPending || 1) - 1); rerender(); continue;
+      }
       try {
         const r = await Importer.fromUrl(String(v.url), {quiet: true});
         await autoMetric(r);
@@ -1214,6 +1221,47 @@ function ownShareId(url){
   return '';
 }
 function newRecipe(o){ return normalizeRecipe(Object.assign({id: uid(), createdAt: now(), updatedAt: now()}, o)); }
+/* الوصفة المكررة (1.6.7): مفتاح للرابط (نفس الفيديو أو المنشور بأي شكل للرابط) ومفتاح للاسم */
+function urlKey(url){
+  try {
+    const u = new URL(String(url || '').trim()), h = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, '');
+    const sid = ownShareId(url); if (sid) return 's:' + sid;
+    let m;
+    if (/(^|\.)(youtube\.com|youtu\.be)$/.test(h)) { const id = ytIdOf(url); if (id) return 'yt:' + id; }
+    if (/(^|\.)(instagram\.com|instagr\.am)$/.test(h) && (m = u.pathname.match(/\/(?:p|reels?|tv)\/([\w-]+)/))) return 'ig:' + m[1];
+    if (/(^|\.)tiktok\.com$/.test(h) && (m = u.pathname.match(/\/video\/(\d+)/))) return 'tt:' + m[1];
+    const q = [...u.searchParams].filter(([k]) => !/^(utm_\w*|igsh|igshid|si|fbclid|gclid|feature|ref|ref_src|share\w*|mibextid|_r|_t|is_from_webapp|sender_device|s)$/i.test(k)).map(([k, v]) => k + '=' + v).sort().join('&');
+    return h + u.pathname.replace(/\/+$/, '').toLowerCase() + (q ? '?' + q : '');
+  } catch (e) { return ''; }
+}
+function dupByUrl(url, except){ const k = urlKey(url); return k ? recipes().find(r => r.id !== except && r.sourceUrl && urlKey(r.sourceUrl) === k) || null : null; }
+function titleKey(t){
+  return String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').trim().split(' ').map(w => w.length > 4 && /^(وال|بال|فال)/.test(w) ? w.slice(3) : w.length > 3 && w.startsWith('ال') ? w.slice(2) : w).join(' ');
+}
+function dupByTitle(title, except){
+  const k = titleKey(title); if (k.length < 3) return null;
+  return recipes().find(r => r.id !== except && titleKey(r.title) === k) || (k.length >= 6 ? recipes().find(r => r.id !== except && Guide.dist1(k, titleKey(r.title))) : null) || null;
+}
+// نافذة الوصفة المكررة: ترجع مفتاح الزر، أو 'no' إذا انسكّرت
+function dupBox(title, name, btns){
+  return new Promise(res => {
+    let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    sheet(`<h3>${esc(title)}</h3><p style="font-size:16px;font-weight:700;margin:6px 0 0">«<bdi>${esc(name || 'بدون عنوان')}</bdi>»</p>
+      <div class="acts dupacts">${btns.map(([k, l, c]) => `<button class="btn ${c || ''}" data-x="${k}">${esc(l)}</button>`).join('')}</div>`,
+      (el, close) => el.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; fin(b.dataset.x); close(); }), () => fin('no'));
+  });
+}
+// الإضافة من رابط: إذا الرابط موجود يسأل قبل الاستخراج (بدون ما يصرف من Gemini)
+async function addFromUrl(u){
+  const d = dupByUrl(u);
+  if (d) {
+    const x = await dupBox('هذه الوصفة موجودة لديك', d.title, [['open', 'فتح الوصفة', ''], ['add', 'إضافة نسخة أخرى', 'sec'], ['no', 'إلغاء', 'sec']]);
+    if (x === 'open') { if (S.inboxRetry && S.inboxRetry.url === u) { const k = S.inboxRetry.k; S.inboxRetry = null; inboxDrop(k); } go('#/r/' + d.id); return; }
+    if (x !== 'add') return;
+  }
+  runImport('url', u);
+}
 function scriptLang(t){
   const s = String(t || '');
   const ar = (s.match(/[\u0600-\u06FF]/g) || []).length, la = (s.match(/[A-Za-z]/g) || []).length;
@@ -2451,6 +2499,14 @@ function renderEditTr(v, r, lang){
 }
 async function saveEdit(id){
   const r = S.all[id] || S.draft;
+  if (!S.all[id]) { // وصفة جديدة: ينبّه إذا في وصفة بنفس الاسم أو قريب جداً منه (1.6.7)
+    const d = dupByTitle($('#e_title').value, id);
+    if (d) {
+      const x = await dupBox('توجد وصفة باسم مشابه', d.title, [['save', 'حفظ كوصفة جديدة', ''], ['open', 'فتح الموجودة وترك هذه', 'sec'], ['no', 'إلغاء', 'sec']]);
+      if (x === 'open') { S.draft = null; S.ui.editImg = null; go('#/r/' + d.id); return; }
+      if (x !== 'save') return;
+    }
+  }
   const oldIng = ingText(r.ingredients), oldSteps = r.steps.map(s => s.t).join('\n\n');
   const ingT = $('#e_ing').value, stepT = $('#e_steps').value;
   r.title = $('#e_title').value.trim() || 'بدون عنوان';
@@ -2521,7 +2577,7 @@ function renderAdd(v){
     <div id="proc"></div>
     <div class="panel" style="margin-top:16px;background:var(--sand);border:0;color:var(--sand-text)"><b>في الآيفون:</b> اختصار «احفظ في مطبخي» يحفظ الوصفة من زر المشاركة في مواقع التواصل والمتصفح مباشرة (يحتاج إلى المزامنة). تجده في دليل الاستخدام.</div>
   </div>`;
-  if (S.pendingAdd) { const u = S.pendingAdd; S.pendingAdd = null; $('#a_url').value = u; runImport('url', u); }
+  if (S.pendingAdd) { const u = S.pendingAdd; S.pendingAdd = null; $('#a_url').value = u; addFromUrl(u); }
   else if (S.pendingText) { const t = S.pendingText; S.pendingText = null; openPasteText(t); }
 }
 const STEP_LABELS = {metric:'حساب الأوزان بالجرام', fetch:'سحب الرابط', ai:'قراءة الوصفة وترتيبها', video:'تحليل الفيديو', vdesc:'تحليل الفيديو مع الوصف', img:'تجهيز الصورة'};
@@ -3466,7 +3522,6 @@ function renderGuide(v){
   v.innerHTML = `<div class="wrap" style="max-width:700px">
     <div class="topbar"><h1 class="brand" style="font-size:28px">دليل الاستخدام</h1><button class="btn sec sm" data-act="guideback">رجوع</button></div>
     <label class="search">${icon('search',18)}<span class="gfield"><input id="g-q" type="search" placeholder="ابحث في الدليل" aria-label="ابحث في الدليل" maxlength="40" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"><span class="gghost" id="g-gh" aria-hidden="true"></span></span><button type="button" class="sclear hidden" id="g-qx" aria-label="مسح النص">${icon('close',16)}</button></label>
-    <p class="gdbg" id="g-dbg" aria-hidden="true"></p>
     <p class="hint hidden" id="g-near" style="margin-top:14px">لا يوجد بند فيه كل الكلمات. هذه أقرب النتائج:</p>
     <p class="hint hidden" id="g-none" style="text-align:center;margin-top:18px">لا توجد نتائج. جرّب كلمة أخرى.</p>
     <div class="guide">
@@ -3474,6 +3529,7 @@ function renderGuide(v){
       ['انسخ رابط المنشور أو صفحة الوصفة، ثم اضغط «إضافة وصفة» ثم «لصق» ثم «استخراج الوصفة».', 'رابط منشور موقع انستقرام يوتيوب تيك توك جديدة'],
       ['يحتاج التطبيق إلى مفتاح Gemini المجاني لقراءة الروابط والصور. أضفه من الإعدادات ← «مفتاح Gemini»، وفيه شرح «كيف أحصل على المفتاح؟».', 'جيميني ذكاء اصطناعي api'],
       ['طرق أخرى للإضافة: «تصوير بالكاميرا»، أو «صورة من الألبوم»، أو «لصق نص»، أو «كتابة يدوية».', 'كاميرا صورة ألبوم نص يدوي'],
+      ['إذا كانت الوصفة موجودة لديك: عند لصق رابط موجود يسألك التطبيق قبل الاستخراج: «فتح الوصفة» أو «إضافة نسخة أخرى». ورابط موجود من اختصار «احفظ في مطبخي» لا يُضاف مرة أخرى. وعند حفظ وصفة جديدة من صورة أو نص باسم مشابه لوصفة لديك، يسألك قبل الحفظ.', 'مكررة مكرر تكرار موجودة نسخة نفس الوصفة مرتين'],
       ['إذا لم ينجح الرابط: «إعادة المحاولة»، أو «لصق النص» بدلاً منه، أو «إزالة الرابط» لحذفه.', 'فشل خطأ مشكلة رابط'],
       'يوتيوب: يقرأ التطبيق وصف الفيديو والفيديو معاً. وإذا وُجدت مكونات بلا كمية يظهر تنبيه بأسمائها، والضغط على الاسم ينقلك إلى المكوّن لتكمل كميته من التعديل.',
       ['بعض الوصفات تحتاج إلى مراجعة تصنيفها بعد الإضافة، فيظهر في المكتبة شريط «بانتظار الترتيب». اضغط «رتّبها» لعرضها، وفي صفحة كل وصفة راجع التصنيف ثم اضغط «حسناً».', 'مراجعة تصنيف ترتيب']])}
@@ -3648,27 +3704,12 @@ const Guide = {
     const gh = $('#g-gh', v), inp = $('#g-q', v); if (!gh || !inp) return;
     const rest = document.activeElement === inp && inp.selectionStart === inp.value.length ? this.guess() : '';
     this.rest = rest;
-    gh.innerHTML = rest ? `<span>${esc(inp.value)}</span><span class="gr" id="g-gr">${esc(rest)}</span>` : '';
+    // حرف الوصل الخفي (ZWJ) بين القطعتين: Safari يشكّل كل span لحاله، فبدونه آخر المكتوب وأول الباهت يطلعون منفصلين (1.6.7).
+    // ينحط بس إذا آخر حرف مكتوب عربي ويتصل باللي بعده، والكلمة المقبولة تاخذ this.rest بدونه
+    const zj = /[\u0626\u0628\u062A-\u062E\u0633-\u0647\u0649\u064A]$/.test(inp.value) && /^[\u0621-\u064A]/.test(rest) ? '\u200D' : '';
+    gh.innerHTML = rest ? `<span>${esc(inp.value)}${zj}</span><span class="gr" id="g-gr">${zj}${esc(rest)}</span>` : '';
     if (rest && inp.scrollWidth > inp.clientWidth) { gh.innerHTML = ''; this.rest = ''; }
     inp.classList.toggle('ghosting', !!this.rest); // المكتوب ينرسم مع الباهت في طبقة وحدة، والخانة يبقى فيها المؤشر بس
-    this.dbg(v);
-  },
-  // تشخيص مؤقت (1.6.6): يبين حالة الطبقة على جهاز المستخدم. ينشال بعد ما يتأكد سبب النص المقطوع في الآيفون
-  dbg(v){
-    const d = $('#g-dbg', v), gh = $('#g-gh', v), inp = $('#g-q', v); if (!d || !gh || !inp) return;
-    try {
-      const ci = getComputedStyle(inp), cg = getComputedStyle(gh), ri = inp.getBoundingClientRect(), rg = gh.getBoundingClientRect();
-      const fnt = c => c.fontFamily.split(',')[0].replace(/["']/g, '') + ' ' + c.fontWeight + ' ' + c.fontSize;
-      const ok = document.fonts && document.fonts.check ? document.fonts.check('700 16px Tajawal', 'وصفة') : '?';
-      d.textContent = [
-        'ghost=' + (this.rest ? 'on' : 'off') + ' rest=' + this.rest.length + ' cls=' + inp.classList.contains('ghosting'),
-        'focus=' + (document.activeElement === inp) + ' sel=' + inp.selectionStart + '/' + inp.value.length,
-        'in.color=' + ci.color + ' in.fill=' + (ci.webkitTextFillColor || ci.getPropertyValue('-webkit-text-fill-color') || '-'),
-        'in.font=' + fnt(ci) + ' gh.font=' + fnt(cg) + ' tajawal700=' + ok,
-        'w in=' + inp.scrollWidth + '/' + inp.clientWidth + ' gh=' + (gh.firstChild ? Math.round(gh.scrollWidth) : 0),
-        'x in=' + Math.round(ri.left) + '..' + Math.round(ri.right) + ' gh=' + Math.round(rg.left) + '..' + Math.round(rg.right)
-      ].join(' | ');
-    } catch (e) { d.textContent = 'dbg err: ' + e.message; }
   },
   accept(v){
     if (!this.rest) return false;
@@ -3687,7 +3728,7 @@ const Guide = {
     inp.value = this.q; this.apply(v);
     inp.addEventListener('input', () => { this.q = inp.value; this.apply(v); });
     inp.addEventListener('focus', () => this.ghost(v));
-    inp.addEventListener('blur', () => { $('#g-gh', v).innerHTML = ''; this.rest = ''; inp.classList.remove('ghosting'); this.dbg(v); });
+    inp.addEventListener('blur', () => { $('#g-gh', v).innerHTML = ''; this.rest = ''; inp.classList.remove('ghosting'); });
     ['keyup', 'click'].forEach(e => inp.addEventListener(e, () => this.ghost(v)));
     inp.addEventListener('keydown', e => {
       if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowLeft' && inp.selectionStart === inp.value.length)) { if (this.accept(v)) e.preventDefault(); }
@@ -3758,7 +3799,7 @@ document.addEventListener('click', async e => {
     case 'eimgset': $('#fileImg').click(); break;
     case 'eimgdel': if (rid) setEditImage(rid, ''); break;
     case 'paste': try { const t = await navigator.clipboard.readText(); $('#a_url').value = extractUrl(t) || t.trim(); } catch(err) { toast('اضغط مطولاً على الخانة واختر لصق'); $('#a_url').focus(); } break;
-    case 'addurl': { const u = extractUrl($('#a_url').value) ; if (!u) { toast('الصق رابطاً صحيحاً'); return; } runImport('url', u); break; }
+    case 'addurl': { const u = extractUrl($('#a_url').value) ; if (!u) { toast('الصق رابطاً صحيحاً'); return; } addFromUrl(u); break; }
     case 'addretry': if (S.lastImport) runImport(S.lastImport.kind, S.lastImport.payload); break;
     case 'addrm': { // رابط من الاختصار: ينحذف من القائمة بعد. رابط ملصوق: تتفرغ الخانة
       const q = S.inboxRetry, li = S.lastImport;
