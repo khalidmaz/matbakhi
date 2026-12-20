@@ -1,4 +1,4 @@
-const CACHE = 'matbakhi-v28'; // لازم يطابق CACHE_NO في index.html
+const CACHE = 'matbakhi-v29'; // لازم يطابق CACHE_NO في index.html
 const FONTS = [400, 500, 700, 800].flatMap(w => ['arabic', 'latin'].map(s => `fonts/tajawal-${w}-${s}.woff2`));
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].concat(FONTS);
 
