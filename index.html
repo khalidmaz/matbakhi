@@ -59,9 +59,10 @@ a{color:var(--paprika-text)}
 .search input{border:0;background:transparent;outline:none;font-size:16px;flex:1;min-width:0}
 .search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .gfield{position:relative;flex:1;min-width:0;display:flex;align-items:center}
-.gfield input{padding:0;width:100%}
-.gghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;font-size:16px;white-space:pre;overflow:hidden;pointer-events:none;color:transparent}
-.gghost .gr{color:var(--muted);opacity:.8;pointer-events:auto;cursor:pointer}
+.gfield input{padding:0;width:100%;font-weight:500}
+.gfield input.ghosting{color:transparent;caret-color:var(--text)}
+.gghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;font-size:16px;font-weight:500;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text)}
+.gghost .gr{color:var(--muted);opacity:.5;pointer-events:auto;cursor:pointer}
 .sclear{width:44px;height:44px;margin-inline-end:-12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:22px}
 .sclear .ic{background:var(--line);border-radius:50%;padding:3px;box-sizing:content-box}
 .drops{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 2px}
@@ -337,8 +338,9 @@ select.inp{appearance:none;-webkit-appearance:none}
 .ings li.flash{animation:qfl 2.4s ease-out}
 @keyframes qfl{0%,60%{background:rgba(201,119,47,.28);box-shadow:0 0 0 6px rgba(201,119,47,.28)}100%{background:transparent;box-shadow:none}}
 .btn.rmurl{height:44px;background:transparent;color:var(--bg);border:1px solid rgba(127,127,127,.5)}
-.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + var(--safe-b));z-index:45;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 8px;padding-inline-start:16px;border-radius:18px;background:var(--surface);border:1.5px solid var(--primary);box-shadow:var(--shadow);font-size:16px;font-weight:700}
-.updbar .btn{height:44px;padding:0 16px}.updbar .iconbtn{border:0}
+.updbar{position:fixed;inset-inline:12px;top:calc(var(--safe-t) + 10px);z-index:60;display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;padding:8px;padding-inline-start:16px;border-radius:16px;background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow);font-size:16px;font-weight:700}
+.updbar span{flex:1;min-width:0}
+.updbar .btn{height:44px;padding:0 16px;background:var(--on-primary);color:var(--primary);border-color:transparent;white-space:nowrap}.updbar .iconbtn{border:0;color:var(--on-primary)}
 .dash:active,.qwi:active,.updbar .btn:active,.rmurl:active,.inst .btn:active{transform:scale(.97);filter:brightness(.9)}
 /* نافذة «ما الذي تحتاجه؟» */
 .pkh{margin:16px 0 2px;font-size:16px;font-weight:800;color:var(--paprika-text)}
@@ -448,9 +450,9 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.6.4';
+const APP_VERSION = '1.6.5';
 /* رقم الكاش في sw.js (matbakhi-vN). لازم يتطابقون في كل تسليم: شريط «يتوفر إصدار جديد» يقارن بينهم */
-const CACHE_NO = 28;
+const CACHE_NO = 29;
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
 const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
 const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
@@ -3544,14 +3546,15 @@ function renderGuide(v){
       ['«مفتاح Gemini»: الصق المفتاح واحفظه. يبقى مخفياً بنقاط، وزر العين يُظهره.', 'جيميني'],
       ['«التنبيهات»: اضغط «تفعيل التنبيهات» ووافق على طلب الجهاز ليصلك تنبيه عند انتهاء مؤقت الطبخ. في الآيفون يلزم أن يكون التطبيق مضافاً إلى الشاشة الرئيسية.', 'اشعار'],
       '«إعدادات متقدمة»: النموذج المفضّل، واختبار السرعة، والتنبيه التجريبي.',
-      ['عند توفر إصدار جديد يظهر شريط «يتوفر إصدار جديد». اضغط «تحديث» ولن تتأثر وصفاتك.', 'نسخة جديدة'],
+      ['عند توفر إصدار جديد يظهر أعلى الشاشة شريط «يتوفر إصدار جديد». اضغط «تحديث» ولن تتأثر وصفاتك.', 'نسخة جديدة'],
+      ['البحث في هذا الدليل يفهم الكلمات المتقاربة، مثل حذف ومسح وإلغاء. وأثناء الكتابة يظهر باقي الكلمة باهتاً: اضغط عليه أو على زر البحث في لوحة المفاتيح لإكمالها، أو أكمل الكتابة.', 'بحث دليل تكميل مرادف'],
       ['«طريقة تثبيت التطبيق»: خطوات بالرسومات لإضافة مطبخي إلى الشاشة الرئيسية حسب جهازك.', 'تنزيل']])}
     </div>
   </div>${tabbar('set')}`;
   Guide.bind(v);
 }
 /* البحث في الدليل (1.6.4): يفهم المرادفات واللهجة (SYN)، ويطلع الأقرب إذا ما في بند فيه كل الكلمات، ويصحح خطأ حرف واحد،
-   ويكمّل الكلمة كنص باهت (يقبله Tab أو السهم أو الضغط عليه). القسم اللي عنوانه فيه الكلمات يظهر كاملاً. النص يبقى بعد إعادة الرسم */
+   ويكمّل الكلمة كنص باهت (يقبله Tab أو السهم أو الضغط عليه أو زر البحث في الكيبورد). القسم اللي عنوانه فيه الكلمات يظهر كاملاً. النص يبقى بعد إعادة الرسم */
 const Guide = {
   q: '',
   SYN: [
@@ -3645,6 +3648,7 @@ const Guide = {
     this.rest = rest;
     gh.innerHTML = rest ? `<span>${esc(inp.value)}</span><span class="gr" id="g-gr">${esc(rest)}</span>` : '';
     if (rest && inp.scrollWidth > inp.clientWidth) { gh.innerHTML = ''; this.rest = ''; }
+    inp.classList.toggle('ghosting', !!this.rest); // المكتوب ينرسم مع الباهت في طبقة وحدة، والخانة يبقى فيها المؤشر بس
   },
   accept(v){
     if (!this.rest) return false;
@@ -3663,11 +3667,11 @@ const Guide = {
     inp.value = this.q; this.apply(v);
     inp.addEventListener('input', () => { this.q = inp.value; this.apply(v); });
     inp.addEventListener('focus', () => this.ghost(v));
-    inp.addEventListener('blur', () => { $('#g-gh', v).innerHTML = ''; this.rest = ''; });
+    inp.addEventListener('blur', () => { $('#g-gh', v).innerHTML = ''; this.rest = ''; inp.classList.remove('ghosting'); });
     ['keyup', 'click'].forEach(e => inp.addEventListener(e, () => this.ghost(v)));
     inp.addEventListener('keydown', e => {
       if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowLeft' && inp.selectionStart === inp.value.length)) { if (this.accept(v)) e.preventDefault(); }
-      else if (e.key === 'Enter') inp.blur();
+      else if (e.key === 'Enter') { e.preventDefault(); this.accept(v); inp.blur(); }
     });
     $('#g-gh', v).addEventListener('pointerdown', e => { if (e.target.closest('#g-gr')) { e.preventDefault(); this.accept(v); } });
     $('#g-gh', v).addEventListener('mousedown', e => { if (e.target.closest('#g-gr')) e.preventDefault(); });
