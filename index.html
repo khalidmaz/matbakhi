@@ -59,10 +59,11 @@ a{color:var(--paprika-text)}
 .search input{border:0;background:transparent;outline:none;font-size:16px;flex:1;min-width:0}
 .search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .gfield{position:relative;flex:1;min-width:0;display:flex;align-items:center}
-.gfield input{padding:0;width:100%;font-weight:500}
-.gfield input.ghosting{color:transparent;caret-color:var(--text)}
-.gghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;font-size:16px;font-weight:500;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text)}
+.gfield input{padding:0;width:100%;font-weight:700}
+.gfield input.ghosting{color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--text)}
+.gghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;font-size:16px;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text);font-weight:700}
 .gghost .gr{color:var(--muted);opacity:.5;pointer-events:auto;cursor:pointer}
+.gdbg{margin:6px 4px 0;font-size:11px;line-height:1.5;color:var(--muted);direction:ltr;text-align:left;word-break:break-all} /* تشخيص مؤقت (1.6.6) للنص الباهت على الآيفون، ينشال بعد التأكد */
 .sclear{width:44px;height:44px;margin-inline-end:-12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:22px}
 .sclear .ic{background:var(--line);border-radius:50%;padding:3px;box-sizing:content-box}
 .drops{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 2px}
@@ -450,9 +451,9 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.6.5';
+const APP_VERSION = '1.6.6';
 /* رقم الكاش في sw.js (matbakhi-vN). لازم يتطابقون في كل تسليم: شريط «يتوفر إصدار جديد» يقارن بينهم */
-const CACHE_NO = 29;
+const CACHE_NO = 30;
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
 const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
 const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
@@ -3465,6 +3466,7 @@ function renderGuide(v){
   v.innerHTML = `<div class="wrap" style="max-width:700px">
     <div class="topbar"><h1 class="brand" style="font-size:28px">دليل الاستخدام</h1><button class="btn sec sm" data-act="guideback">رجوع</button></div>
     <label class="search">${icon('search',18)}<span class="gfield"><input id="g-q" type="search" placeholder="ابحث في الدليل" aria-label="ابحث في الدليل" maxlength="40" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"><span class="gghost" id="g-gh" aria-hidden="true"></span></span><button type="button" class="sclear hidden" id="g-qx" aria-label="مسح النص">${icon('close',16)}</button></label>
+    <p class="gdbg" id="g-dbg" aria-hidden="true"></p>
     <p class="hint hidden" id="g-near" style="margin-top:14px">لا يوجد بند فيه كل الكلمات. هذه أقرب النتائج:</p>
     <p class="hint hidden" id="g-none" style="text-align:center;margin-top:18px">لا توجد نتائج. جرّب كلمة أخرى.</p>
     <div class="guide">
@@ -3649,6 +3651,24 @@ const Guide = {
     gh.innerHTML = rest ? `<span>${esc(inp.value)}</span><span class="gr" id="g-gr">${esc(rest)}</span>` : '';
     if (rest && inp.scrollWidth > inp.clientWidth) { gh.innerHTML = ''; this.rest = ''; }
     inp.classList.toggle('ghosting', !!this.rest); // المكتوب ينرسم مع الباهت في طبقة وحدة، والخانة يبقى فيها المؤشر بس
+    this.dbg(v);
+  },
+  // تشخيص مؤقت (1.6.6): يبين حالة الطبقة على جهاز المستخدم. ينشال بعد ما يتأكد سبب النص المقطوع في الآيفون
+  dbg(v){
+    const d = $('#g-dbg', v), gh = $('#g-gh', v), inp = $('#g-q', v); if (!d || !gh || !inp) return;
+    try {
+      const ci = getComputedStyle(inp), cg = getComputedStyle(gh), ri = inp.getBoundingClientRect(), rg = gh.getBoundingClientRect();
+      const fnt = c => c.fontFamily.split(',')[0].replace(/["']/g, '') + ' ' + c.fontWeight + ' ' + c.fontSize;
+      const ok = document.fonts && document.fonts.check ? document.fonts.check('700 16px Tajawal', 'وصفة') : '?';
+      d.textContent = [
+        'ghost=' + (this.rest ? 'on' : 'off') + ' rest=' + this.rest.length + ' cls=' + inp.classList.contains('ghosting'),
+        'focus=' + (document.activeElement === inp) + ' sel=' + inp.selectionStart + '/' + inp.value.length,
+        'in.color=' + ci.color + ' in.fill=' + (ci.webkitTextFillColor || ci.getPropertyValue('-webkit-text-fill-color') || '-'),
+        'in.font=' + fnt(ci) + ' gh.font=' + fnt(cg) + ' tajawal700=' + ok,
+        'w in=' + inp.scrollWidth + '/' + inp.clientWidth + ' gh=' + (gh.firstChild ? Math.round(gh.scrollWidth) : 0),
+        'x in=' + Math.round(ri.left) + '..' + Math.round(ri.right) + ' gh=' + Math.round(rg.left) + '..' + Math.round(rg.right)
+      ].join(' | ');
+    } catch (e) { d.textContent = 'dbg err: ' + e.message; }
   },
   accept(v){
     if (!this.rest) return false;
@@ -3667,7 +3687,7 @@ const Guide = {
     inp.value = this.q; this.apply(v);
     inp.addEventListener('input', () => { this.q = inp.value; this.apply(v); });
     inp.addEventListener('focus', () => this.ghost(v));
-    inp.addEventListener('blur', () => { $('#g-gh', v).innerHTML = ''; this.rest = ''; inp.classList.remove('ghosting'); });
+    inp.addEventListener('blur', () => { $('#g-gh', v).innerHTML = ''; this.rest = ''; inp.classList.remove('ghosting'); this.dbg(v); });
     ['keyup', 'click'].forEach(e => inp.addEventListener(e, () => this.ghost(v)));
     inp.addEventListener('keydown', e => {
       if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowLeft' && inp.selectionStart === inp.value.length)) { if (this.accept(v)) e.preventDefault(); }
