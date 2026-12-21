@@ -468,9 +468,9 @@ const CONFIG = {
   SC_TIMER: 'https://www.icloud.com/shortcuts/4f1ab48c653c43ba9795ceb7c815af2d',
   AISTUDIO: 'https://aistudio.google.com/apikey'
 };
-const APP_VERSION = '1.6.9';
+const APP_VERSION = '1.6.10';
 /* رقم الكاش في sw.js (matbakhi-vN). لازم يتطابقون في كل تسليم: شريط «يتوفر إصدار جديد» يقارن بينهم */
-const CACHE_NO = 33;
+const CACHE_NO = 34;
 /* القسم (1.5.4): مثل مجلدات خالد، قسم واحد لكل وصفة */
 const SEC_DEF = ['دجاج','لحم','سمك','روبيان','شوربات','صوصات','سندويشات','خبز','كيك','حلويات','قهوة','صحي','أطباق رمضان','أخرى'];
 const SECTIONS = SEC_DEF.slice(), SEC_LOCK = ['أخرى'];
@@ -3744,7 +3744,7 @@ function renderGuide(v){
     <p class="hint hidden" id="g-none" style="text-align:center;margin-top:18px">لا توجد نتائج. جرّب كلمة أخرى.</p>
     <div class="guide">
     ${sec('إضافة وصفة', [
-      ['انسخ رابط المنشور أو صفحة الوصفة، ثم اضغط «إضافة وصفة» ثم «لصق» ثم «استخراج الوصفة».', 'رابط منشور موقع انستقرام يوتيوب تيك توك جديدة'],
+      ['انسخ رابط المنشور أو صفحة الوصفة، ثم اضغط «إضافة وصفة» ثم «لصق»، فيبدأ الاستخراج مباشرة. وقد يطلب الجهاز موافقتك على اللصق أولاً. وإذا كتبت الرابط أو لصقته بالضغط المطوّل على الخانة، فاضغط «استخراج الوصفة».', 'موافقة paste رابط منشور موقع انستقرام يوتيوب تيك توك جديدة'],
       ['يحتاج التطبيق إلى مفتاح Gemini المجاني لقراءة الروابط والصور. أضفه من الإعدادات ← «مفتاح Gemini»، وفيه شرح «كيف أحصل على المفتاح؟».', 'جيميني ذكاء اصطناعي api'],
       ['طرق أخرى للإضافة: «تصوير بالكاميرا»، أو «صورة من الألبوم»، أو «لصق نص»، أو «كتابة يدوية».', 'كاميرا صورة ألبوم نص يدوي'],
       ['إذا كانت الوصفة موجودة لديك: عند لصق رابطها أو إرساله من اختصار «احفظ في مطبخي» تظهر نافذة فيها صورة الوصفة واسمها، حتى لو كان الرابط مختصراً أو من زر المشاركة، ومن أي موقع. اختر «إضافة كوصفة جديدة» لإضافتها مرة ثانية، أو «عرض الوصفة الموجودة»، أو «إلغاء». ونافذة الاختصار تنتظر حتى تنتهي من الطبخ أو الكتابة.', 'مكررة مكرر تكرار موجودة نسخة نفس الوصفة مرتين'],
@@ -4018,7 +4018,14 @@ document.addEventListener('click', async e => {
     case 'editcancel': { const isNew = !S.all[rid]; S.draft = isNew ? null : S.draft; S.ui.editImg = null; go(isNew ? '#/add' : '#/r/' + rid); break; }
     case 'eimgset': $('#fileImg').click(); break;
     case 'eimgdel': if (rid) setEditImage(rid, ''); break;
-    case 'paste': try { const t = await navigator.clipboard.readText(); $('#a_url').value = extractUrl(t) || t.trim(); } catch(err) { toast('اضغط مطولاً على الخانة واختر لصق'); $('#a_url').focus(); } break;
+    case 'paste': { // رابط صحيح: الاستخراج يبدأ بروحه (1.6.10). i.isConnected: طلع من الصفحة قبل ما يوافق على اللصق
+      const i = $('#a_url'); let t = '';
+      try { t = await navigator.clipboard.readText(); } catch(err) { if (i.isConnected) { toast('اضغط مطولاً على الخانة واختر لصق'); i.focus(); } break; }
+      if (!i.isConnected) break;
+      const u = extractUrl(t); i.value = u || t.trim();
+      if (u) addFromUrl(u);
+      break;
+    }
     case 'addurl': { const u = extractUrl($('#a_url').value) ; if (!u) { toast('الصق رابطاً صحيحاً'); return; } addFromUrl(u); break; }
     case 'addretry': if (S.lastImport) runImport(S.lastImport.kind, S.lastImport.payload, S.lastImport.dupOk); break;
     case 'addrm': { // رابط من الاختصار: ينحذف من القائمة بعد. رابط ملصوق: تتفرغ الخانة
